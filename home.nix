@@ -133,16 +133,19 @@ in
 		firefox
 		brightnessctl
 		bun
+		cliphist
 		cobra-cli
 		dash
 		fastfetch
 		gimp3
+		gh
 		ghostty
 		go
 		glow 
 		gum
 		gparted
 		hyprshot
+		hyprpicker
 		imagemagick
 		inputs.zen-browser.packages.${pkgs.system}.default
 		kitty
@@ -154,14 +157,16 @@ in
 		lua
 		lua53Packages.luarocks
 		mako
+		minecraft-server
 		mpc
 		mpd
 		mpv
+		mate.caja
 		trash-cli
 		nats-top
 		natscli
-		nautilus
 		ncmpcpp
+		neovide
 		networkmanagerapplet
 		nil
 		nixpkgs-fmt
@@ -180,15 +185,19 @@ in
 		rofi-wayland
 		scrcpy
 		sqlc
-		swww
 		sxiv
+		swaybg
 		tmate
 		tmux
 		todoist
+		thonny
+		uv
 		vscode
 		wails
 		waybar
 		wlr-randr
+		wl-clipboard
+		xwayland-satellite
 		yarn
 		yt-dlp
 		ytfzf

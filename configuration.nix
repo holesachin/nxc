@@ -97,7 +97,7 @@ in
 	users.users.sachin = {
 		isNormalUser = true;
 		description = "my nixos!";
-		extraGroups = [ "networkmanager" "wheel" "docker" ];
+		extraGroups = [ "networkmanager" "wheel" "docker" "dialout" ];
 		shell = pkgs.zsh;
 	};
 
@@ -105,7 +105,7 @@ in
 
 	xdg.portal.enable = true;
 	xdg.portal.config.common.default = "hyprland";
-	xdg.portal.extraPortals = with pkgs; [ xdg-desktop-portal-hyprland ];
+	xdg.portal.extraPortals = with pkgs; [ xdg-desktop-portal-hyprland xdg-desktop-portal-gnome ];
 
 	environment.sessionVariables = { 
 		__NV_PRIME_RENDER_OFFLOAD = 1;
@@ -123,6 +123,9 @@ in
 
 	# enable niri
 	programs.niri.enable = true;
+
+	# enable mangowc
+	programs.mango.enable = true;
 
 	# enable greetd and auto login
 	services.greetd.enable = true;
@@ -192,14 +195,19 @@ in
 
 	# List packages installed in system profile. To search, run:
 	environment.systemPackages = with pkgs; [
+		cage
 		cmd-polkit
 		curl
+		cudatoolkit
 		dconf
 		ffmpeg
 		fzf
 		gcc
 		git
+		gnupg
+		gpg-tui
 		gnumake
+		cmake
 		htop
 		hyprlock
 		jq
@@ -224,10 +232,23 @@ in
 		description = "Fan Controll HP Victus 15-fb0xxx";
 		serviceConfig.Type = "simple";
 		path = [pkgs.kmod];
-		# script = "${pkgs.nbfc-linux}/bin/nbfc_service --config-file /home/sachin/.config/nbfc/nbfc.json";
 		script = "${pkgs.nbfc-linux}/bin/nbfc_service --config-file /etc/nbfc/nbfc.json";
 		wantedBy = ["multi-user.target"];
 	};
+
+	# Enable Udev
+	services.udev = {
+		enable = true;
+		extraRules = ''
+		SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_ONLINE}=="0", RUN+="${pkgs.brightnessctl}/bin/brightnessctl s 21%%"
+		SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_ONLINE}=="1", RUN+="${pkgs.brightnessctl}/bin/brightnessctl s 70%%"
+		'';
+	};
+
+	# Removable Drives Support
+	services.gvfs.enable = true;
+	services.udisks2.enable = true;
+	services.devmon.enable = true;
 
 	# Tailscale
 	services.tailscale.enable = true;
