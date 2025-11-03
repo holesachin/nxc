@@ -17,6 +17,9 @@ let
 		picom = "picom";
 		qutebrowser = "qutebrowser";
 		rofi = "rofi";
+		bspwm = "bspwm";
+		sxhkd = "sxhkd";
+		polybar = "polybar";
 		sxiv = "sxiv";
 		lf = "lf";
 		tmux = "tmux";
@@ -122,30 +125,31 @@ in
 	home.packages = with pkgs; [
 		acpi
 		alacritty
-		aria2
+		android-studio
 		arduino-cli
 		arduino-ide
+		aria2
 		audacity
-		android-studio
 		bat
 		bitwarden-cli
 		brave
-		firefox
 		brightnessctl
 		bun
 		cliphist
 		cobra-cli
 		dash
 		fastfetch
-		gimp3
+		feh
+		firefox
 		gh
 		ghostty
-		go
+		gimp3
 		glow 
-		gum
+		go
 		gparted
-		hyprshot
+		gum
 		hyprpicker
+		hyprshot
 		imagemagick
 		inputs.zen-browser.packages.${pkgs.system}.default
 		kitty
@@ -157,12 +161,11 @@ in
 		lua
 		lua53Packages.luarocks
 		mako
+		mate.caja
 		minecraft-server
 		mpc
 		mpd
 		mpv
-		mate.caja
-		trash-cli
 		nats-top
 		natscli
 		ncmpcpp
@@ -177,26 +180,30 @@ in
 		obsidian
 		pcmanfm
 		pnpm
+		polybar
 		pulsemixer
 		python314
 		qutebrowser
 		rclone
 		ripgrep
-		rofi-wayland
+		rofi
 		scrcpy
 		sqlc
-		sxiv
 		swaybg
+		sxhkd
+		sxiv
+		thonny
 		tmate
 		tmux
 		todoist
-		thonny
+		trash-cli
 		uv
 		vscode
 		wails
 		waybar
-		wlr-randr
 		wl-clipboard
+		wlr-randr
+		xorg.xrandr
 		xwayland-satellite
 		yarn
 		yt-dlp

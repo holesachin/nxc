@@ -32,9 +32,9 @@ in
 	# Load NVIDIA proprietary drivers
 	hardware.nvidia = {
 		open = false;                              # Use proprietary NVIDIA drivers instead of open-source nouveau
-		modesetting.enable = true;                 # Enable kernel modesetting for better Wayland compatibility
+		# modesetting.enable = true;                 # Enable kernel modesetting for better Wayland compatibility
 		powerManagement.enable = true;             # Enable power management features (important for laptops)
-		powerManagement.finegrained = true;        # Enable fine-grained power management for more aggressive power saving
+		# powerManagement.finegrained = true;        # Enable fine-grained power management for more aggressive power saving
 		nvidiaPersistenced = true;                 # Keep GPU initialized even when no processes are using it
 		videoAcceleration = true;                  # Enable video acceleration support (VA-API, VDPAU)
 		gsp.enable = true;                         # Use GPU System Processor firmware for newer GPUs (better performance)
@@ -44,8 +44,9 @@ in
 
 	# Hybrid GPU
 	hardware.nvidia.prime = {
-		offload.enable = true;
-		offload.enableOffloadCmd = true;
+		sync.enable = true;
+		# offload.enable = true;
+		# offload.enableOffloadCmd = true;
 		amdgpuBusId = "PCI:06:00:0";
 		nvidiaBusId = "PCI:01:00:0";
 	};
@@ -103,29 +104,13 @@ in
 
 	programs.zsh.enable = true;
 
-	xdg.portal.enable = true;
-	xdg.portal.config.common.default = "hyprland";
-	xdg.portal.extraPortals = with pkgs; [ xdg-desktop-portal-hyprland xdg-desktop-portal-gnome ];
+	# xdg.portal.enable = true;
+	# xdg.portal.config.common.default = "hyprland";
+	# xdg.portal.extraPortals = with pkgs; [ xdg-desktop-portal-hyprland xdg-desktop-portal-gnome ];
 
 	environment.sessionVariables = { 
-		__NV_PRIME_RENDER_OFFLOAD = 1;
-		__NV_PRIME_RENDER_OFFLOAD_PROVIDER = "NVIDIA-G0";
-		__GLX_VENDOR_LIBRARY_NAME = "nvidia";
-		__VK_LAYER_NV_optimus = "NVIDIA_only";
 		DRI_PRIME = 1;
 	};
-
-	# enable hyprland
-	programs.hyprland = {
-		enable = true;
-		xwayland.enable = true;
-	};
-
-	# enable niri
-	programs.niri.enable = true;
-
-	# enable mangowc
-	programs.mango.enable = true;
 
 	# enable greetd and auto login
 	services.greetd.enable = true;
@@ -135,18 +120,21 @@ in
 			user = "${user}";
 		};
 		initial_session = {
-			# command = "${pkgs.niri}/bin/niri";
-			command = "${pkgs.hyprland}/bin/Hyprland";
+			command = "startx";
 			user = "${user}";
 		};
 	};
 
+	# BSPWM
+	services.xserver.windowManager.bspwm.enable = true;
+
 	# xorg
 	services.xserver.enable = true;
-	services.xserver.autorun = false;
+	# services.xserver.autorun = false;
+	services.xserver.displayManager.startx.enable = true;
 	services.xserver.videoDrivers = [ 
 		"nvidia"
-		"amdgpu"
+		# "amdgpu"
 	];
 
 	# Configure keymap in X11
