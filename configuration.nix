@@ -8,8 +8,8 @@ in
 	];
 
 	# Kernel
-	boot.kernelPackages = pkgs.linuxPackages_6_16;
-	# boot.kernelPackages = pkgs.linuxPackages_zen;
+	# boot.kernelPackages = pkgs.linuxPackages_6_16;
+	boot.kernelPackages = pkgs.linuxPackages_zen;
 
 	# Bootloader.
 	boot.loader.efi.canTouchEfiVariables = true;
@@ -71,9 +71,12 @@ in
 	networking.hostName = "nixos";
 	networking.networkmanager.enable = true;
 	networking.networkmanager.wifi.powersave = true;
-	networking.nameservers = [ "1.1.1.1" "8.8.8.8" ];
+	networking.nameservers = [ "1.1.1.1" ];
 	# networking.extraHosts = ''
 	# '';
+	# networking.wireguard = {
+	# 	enable = true;
+	# };
 
 	# Set your time zone.
 	time.timeZone = "Asia/Kolkata";
@@ -94,7 +97,7 @@ in
 	};
 
 	# Define a user account
-	users.users.sachin = {
+	users.users.${user} = {
 		isNormalUser = true;
 		description = "my nixos!";
 		extraGroups = [ "networkmanager" "wheel" "docker" "dialout" ];
@@ -121,11 +124,11 @@ in
 		xwayland.enable = true;
 	};
 
-	# enable niri
-	programs.niri.enable = true;
-
 	# enable mangowc
-	programs.mango.enable = true;
+	# programs.mango.enable = true;
+
+	# Enable the gnome-keyring secrets vault. 
+	services.gnome.gnome-keyring.enable = true;
 
 	# enable greetd and auto login
 	services.greetd.enable = true;
@@ -221,6 +224,9 @@ in
 		zip
 	];
 
+	# Network & Security Tools
+	programs.tcpdump.enable = true;
+
 	# NBFC Config
 	environment.etc."nbfc/nbfc.json".text = builtins.toJSON {
 		SelectedConfigId = "HP Victus 15-fb0xxx";
@@ -251,7 +257,7 @@ in
 	services.devmon.enable = true;
 
 	# Tailscale
-	services.tailscale.enable = true;
+	# services.tailscale.enable = true;
 
 	# Bluetoot
 	services.blueman.enable = true;

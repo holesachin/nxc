@@ -5,9 +5,10 @@ let
 	create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
 	configs = {
 		alacritty = "alacritty";
+		foot = "foot";
 		hypr = "hypr";
 		kitty = "kitty";
-		foot = "foot";
+		lf = "lf";
 		mako = "mako";
 		mpd = "mpd";
 		mpv = "mpv";
@@ -17,10 +18,11 @@ let
 		picom = "picom";
 		qutebrowser = "qutebrowser";
 		rofi = "rofi";
+		sway = "sway";
 		sxiv = "sxiv";
-		lf = "lf";
 		tmux = "tmux";
 		waybar = "waybar";
+		newsboat = "newsboat";
 	};
 in
 
@@ -202,6 +204,11 @@ in
 		yt-dlp
 		ytfzf
 		zed-editor
+		lite-xl
+
+		zap
+		burpsuite
+		nmap
 	];
 
 }
