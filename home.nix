@@ -143,6 +143,9 @@ in
 		gh
 		ghostty
 		go
+		wf-recorder
+		slurp
+		goose
 		glow 
 		gum
 		gparted
@@ -186,6 +189,7 @@ in
 		ripgrep
 		rofi-wayland
 		scrcpy
+		sql-migrate
 		sqlc
 		sxiv
 		swaybg

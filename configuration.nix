@@ -203,7 +203,7 @@ in
 		curl
 		cudatoolkit
 		dconf
-		ffmpeg
+		ffmpeg-full
 		fzf
 		gcc
 		git
@@ -222,6 +222,8 @@ in
 		unzip
 		wget
 		zip
+		inotify-info
+		inotify-tools
 	];
 
 	# Network & Security Tools
