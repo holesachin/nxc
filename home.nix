@@ -5,6 +5,7 @@ let
 	create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
 	configs = {
 		alacritty = "alacritty";
+		awesome = "awesome";
 		hypr = "hypr";
 		kitty = "kitty";
 		foot = "foot";

@@ -8,8 +8,7 @@ in
 	];
 
 	# Kernel
-	boot.kernelPackages = pkgs.linuxPackages_6_16;
-	# boot.kernelPackages = pkgs.linuxPackages_zen;
+	boot.kernelPackages = pkgs.linuxPackages_zen;
 
 	# Bootloader.
 	boot.loader.efi.canTouchEfiVariables = true;
@@ -32,9 +31,6 @@ in
 	# Load NVIDIA proprietary drivers
 	hardware.nvidia = {
 		open = false;                              # Use proprietary NVIDIA drivers instead of open-source nouveau
-		# modesetting.enable = true;                 # Enable kernel modesetting for better Wayland compatibility
-		powerManagement.enable = true;             # Enable power management features (important for laptops)
-		# powerManagement.finegrained = true;        # Enable fine-grained power management for more aggressive power saving
 		nvidiaPersistenced = true;                 # Keep GPU initialized even when no processes are using it
 		videoAcceleration = true;                  # Enable video acceleration support (VA-API, VDPAU)
 		gsp.enable = true;                         # Use GPU System Processor firmware for newer GPUs (better performance)
@@ -49,6 +45,14 @@ in
 		# offload.enableOffloadCmd = true;
 		amdgpuBusId = "PCI:06:00:0";
 		nvidiaBusId = "PCI:01:00:0";
+	};
+
+	environment.sessionVariables = { 
+		# __NV_PRIME_RENDER_OFFLOAD = 1;
+		# __NV_PRIME_RENDER_OFFLOAD_PROVIDER = "NVIDIA-G0";
+		# __GLX_VENDOR_LIBRARY_NAME = "nvidia";
+		# __VK_LAYER_NV_optimus = "NVIDIA_only";
+		DRI_PRIME = 1;
 	};
 
 	nix.optimise.automatic = true;
@@ -104,14 +108,6 @@ in
 
 	programs.zsh.enable = true;
 
-	# xdg.portal.enable = true;
-	# xdg.portal.config.common.default = "hyprland";
-	# xdg.portal.extraPortals = with pkgs; [ xdg-desktop-portal-hyprland xdg-desktop-portal-gnome ];
-
-	environment.sessionVariables = { 
-		DRI_PRIME = 1;
-	};
-
 	# enable greetd and auto login
 	services.greetd.enable = true;
 	services.greetd.settings = {
@@ -128,9 +124,11 @@ in
 	# BSPWM
 	services.xserver.windowManager.bspwm.enable = true;
 
+	# AwesomeWM
+	services.xserver.windowManager.awesome.enable = true;
+
 	# xorg
 	services.xserver.enable = true;
-	# services.xserver.autorun = false;
 	services.xserver.displayManager.startx.enable = true;
 	services.xserver.videoDrivers = [ 
 		"nvidia"
@@ -239,7 +237,7 @@ in
 	services.devmon.enable = true;
 
 	# Tailscale
-	services.tailscale.enable = true;
+	# services.tailscale.enable = true;
 
 	# Bluetoot
 	services.blueman.enable = true;
