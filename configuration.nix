@@ -8,7 +8,6 @@ in
 	];
 
 	# Kernel
-	# boot.kernelPackages = pkgs.linuxPackages_6_16;
 	boot.kernelPackages = pkgs.linuxPackages_zen;
 
 	# Bootloader.
@@ -61,6 +60,8 @@ in
 	services.thermald.enable = true;
 	services.auto-cpufreq.enable = true;
 
+	# services.k3s.enable = true;
+
 	programs.virt-manager.enable = true;
 	users.groups.libvirtd.members = [ "${user}" ];
 	virtualisation.libvirtd.enable = true;
@@ -71,12 +72,9 @@ in
 	networking.hostName = "nixos";
 	networking.networkmanager.enable = true;
 	networking.networkmanager.wifi.powersave = true;
-	networking.nameservers = [ "1.1.1.1" ];
+	# networking.nameservers = [ "192.168.31.133" ];
 	# networking.extraHosts = ''
 	# '';
-	# networking.wireguard = {
-	# 	enable = true;
-	# };
 
 	# Set your time zone.
 	time.timeZone = "Asia/Kolkata";
@@ -108,7 +106,7 @@ in
 
 	xdg.portal.enable = true;
 	xdg.portal.config.common.default = "hyprland";
-	xdg.portal.extraPortals = with pkgs; [ xdg-desktop-portal-hyprland xdg-desktop-portal-gnome ];
+	xdg.portal.extraPortals = with pkgs; [ xdg-desktop-portal-hyprland ];
 
 	environment.sessionVariables = { 
 		__NV_PRIME_RENDER_OFFLOAD = 1;
@@ -124,9 +122,6 @@ in
 		xwayland.enable = true;
 	};
 
-	# enable mangowc
-	# programs.mango.enable = true;
-
 	# Enable the gnome-keyring secrets vault. 
 	services.gnome.gnome-keyring.enable = true;
 
@@ -134,11 +129,10 @@ in
 	services.greetd.enable = true;
 	services.greetd.settings = {
 		default_session = {
-			command = "${pkgs.greetd.greetd}/bin/agreety --cmd ${pkgs.bashInteractive}/bin/bash";
+			command = "${pkgs.greetd}/bin/agreety --cmd ${pkgs.bashInteractive}/bin/bash";
 			user = "${user}";
 		};
 		initial_session = {
-			# command = "${pkgs.niri}/bin/niri";
 			command = "${pkgs.hyprland}/bin/Hyprland";
 			user = "${user}";
 		};
@@ -178,6 +172,9 @@ in
 	programs.appimage.enable = true;
 	programs.appimage.binfmt = true;
 
+	programs.nix-ld.enable = true;
+  # programs.nix-ld.libraries = with pkgs; [];
+
 	# Allow unfree packages
 	nixpkgs.config.allowUnfree = true;
 
@@ -198,7 +195,6 @@ in
 
 	# List packages installed in system profile. To search, run:
 	environment.systemPackages = with pkgs; [
-		cage
 		cmd-polkit
 		curl
 		cudatoolkit
@@ -207,12 +203,9 @@ in
 		fzf
 		gcc
 		git
-		gnupg
-		gpg-tui
 		gnumake
 		cmake
 		htop
-		hyprlock
 		jq
 		libsForQt5.qt5.qtgraphicaleffects
 		libsForQt5.qt5.qtquickcontrols
@@ -224,7 +217,15 @@ in
 		zip
 		inotify-info
 		inotify-tools
+		pass
+		ncdu
 	];
+
+	programs.gnupg.agent = {
+		enable = true;
+		enableSSHSupport = true;
+		pinentryPackage = pkgs.pinentry-gnome3;
+	};
 
 	# Network & Security Tools
 	programs.tcpdump.enable = true;
@@ -259,7 +260,7 @@ in
 	services.devmon.enable = true;
 
 	# Tailscale
-	# services.tailscale.enable = true;
+	services.tailscale.enable = true;
 
 	# Bluetoot
 	services.blueman.enable = true;

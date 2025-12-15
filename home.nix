@@ -5,7 +5,6 @@ let
 	create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
 	configs = {
 		alacritty = "alacritty";
-		foot = "foot";
 		hypr = "hypr";
 		kitty = "kitty";
 		lf = "lf";
@@ -15,22 +14,19 @@ let
 		nbfc = "nbfc";
 		ncmpcpp = "ncmpcpp";
 		nvim = "nvim";
-		picom = "picom";
 		qutebrowser = "qutebrowser";
 		rofi = "rofi";
-		sway = "sway";
-		sxiv = "sxiv";
 		tmux = "tmux";
 		waybar = "waybar";
+		swayimg = "swayimg";
 		newsboat = "newsboat";
 	};
 in
 
 	{
-
 	home.username = "sachin";
 	home.homeDirectory = "/home/sachin";
-	home.stateVersion = "25.05";
+	home.stateVersion = "25.11";
 	programs.home-manager.enable = true;
 
 	programs.bash = {
@@ -44,8 +40,8 @@ in
 
 	programs.git = {
 		enable = true;
-		userName = "holesachin";
-		userEmail = "holesachin007@gmail.com";
+		settings.user.name = "holesachin";
+		settings.user.email = "holesachin007@gmail.com";
 	};
 
 	home.pointerCursor = {
@@ -72,14 +68,6 @@ in
 			droidcam-obs
 		];
 	};
-
-	programs.distrobox.enable = true;
-	# programs.distrobox.containers = {
-	# 	ubuntu = {
-	# 		entry = true;
-	# 		image = "ubuntu:latest";
-	# 	};
-	# };
 
 	gtk = {
 		enable = true;
@@ -123,51 +111,46 @@ in
 	# install packages
 	home.packages = with pkgs; [
 		acpi
+		android-tools
 		alacritty
-		aria2
 		arduino-cli
-		arduino-ide
+		aria2
 		audacity
-		android-studio
 		bat
-		bitwarden-cli
 		brave
-		firefox
 		brightnessctl
 		bun
 		cliphist
 		cobra-cli
+		cpufetch
 		dash
 		fastfetch
-		gimp3
+		firefox
 		gh
 		ghostty
-		go
-		wf-recorder
-		slurp
-		goose
+		gimp3
 		glow 
+		go
+		goose
 		gum
-		gparted
-		hyprshot
 		hyprpicker
+		hyprshot
 		imagemagick
-		inputs.zen-browser.packages.${pkgs.system}.default
+		inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
 		kitty
 		lazydocker
 		lazygit
 		lf
 		libsForQt5.qt5ct
 		libsForQt5.qtstyleplugin-kvantum
+		lite-xl
 		lua
 		lua53Packages.luarocks
 		mako
-		minecraft-server
+		mate.caja
 		mpc
 		mpd
 		mpv
-		mate.caja
-		trash-cli
 		nats-top
 		natscli
 		ncmpcpp
@@ -187,32 +170,31 @@ in
 		qutebrowser
 		rclone
 		ripgrep
-		rofi-wayland
+		rofi
 		scrcpy
+		slurp
 		sql-migrate
 		sqlc
-		sxiv
 		swaybg
+		swayimg
+		sxiv
+		tg
+		thonny
 		tmate
 		tmux
-		todoist
-		thonny
+		trash-cli
 		uv
 		vscode
+		vicinae
 		wails
 		waybar
-		wlr-randr
+		wf-recorder
 		wl-clipboard
-		xwayland-satellite
+		wlr-randr
 		yarn
 		yt-dlp
 		ytfzf
 		zed-editor
-		lite-xl
-
-		zap
-		burpsuite
-		nmap
 	];
 
 }
