@@ -7,23 +7,17 @@ let
 		alacritty = "alacritty";
 		hypr = "hypr";
 		kitty = "kitty";
-		lf = "lf";
-		mako = "mako";
-		mpd = "mpd";
 		mpv = "mpv";
 		nbfc = "nbfc";
-		ncmpcpp = "ncmpcpp";
 		nvim = "nvim";
 		qutebrowser = "qutebrowser";
 		rofi = "rofi";
 		tmux = "tmux";
 		waybar = "waybar";
 		swayimg = "swayimg";
-		newsboat = "newsboat";
 	};
 in
-
-	{
+{
 	home.username = "sachin";
 	home.homeDirectory = "/home/sachin";
 	home.stateVersion = "25.11";
@@ -42,6 +36,10 @@ in
 		enable = true;
 		settings.user.name = "holesachin";
 		settings.user.email = "holesachin007@gmail.com";
+		settings.extraConfig = {
+			init.defaultBranch = "main";
+			push.autoSetupRemote = true;
+		};
 	};
 
 	home.pointerCursor = {
@@ -54,7 +52,7 @@ in
 
 	programs.obs-studio = {
 		enable = true;
-		package = ( pkgs.obs-studio.override {
+		package = (pkgs.obs-studio.override {
 			cudaSupport = true;
 		});
 		plugins = with pkgs.obs-studio-plugins; [
@@ -73,7 +71,6 @@ in
 		enable = true;
 		theme.package = pkgs.dracula-theme;
 		theme.name = "Dracula";
-
 		iconTheme.package = pkgs.papirus-icon-theme;
 		iconTheme.name = "Papirus-Dark";
 		font.name = "ShureTechMono Nerd Font Mono";
@@ -90,7 +87,7 @@ in
 	};
 
 	# links configs to ~/.config
-	xdg.configFile = builtins.mapAttrs ( name: subpath: {
+	xdg.configFile = builtins.mapAttrs (name: subpath: {
 		source = create_symlink "${dotfiles}/${subpath}";
 		recursive = true;
 	}) configs;
@@ -102,99 +99,105 @@ in
 		".local/scripts".source = create_symlink "${dotfiles}/scripts";
 	};
 
-	services.ollama = {
-		enable = true;
-		host = "[::]";
-		acceleration = "cuda";
-	};
+	# services.ollama = {
+	# 	enable = true;
+	# 	host = "[::]";
+	# 	acceleration = "cuda";
+	# };
 
 	# install packages
 	home.packages = with pkgs; [
+		# System utilities
 		acpi
 		android-tools
-		alacritty
-		arduino-cli
 		aria2
-		audacity
-		bat
-		brave
 		brightnessctl
-		bun
-		cliphist
-		cobra-cli
 		cpufetch
-		dash
 		fastfetch
-		firefox
+		imagemagick
+		
+		# Terminals
+		alacritty
+		kitty
+		unstable.ghostty
+		
+		# File managers
+		lf
+		mate.caja
+		pcmanfm
+		
+		# Media
+		mpv
+		swayimg
+		sxiv
+		wf-recorder
+		yt-dlp
+		ytfzf
+		
+		# Music
+		mpc
+		mpd
+		ncmpcpp
+		
+		# Wayland tools
+		cliphist
+		hyprpicker
+		hyprshot
+		networkmanagerapplet
+		nwg-displays
+		nwg-look
+		slurp
+		swaybg
+		waybar
+		wl-clipboard
+		wlr-randr
+		
+		# Development
+		bat
+		cobra-cli
+		dash
 		gh
-		ghostty
-		gimp3
-		glow 
 		go
 		goose
 		gum
-		hyprpicker
-		hyprshot
-		imagemagick
-		inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
-		kitty
 		lazydocker
 		lazygit
-		lf
-		libsForQt5.qt5ct
-		libsForQt5.qtstyleplugin-kvantum
-		lite-xl
 		lua
 		lua53Packages.luarocks
-		mako
-		mate.caja
-		mpc
-		mpd
-		mpv
-		nats-top
 		natscli
-		ncmpcpp
-		neovide
-		networkmanagerapplet
+		nats-top
 		nil
 		nixpkgs-fmt
 		nodejs
 		nvtopPackages.full
-		nwg-displays
-		nwg-look
-		obsidian
-		pcmanfm
 		pnpm
 		pulsemixer
 		python314
-		qutebrowser
-		rclone
 		ripgrep
-		rofi
-		scrcpy
-		slurp
 		sql-migrate
 		sqlc
-		swaybg
-		swayimg
-		sxiv
 		tg
 		thonny
-		tmate
 		tmux
+		tmate
 		trash-cli
 		uv
-		vscode
-		vicinae
 		wails
-		waybar
-		wf-recorder
-		wl-clipboard
-		wlr-randr
 		yarn
-		yt-dlp
-		ytfzf
-		zed-editor
+		
+		# Browsers & Apps
+		gimp3
+		inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+		libsForQt5.qt5ct
+		libsForQt5.qtstyleplugin-kvantum
+		obsidian
+		qutebrowser
+		rclone
+		vscode
 	];
 
+	# Session variables
+	home.sessionVariables = {
+		EDITOR = "nvim";
+	};
 }
