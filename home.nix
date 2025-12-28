@@ -115,6 +115,7 @@ in
 		cpufetch
 		fastfetch
 		imagemagick
+		scrcpy
 		
 		# Terminals
 		alacritty
@@ -151,6 +152,7 @@ in
 		waybar
 		wl-clipboard
 		wlr-randr
+		rofi
 		
 		# Development
 		bat
@@ -164,8 +166,10 @@ in
 		lazygit
 		lua
 		lua53Packages.luarocks
-		natscli
+		nats-server
 		nats-top
+		natscli
+		nsc
 		nil
 		nixpkgs-fmt
 		nodejs

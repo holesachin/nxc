@@ -89,15 +89,10 @@ in
 
 	# Networking
 	networking.hostName = "nixos";
+	networking.nftables.enable = true;
 	networking.networkmanager.enable = true;
 	networking.networkmanager.wifi.powersave = true;
-	# Enable better DNS
-	# networking.networkmanager.dns = "systemd-resolved";
-	# services.resolved.enable = true;
-	
-	# networking.nameservers = [ "192.168.31.133" ];
-	# networking.extraHosts = ''
-	# '';
+	# networking.nameservers = [ "1.1.1.1" ];
 
 	# XDG Portal
 	xdg.portal.enable = true;
@@ -152,6 +147,10 @@ in
 	# Docker
 	virtualisation.docker.enable = true;
 	virtualisation.docker.enableOnBoot = false; # Start only when needed
+
+	# vm
+	programs.virt-manager.enable = true;
+	users.groups.libvirtd.members = [ "${user}" ];
 
 	# Polkit
 	security.polkit.enable = true;
@@ -283,6 +282,15 @@ in
 
 	# Enable dconf (needed for GTK apps)
 	programs.dconf.enable = true;
+
+	# Enable Udev
+	services.udev = {
+		enable = true;
+		extraRules = ''
+		SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_ONLINE}=="0", RUN+="${pkgs.brightnessctl}/bin/brightnessctl s 21%%"
+		SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_ONLINE}=="1", RUN+="${pkgs.brightnessctl}/bin/brightnessctl s 70%%"
+		'';
+	};
 
 	# Services
 	services.openssh.enable = true;
