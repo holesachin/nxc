@@ -50,23 +50,6 @@ in
 		size = 10;
 	};
 
-	programs.obs-studio = {
-		enable = true;
-		package = (pkgs.obs-studio.override {
-			cudaSupport = true;
-		});
-		plugins = with pkgs.obs-studio-plugins; [
-			wlrobs
-			obs-backgroundremoval
-			obs-pipewire-audio-capture
-			obs-vaapi
-			obs-gstreamer
-			obs-vkcapture
-			waveform
-			droidcam-obs
-		];
-	};
-
 	gtk = {
 		enable = true;
 		theme.package = pkgs.dracula-theme;
@@ -109,6 +92,7 @@ in
 	home.packages = with pkgs; [
 		# System utilities
 		acpi
+		brave
 		android-tools
 		aria2
 		brightnessctl
@@ -116,6 +100,8 @@ in
 		fastfetch
 		imagemagick
 		scrcpy
+		unstable.quickshell
+		unstable.dms-shell
 		
 		# Terminals
 		alacritty
@@ -134,6 +120,10 @@ in
 		wf-recorder
 		yt-dlp
 		ytfzf
+		vesktop
+		parabolic
+		chatbox
+		antigravity
 		
 		# Music
 		mpc
@@ -155,7 +145,10 @@ in
 		rofi
 		
 		# Development
+		unstable.opencode
 		bat
+		biome
+		chromium
 		cobra-cli
 		dash
 		gh
