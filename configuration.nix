@@ -2,7 +2,7 @@
 let
 	user = "sachin";
 in
-{
+	{
 	## SYSTEM IMPORTS
 	imports = [
 		/etc/nixos/hardware-configuration.nix
@@ -235,6 +235,8 @@ in
 
 	## SYSTEM PACKAGES
 	environment.systemPackages = with pkgs; [
+		(llama-cpp.override { cudaSupport = true; })
+
 		# System Tools
 		cmd-polkit
 		curl
@@ -248,6 +250,8 @@ in
 		home-manager
 		jq
 		neovim
+		tree-sitter
+		lsof
 		unzip
 		wget
 		zip
@@ -278,7 +282,7 @@ in
 		nbfc-linux 
 
 		# Containers
-    distrobox
+		distrobox
 
 		whisper-cpp
 	];
@@ -346,12 +350,11 @@ in
 	virtualisation.docker = {
 		enable = true;
 		enableOnBoot = false;
-	};
-
-	# Distrobox - Run any Linux distribution inside your terminal
-	virtualisation.podman = {
-		enable = true;
-		defaultNetwork.settings.dns_enabled = true;
+		package = pkgs.unstable.docker;
+		# rootless = {
+		# 	enable = true;
+		# 	setSocketVariable = true;
+		# };
 	};
 
 	users.groups.libvirtd.members = [ "${user}" ];
@@ -360,7 +363,7 @@ in
 	security.polkit.enable = true;
 	services.gnome.gnome-keyring.enable = true;
 
-		# NBFC Config
+	# NBFC Config
 	environment.etc."nbfc/nbfc.json".text = builtins.toJSON {
 		SelectedConfigId = "HP Victus 15-fb0xxx";
 	};
@@ -380,6 +383,7 @@ in
 		# Network Services
 		openssh.enable = true;
 		tailscale.enable = true;
+		# netbird.enable = true;
 
 		# System Maintenance
 		fstrim.enable = true;

@@ -1,12 +1,15 @@
 { config, pkgs, inputs, ... }:
 
 let 
-	dotfiles = "${config.home.homeDirectory}/dotfiles";
+	nxc = "${config.home.homeDirectory}/nxc";
+	dotfiles = "${nxc}/config";
+	scripts = "${nxc}/scripts";
 	create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
 	configs = {
 		alacritty = "alacritty";
 		hypr = "hypr";
 		kitty = "kitty";
+		ghostty = "ghostty";
 		mpv = "mpv";
 		nbfc = "nbfc";
 		nvim = "nvim";
@@ -17,7 +20,7 @@ let
 		swayimg = "swayimg";
 	};
 in
-{
+	{
 	home.username = "sachin";
 	home.homeDirectory = "/home/sachin";
 	home.stateVersion = "25.11";
@@ -79,7 +82,7 @@ in
 		".zshrc".source = create_symlink "${dotfiles}/zsh/zshrc";
 		".xinitrc".source = create_symlink "${dotfiles}/xorg/xinitrc";
 		".config/user-dirs.dirs".source = create_symlink "${dotfiles}/xdg/user-dirs.dirs";
-		".local/scripts".source = create_symlink "${dotfiles}/scripts";
+		".local/scripts".source = create_symlink "${scripts}";
 	};
 
 	# services.ollama = {
@@ -90,111 +93,97 @@ in
 
 	# install packages
 	home.packages = with pkgs; [
-		# System utilities
 		acpi
-		brave
-		android-tools
-		aria2
-		brightnessctl
-		cpufetch
-		fastfetch
-		imagemagick
-		scrcpy
-		unstable.quickshell
-		unstable.dms-shell
-		
-		# Terminals
 		alacritty
-		kitty
-		unstable.ghostty
-		
-		# File managers
-		lf
-		mate.caja
-		pcmanfm
-		
-		# Media
-		mpv
-		swayimg
-		sxiv
-		wf-recorder
-		yt-dlp
-		ytfzf
-		vesktop
-		parabolic
-		chatbox
+		android-studio
+		android-tools
 		antigravity
-		
-		# Music
-		mpc
-		mpd
-		ncmpcpp
-		
-		# Wayland tools
-		cliphist
-		hyprpicker
-		hyprshot
-		networkmanagerapplet
-		nwg-displays
-		nwg-look
-		slurp
-		swaybg
-		waybar
-		wl-clipboard
-		wlr-randr
-		rofi
-		
-		# Development
-		unstable.opencode
+		aria2
 		bat
 		biome
+		brave
+		brightnessctl
+		bun
 		chromium
+		cliphist
 		cobra-cli
 		dash
+		discordo
+		fastfetch
 		gh
 		go
 		goose
 		gum
-		lazydocker
+		hyprpicker
+		hyprshot
+		imagemagick
+		inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+		jj-fzf
+		jjui
+		jujutsu
+		kitty
 		lazygit
+		lazyjj
+		lf
+		libsForQt5.qt5ct
+		libsForQt5.qtstyleplugin-kvantum
 		lua
 		lua53Packages.luarocks
+		mate.caja
+		mpc
+		mpd
+		mpv
 		nats-server
 		nats-top
 		natscli
-		nsc
+		ncmpcpp
+		networkmanagerapplet
 		nil
 		nixpkgs-fmt
 		nodejs
+		nsc
 		nvtopPackages.full
+		nwg-displays
+		nwg-look
+		obsidian
+		pcmanfm
+		pgweb
 		pnpm
 		pulsemixer
 		python314
-		ripgrep
-		sql-migrate
-		sqlc
-		tg
-		thonny
-		tmux
-		tmate
-		trash-cli
-		uv
-		wails
-		yarn
-		
-		# Browsers & Apps
-		gimp3
-		inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
-		libsForQt5.qt5ct
-		libsForQt5.qtstyleplugin-kvantum
-		obsidian
 		qutebrowser
 		rclone
-		vscode
+		ripgrep
+		rofi
+		scrcpy
+		slurp
+		sql-migrate
+		sqlc
+		swaybg
+		swayimg
+		sxiv
+		tg
+		tmate
+		tmux
+		trash-cli
+		unstable.dms-shell
+		unstable.ghostty
+		unstable.opencode
+		unstable.quickshell
+		uv
+		vesktop
+		wails
+		waybar
+		wf-recorder
+		wl-clipboard
+		wlr-randr
+		yarn
+		zoxide
 	];
 
 	# Session variables
 	home.sessionVariables = {
 		EDITOR = "nvim";
+		BROWSER = "zen-beta";
 	};
 }

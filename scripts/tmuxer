@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+
+# === CONFIGURATION ===
+
+# Search depth (1 = immediate children, 2 = one level deeper, etc)
+DEPTH=1
+
+# Folders to search for directories
+DIR_FOLDERS=(
+	~/dev
+	~/etc
+)
+
+# Ignore patterns
+IGNORE=".git|.svn|.hg|.bzr|.idea|.DS_Store"
+
+# Icons
+DIR_ICON=" "
+SESSION_ICON=" "
+
+# === FUNCTIONS ===
+
+# Get sessions and directories
+get_items() {
+	# Tmux sessions
+	tmux ls 2>/dev/null | cut -d: -f1 | sed "s/^/${SESSION_ICON}/"
+
+	# Directories from configured folders
+	for dir in "${DIR_FOLDERS[@]}"; do
+		[[ -d "$dir" ]] && find "$dir" -mindepth 1 -maxdepth "$DEPTH" -type d ! -name '.*' 2>/dev/null | \
+			sed "s|^$HOME/||" | grep -Ev "$IGNORE" | sed "s/^/${DIR_ICON}/"
+		done
+
+		# Zoxide directories
+		if command -v zoxide &>/dev/null; then
+			zoxide query --list 2>/dev/null | sed "s|^$HOME/||" | grep -Ev "$IGNORE" | \
+				awk '!seen[$0]++' | sed "s/^/${DIR_ICON}/"
+		fi
+	}
+
+# Show menu and get selection
+select_item() {
+	get_items | FZF_DEFAULT_OPTS="" fzf --style=full --algo=v2 --no-scrollbar --no-border --tmux 100% \
+		--info=hidden --gutter=' ' | cut -d' ' -f2-
+}
+
+# Create or switch to session
+open_session() {
+	local dir="$1"
+	[[ "$dir" != /* ]] && dir="$HOME/$dir"
+	local name=$(basename "$dir" | tr . _)
+
+	if [[ -z "$TMUX" ]]; then
+		tmux attach-session -t "$name" 2>/dev/null || tmux new-session -s "$name" -c "$dir"
+	else
+		tmux new-session -ds "$name" -c "$dir" 2>/dev/null
+		tmux switch-client -t "$name"
+	fi
+}
+
+# === EXECUTE ===
+item=$(select_item)
+[[ -z "$item" ]] && exit 0
+
+open_session "$item"

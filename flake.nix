@@ -17,23 +17,6 @@
 			url = "github:nix-community/home-manager/release-25.11";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
-
-		# Optional but useful inputs (uncomment to enable):
-		
-		# Hyprland (if you want latest version instead of nixpkgs)
-		# hyprland.url = "github:hyprwm/Hyprland";
-		# hyprland.inputs.nixpkgs.follows = "nixpkgs";
-		
-		# NUR (Nix User Repository) - community packages
-		# nur.url = "github:nix-community/NUR";
-		
-		# Secrets management
-		# sops-nix.url = "github:Mic92/sops-nix";
-		# sops-nix.inputs.nixpkgs.follows = "nixpkgs";
-		
-		# Better Neovim plugins
-		# nixvim.url = "github:nix-community/nixvim";
-		# nixvim.inputs.nixpkgs.follows = "nixpkgs";
 	};
 
 	outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, zen-browser, ... } @ inputs:
@@ -43,18 +26,14 @@
 			# Stable packages
 			pkgs = import nixpkgs {
 				inherit system;
-				config = {
-					allowUnfree = true;
-				};
+				config = { allowUnfree = true; };
 			};
 			
 			# Unstable packages overlay
 			overlay-unstable = final: prev: {
 				unstable = import nixpkgs-unstable {
 					inherit system;
-					config = {
-						allowUnfree = true;
-					};
+					config = { allowUnfree = true; };
 				};
 			};
 			
@@ -62,10 +41,7 @@
 			# NixOS system configuration
 			nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
 				inherit system;
-				specialArgs = { 
-					inherit inputs;
-					inherit system;
-				};
+				specialArgs = { inherit inputs; inherit system; };
 				modules = [ 
 					# Add the overlay to make unstable packages available
 					({ config, pkgs, ... }: { 
@@ -92,69 +68,13 @@
 			# Useful for non-NixOS systems or testing
 			homeConfigurations.sachin = home-manager.lib.homeManagerConfiguration {
 				pkgs = pkgs;
-				extraSpecialArgs = { 
-					inherit inputs;
-					inherit system;
-				};
+				extraSpecialArgs = { inherit inputs; inherit system; };
 				modules = [
 					({ config, pkgs, ... }: { 
 						nixpkgs.overlays = [ overlay-unstable ];
 					})
 					./home.nix
 				];
-			};
-
-			# Development shells (optional but very useful)
-			devShells.${system} = {
-				# Default development shell
-				default = pkgs.mkShell {
-					buildInputs = with pkgs; [
-						nixpkgs-fmt
-						nil # Nix LSP
-						statix # Nix linter
-						deadnix # Find dead Nix code
-					];
-					shellHook = ''
-						echo "NixOS development environment loaded"
-						echo "Available commands:"
-						echo "  - nixpkgs-fmt: Format Nix files"
-						echo "  - nil: Nix Language Server"
-						echo "  - statix: Nix linter"
-						echo "  - deadnix: Find unused Nix code"
-					'';
-				};
-
-				# Go development shell
-				go = pkgs.mkShell {
-					buildInputs = with pkgs; [
-						go
-						gotools
-						gopls
-						go-migrate
-						sqlc
-						air
-					];
-				};
-
-				# Python development shell
-				python = pkgs.mkShell {
-					buildInputs = with pkgs; [
-						python314
-						python314Packages.pip
-						python314Packages.virtualenv
-						uv
-					];
-				};
-
-				# Node.js development shell
-				node = pkgs.mkShell {
-					buildInputs = with pkgs; [
-						nodejs
-						pnpm
-						yarn
-						nodePackages.typescript-language-server
-					];
-				};
 			};
 
 			# Formatter for 'nix fmt'
