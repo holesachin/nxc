@@ -160,7 +160,7 @@ EOF
 	# Create preview script
 	cat > /tmp/tmuxer_preview.sh << 'EOF'
 #!/usr/bin/env bash
-export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/sachin/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/sachin/bin:/usr/local/bin:/usr/bin:/bin:/run/wrappers/bin:/home/sachin/.nix-profile/bin:/nix/profile/bin:/home/sachin/.local/state/nix/profile/bin:/etc/profiles/per-user/sachin/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin"
 export HOME="${HOME:-/home/sachin}"
 
 ITEM="$1"
@@ -172,10 +172,15 @@ else
 	PATH="$ITEM"
 fi
 
-# Session preview
-if [[ "$ITEM" =~ ^ ]]; then
+# Check if it's a tmux session (either by icon or by checking tmux)
+if [[ "$ITEM" =~ ^ ]] || /etc/profiles/per-user/sachin/bin/tmux has-session -t "$PATH" 2>/dev/null; then
 	echo -e "\033[1mTmux Session: $PATH\033[0m"
-	tmux ls 2>/dev/null | grep "^${PATH}:" || echo "Active session"
+	SESSION_INFO=$(/etc/profiles/per-user/sachin/bin/tmux ls 2>/dev/null | grep "^${PATH}:")
+	if [[ -n "$SESSION_INFO" ]]; then
+		echo "$SESSION_INFO"
+	else
+		echo "Active session"
+	fi
 	exit 0
 fi
 
