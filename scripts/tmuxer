@@ -17,10 +17,51 @@ IGNORE=".git|.svn|.hg|.bzr|.idea|.DS_Store"
 # Icons
 DIR_ICON=" "
 SESSION_ICON=" "
+PROJECT_ICONS=(
+	'package.json:'
+	'Cargo.toml:'
+	'go.mod:'
+	'pyproject.toml:'
+	'pom.xml:☕'
+	'Gemfile:💎'
+	'scm.ini:'
+)
 
-# === FUNCTIONS ===
+# Cache settings
+CACHE_DIR="$HOME/.cache/tmuxer"
+CACHE_TTL=300  # 5 minutes
 
-# Get sessions and directories
+# === CACHE SYSTEM ===
+
+# Initialize cache directory
+init_cache() {
+	[[ ! -d "$CACHE_DIR" ]] && mkdir -p "$CACHE_DIR"
+}
+
+# Get cached items or refresh
+get_cached_items() {
+	init_cache
+	local cache_file="$CACHE_DIR/dirs.cache"
+	
+	# Check if cache exists and is valid
+	if [[ ! -f "$cache_file" ]]; then
+		# No cache, generate now
+		get_items
+		return
+	fi
+	
+	# Check cache age
+	local cache_age=$(($(date +%s) - $(stat -c %Y "$cache_file" 2>/dev/null || echo 0)))
+	if [[ $cache_age -ge $CACHE_TTL ]]; then
+		# Cache expired, generate in background and return cached data for now
+		(get_items > "$cache_file.tmp" 2>/dev/null && mv "$cache_file.tmp" "$cache_file") &
+	fi
+	
+	# Return cached data
+	cat "$cache_file"
+}
+
+# Get sessions and directories (no caching)
 get_items() {
 	# Tmux sessions
 	tmux ls 2>/dev/null | cut -d: -f1 | sed "s/^/${SESSION_ICON}/"
@@ -28,38 +69,522 @@ get_items() {
 	# Directories from configured folders
 	for dir in "${DIR_FOLDERS[@]}"; do
 		[[ -d "$dir" ]] && find "$dir" -mindepth 1 -maxdepth "$DEPTH" -type d ! -name '.*' 2>/dev/null | \
-			sed "s|^$HOME/||" | grep -Ev "$IGNORE" | sed "s/^/${DIR_ICON}/"
-		done
+			sed "s|^$HOME/||" | grep -Ev "$IGNORE" | while read -r d; do
+				local icon=$(get_item_icon "$d")
+				echo "${icon}${d}"
+			done
+	done
 
-		# Zoxide directories
-		if command -v zoxide &>/dev/null; then
-			zoxide query --list 2>/dev/null | sed "s|^$HOME/||" | grep -Ev "$IGNORE" | \
-				awk '!seen[$0]++' | sed "s/^/${DIR_ICON}/"
-		fi
-	}
-
-# Show menu and get selection
-select_item() {
-	get_items | FZF_DEFAULT_OPTS="" fzf --style=full --algo=v2 --no-scrollbar --no-border --tmux 100% \
-		--info=hidden --gutter=' ' | cut -d' ' -f2-
+	# Zoxide directories
+	if command -v zoxide &>/dev/null; then
+		zoxide query --list 2>/dev/null | sed "s|^$HOME/||" | grep -Ev "$IGNORE" | \
+			awk '!seen[$0]++' | while read -r d; do
+				local icon=$(get_item_icon "$d")
+				echo "${icon}${d}"
+			done
+	fi
 }
+
+# === VISUAL INDICATORS ===
+
+# Get appropriate icon based on directory contents
+get_item_icon() {
+	local dir="$1"
+	[[ "$dir" != /* ]] && dir="$HOME/$dir"
+	
+	# Check for git repository
+	if [[ -d "$dir/.git" ]]; then
+		if [[ -n $(git -C "$dir" status --porcelain 2>/dev/null) ]]; then
+			echo " "  # Modified git repo
+		else
+			echo " "  # Clean git repo
+		fi
+		return
+	fi
+	
+	# Check for project files using PROJECT_ICONS
+	for item in "${PROJECT_ICONS[@]}"; do
+		local file="${item%%:*}"
+		local icon="${item##*:}"
+		[[ -f "$dir/$file" ]] && echo "$icon " && return
+	done
+	
+	# Default directory icon
+	echo "$DIR_ICON"
+}
+
+# Get status indicator (modified, clean, etc)
+get_status_info() {
+	local dir="$1"
+	[[ "$dir" != /* ]] && dir="$HOME/$dir"
+	
+	if [[ -d "$dir/.git" ]]; then
+		local branch=$(git -C "$dir" branch --show-current 2>/dev/null)
+		local status=$(git -C "$dir" status --porcelain 2>/dev/null)
+		if [[ -n "$status" ]]; then
+			echo " $branch (modified)"
+		else
+			echo " $branch (clean)"
+		fi
+	fi
+}
+
+# === PREVIEW FUNCTIONS ===
+
+# Show enhanced preview in fzf
+show_preview() {
+	local item="$1"
+	local type="${item:0:1}"
+	local path="${item:2}"
+	
+	# Handle tmux sessions
+	if [[ "$type" == "$SESSION_ICON" ]]; then
+		echo -e "\033[1mTmux Session: $path\033[0m"
+		echo ""
+		tmux ls 2>/dev/null | grep "^${path}:" | while read -r line; do
+			echo "$line"
+		done
+		return
+	fi
+	
+	# Handle directories
+	[[ "$path" != /* ]] && path="$HOME/$path"
+	
+	local name=$(basename "$path")
+	echo -e "\033[1m$name\033[0m"
+	echo -e "\033[2m${path/$HOME/\~}\033[0m"
+	echo ""
+	
+	# Git status
+	if [[ -d "$path/.git" ]]; then
+		local branch=$(git -C "$path" branch --show-current 2>/dev/null)
+		echo " Git: ${branch:-unknown}"
+		if [[ -n $(git -C "$path" status --porcelain 2>/dev/null) ]]; then
+			echo " Uncommitted changes"
+		else
+			echo " Clean working directory"
+		fi
+	fi
+	
+	# Project type detection
+	if [[ -f "$path/package.json" ]]; then
+		local version=$(grep '"version"' "$path/package.json" 2>/dev/null | cut -d'"' -f4)
+		echo " Node.js ${version:-unknown}"
+	fi
+	[[ -f "$path/Cargo.toml" ]] && echo " Rust project"
+	[[ -f "$path/go.mod" ]] && echo " Go project"
+	[[ -f "$path/pyproject.toml" ]] && echo " Python project"
+	
+	echo ""
+	# Directory statistics
+	local subdirs=$(find "$path" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)
+	local files=$(find "$path" -mindepth 1 -maxdepth 1 -type f 2>/dev/null | wc -l)
+	local size=$(du -sh "$path" 2>/dev/null | cut -f1)
+	
+	echo " $subdirs subdirectories"
+	echo " $files files"
+	echo " $size"
+	
+	# Recent files
+	echo ""
+	echo " Recent files:"
+	find "$path" -maxdepth 2 -type f -mtime -7 2>/dev/null | head -5 | while read -r f; do
+		echo "   $(basename "$f")"
+	done
+}
+
+# === KEYBOARD SHORTCUTS ===
+
+# Execute action from fzf selection
+execute_action() {
+	local action="$1"
+	local item="$2"
+	
+	case $action in
+		"new-session")
+			local dir="$item"
+			[[ "$dir" != /* ]] && dir="$HOME/$dir"
+			local name=$(basename "$dir" | tr . _)
+			tmux new-session -d -s "new_${name}" -c "$dir" 2>/dev/null
+			echo " Created session: new_${name}"
+			;;
+		"kill-session")
+			if [[ "$item" == */* ]]; then
+				local name=$(basename "$item" | tr . _)
+				tmux kill-session -t "$name" 2>/dev/null
+				echo " Killed session: $name"
+			else
+				tmux kill-session -t "$item" 2>/dev/null
+				echo " Killed session: $item"
+			fi
+			;;
+		"copy-path")
+			if [[ "$item" != /* ]]; then
+				echo "$HOME/$item" | xclip -selection clipboard 2>/dev/null || \
+				echo "$HOME/$item" | pbcopy 2>/dev/null || \
+				echo "$HOME/$item"
+			else
+				echo "$item" | xclip -selection clipboard 2>/dev/null || \
+				echo "$item" | pbcopy 2>/dev/null || \
+				echo "$item"
+			fi
+			echo " Path copied to clipboard"
+			;;
+		"open-file-manager")
+			if [[ "$item" != /* ]]; then
+				xdg-open "$HOME/$item" 2>/dev/null || open "$HOME/$item" 2>/dev/null
+			else
+				xdg-open "$item" 2>/dev/null || open "$item" 2>/dev/null
+			fi
+			;;
+	esac
+}
+
+# === ERROR HANDLING ===
+
+# Handle errors gracefully
+handle_error() {
+	local error_type="$1"
+	local message="$2"
+	
+	case $error_type in
+		"no_tmux")
+			echo " Error: tmux is not installed or not running"
+			echo "   Install tmux: sudo apt install tmux (Ubuntu/Debian)"
+			echo "   or: brew install tmux (macOS)"
+			exit 1
+			;;
+		"no_fzf")
+			echo " Error: fzf is not installed"
+			echo "   Install fzf: sudo apt install fzf (Ubuntu/Debian)"
+			echo "   or: brew install fzf (macOS)"
+			exit 1
+			;;
+		"no_selection")
+			echo " No selection made. Exiting..."
+			exit 0
+			;;
+		"invalid_dir")
+			echo " Warning: $message does not exist"
+			return 1
+			;;
+		"session_error")
+			echo " Error: $message"
+			return 1
+			;;
+	esac
+}
+
+# === ENHANCED FZF INTERFACE ===
+
+# Main selection function with preview and shortcuts
+select_item() {
+	# Create refresh script
+	cat > /tmp/tmuxer_refresh.sh << 'REFRESH_SCRIPT'
+#!/usr/bin/env bash
+export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/sachin/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+export HOME="${HOME:-/home/sachin}"
+
+DIR_FOLDERS=(
+	~/dev
+	~/etc
+)
+
+IGNORE=".git|.svn|.hg|.bzr|.idea|.DS_Store"
+SESSION_ICON=" "
+
+get_items() {
+	# Tmux sessions
+	tmux ls 2>/dev/null | cut -d: -f1 | sed "s/^/${SESSION_ICON}/"
+
+	# Directories from configured folders
+	for dir in "${DIR_FOLDERS[@]}"; do
+		if [[ -d "$dir" ]]; then
+			find "$dir" -mindepth 1 -maxdepth 1 -type d ! -name '.*' 2>/dev/null | \
+				sed "s|^$HOME/||" | grep -Ev "$IGNORE" | while read -r d; do
+					echo " ${d}"
+				done
+		fi
+	done
+
+	# Zoxide directories
+	if command -v zoxide &>/dev/null; then
+		zoxide query --list 2>/dev/null | sed "s|^$HOME/||" | grep -Ev "$IGNORE" | \
+			 awk 'seen[$0]++ == 0' | while read -r d; do
+				echo " ${d}"
+			done
+	fi
+}
+
+get_items
+REFRESH_SCRIPT
+	chmod +x /tmp/tmuxer_refresh.sh
+	
+	# Create preview script with proper git detection
+	cat > /tmp/tmuxer_preview.sh << 'PREVIEW_SCRIPT'
+#!/usr/bin/env bash
+export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/sachin/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+export HOME="${HOME:-/home/sachin}"
+
+# Find git location
+GIT_CMD=""
+for p in /etc/profiles/per-user/sachin/bin/git /run/current-system/sw/bin/git /usr/bin/git; do
+    if [[ -x "$p" ]]; then
+        GIT_CMD="$p"
+        break
+    fi
+done
+
+if [[ -z "$GIT_CMD" ]]; then
+    GIT_CMD="git"  # Fallback to PATH
+fi
+
+ITEM="$1"
+
+# Check if ITEM starts with an icon (full line format)
+if [[ "$ITEM" =~ ^[] ]]; then
+	# Full line with icon: extract path after space
+	PATH_ARG="${ITEM:2}"
+else
+	# Just the path part (from fzf {2..})
+	PATH_ARG="$ITEM"
+fi
+
+# Handle tmux sessions (check if it's a known session name)
+if tmux has-session -t "$PATH_ARG" 2>/dev/null; then
+	echo -e "\033[1mTmux Session: $PATH_ARG\033[0m"
+	echo ""
+	# Get session info
+	SESSION_INFO=$(tmux ls 2>/dev/null | grep "^${PATH_ARG}:")
+	if [[ -n "$SESSION_INFO" ]]; then
+		echo "$SESSION_INFO"
+	else
+		echo "Active session"
+	fi
+	exit 0
+fi
+
+# Handle directories
+DIR_PATH="$PATH_ARG"
+[[ "$DIR_PATH" != /* ]] && DIR_PATH="$HOME/$DIR_PATH"
+
+# Validate directory exists
+if [[ ! -d "$DIR_PATH" ]]; then
+	echo "Directory not found: $DIR_PATH"
+	exit 0
+fi
+
+NAME=$(/run/current-system/sw/bin/basename "$DIR_PATH")
+echo -e "\033[1m$NAME\033[0m"
+echo -e "\033[2m${DIR_PATH/$HOME/\~}\033[0m"
+echo ""
+
+# Git status
+if [[ -d "$DIR_PATH/.git" ]]; then
+	BRANCH=$("$GIT_CMD" -C "$DIR_PATH" rev-parse --abbrev-ref HEAD 2>/dev/null)
+	if [[ -n "$BRANCH" ]]; then
+		echo " Git: $BRANCH"
+		if [[ -n $("$GIT_CMD" -C "$DIR_PATH" status --porcelain 2>/dev/null) ]]; then
+			echo " Uncommitted changes"
+		else
+			echo " Clean working directory"
+		fi
+	else
+		echo " Git: (no branch)"
+	fi
+fi
+
+# Project type detection
+if [[ -f "$DIR_PATH/package.json" ]]; then
+	VERSION=$(/run/current-system/sw/bin/cut -d'"' -f4 <<< "$(grep '"version"' "$DIR_PATH/package.json" 2>/dev/null)")
+	echo " Node.js ${VERSION:-unknown}"
+fi
+
+if [[ -f "$DIR_PATH/Cargo.toml" ]]; then
+	echo " Rust project"
+fi
+
+if [[ -f "$DIR_PATH/go.mod" ]]; then
+	echo " Go project"
+fi
+
+if [[ -f "$DIR_PATH/pyproject.toml" ]]; then
+	echo " Python project"
+fi
+
+echo ""
+echo " $(/run/current-system/sw/bin/wc -l <<< "$(find "$DIR_PATH" -mindepth 1 -maxdepth 1 -type d 2>/dev/null)") subdirectories"
+echo " $(/run/current-system/sw/bin/wc -l <<< "$(find "$DIR_PATH" -mindepth 1 -maxdepth 1 -type f 2>/dev/null)") files"
+echo " $(du -sh "$DIR_PATH" 2>/dev/null | /run/current-system/sw/bin/cut -f1)"
+
+# Recent files
+echo ""
+echo " Recent files:"
+find "$DIR_PATH" -maxdepth 2 -type f -mtime -7 2>/dev/null | /run/current-system/sw/bin/head -5 | while read -r f; do
+	echo "   $(/run/current-system/sw/bin/basename "$f")"
+done
+PREVIEW_SCRIPT
+	chmod +x /tmp/tmuxer_preview.sh
+	
+	get_cached_items | FZF_DEFAULT_OPTS="" fzf \
+		--style=full \
+		--algo=v2 \
+		--no-scrollbar \
+		--no-border \
+		--tmux 100% \
+		--info=hidden \
+		--gutter=' ' \
+		--preview-window='right,35%,wrap' \
+		--preview="/tmp/tmuxer_preview.sh {2..}" \
+		--header='ENTER: Select | CTRL-R: Refresh | ESC: Exit' \
+		--bind="ctrl-r:reload(/tmp/tmuxer_refresh.sh)" \
+		| sed 's/^[^ ]* //'
+}
+
+# === SESSION MANAGEMENT ===
 
 # Create or switch to session
 open_session() {
-	local dir="$1"
+	local item="$1"
+	
+	# Check if it's a tmux session (no path component)
+	if [[ ! "$item" =~ / ]]; then
+		# It's a tmux session name
+		if tmux has-session -t "$item" 2>/dev/null; then
+			if [[ -z "$TMUX" ]]; then
+				tmux attach-session -t "$item"
+			else
+				tmux switch-client -t "$item"
+			fi
+		else
+			handle_error "session_error" "Session '$item' does not exist"
+		fi
+		return
+	fi
+	
+	# It's a directory
+	local dir="$item"
 	[[ "$dir" != /* ]] && dir="$HOME/$dir"
+	
+	# Validate directory
+	if [[ ! -d "$dir" ]]; then
+		handle_error "invalid_dir" "$dir"
+		return 1
+	fi
+	
 	local name=$(basename "$dir" | tr . _)
-
+	
 	if [[ -z "$TMUX" ]]; then
-		tmux attach-session -t "$name" 2>/dev/null || tmux new-session -s "$name" -c "$dir"
+		# Not in tmux, attach or create
+		if tmux has-session -t "$name" 2>/dev/null; then
+			tmux attach-session -t "$name"
+		else
+			tmux new-session -s "$name" -c "$dir"
+		fi
 	else
-		tmux new-session -ds "$name" -c "$dir" 2>/dev/null
+		# Already in tmux, create if needed and switch
+		if ! tmux has-session -t "$name" 2>/dev/null; then
+			tmux new-session -ds "$name" -c "$dir" 2>/dev/null
+		fi
 		tmux switch-client -t "$name"
 	fi
 }
 
-# === EXECUTE ===
-item=$(select_item)
-[[ -z "$item" ]] && exit 0
+# === STARTUP OPTIMIZATION ===
 
-open_session "$item"
+# Fast startup with background loading
+preload_data() {
+	# Initialize cache in background
+	init_cache
+	
+	# Check dependencies
+	command -v fzf >/dev/null 2>&1 || handle_error "no_fzf"
+	command -v tmux >/dev/null 2>&1 || handle_error "no_tmux"
+}
+
+# === CONFIGURATION MENU ===
+
+# Interactive configuration
+config_menu() {
+	while true; do
+		echo ""
+		echo " Tmuxer Configuration"
+		echo "========================"
+		echo "1. Add search folder"
+		echo "2. Set search depth (currently: $DEPTH)"
+		echo "3. Configure ignore patterns"
+		echo "4. Clear cache"
+		echo "5. View current settings"
+		echo "6. Exit"
+		echo ""
+		read -p "Choose option: " choice
+		
+		case $choice in
+			1)
+				read -p "Enter folder path: " new_folder
+				if [[ -d "$new_folder" ]]; then
+					DIR_FOLDERS+=("$new_folder")
+					echo " Added: $new_folder"
+				else
+					handle_error "invalid_dir" "$new_folder"
+				fi
+				;;
+			2)
+				read -p "Enter depth (1-5): " new_depth
+				if [[ "$new_depth" =~ ^[1-5]$ ]]; then
+					DEPTH=$new_depth
+					echo " Set depth to: $DEPTH"
+				else
+					echo " Invalid depth. Use 1-5."
+				fi
+				;;
+			3)
+				echo "Current patterns: $IGNORE"
+				read -p "Enter new patterns (pipe-separated): " new_ignore
+				IGNORE="$new_ignore"
+				echo " Updated ignore patterns"
+				;;
+			4)
+				rm -rf "$CACHE_DIR"/*
+				echo " Cache cleared"
+				;;
+			5)
+				echo ""
+				echo "Current Settings:"
+				echo "  Depth: $DEPTH"
+				echo "  Folders: ${DIR_FOLDERS[*]}"
+				echo "  Ignore: $IGNORE"
+				echo "  Cache TTL: ${CACHE_TTL}s"
+				;;
+			6)
+				break
+				;;
+			*)
+				echo " Invalid option"
+				;;
+		esac
+	done
+}
+
+# === MAIN EXECUTION ===
+
+# Only run main logic when executed directly, not when sourced
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+	# Check for config mode
+	if [[ "$1" == "--config" || "$1" == "-c" ]]; then
+		config_menu
+		exit 0
+	fi
+
+	# Check dependencies first
+	preload_data
+
+	# Get selection
+	item=$(select_item)
+
+	# Handle no selection
+	[[ -z "$item" ]] && handle_error "no_selection"
+
+	# Open session
+	open_session "$item"
+fi
