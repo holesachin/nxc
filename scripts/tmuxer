@@ -175,7 +175,7 @@ fi
 # Check if it's a tmux session (either by icon or by checking tmux)
 if [[ "$ITEM" =~ ^ ]] || /etc/profiles/per-user/sachin/bin/tmux has-session -t "$PATH" 2>/dev/null; then
 	echo -e "\033[1mTmux Session: $PATH\033[0m"
-	SESSION_INFO=$(/etc/profiles/per-user/sachin/bin/tmux ls 2>/dev/null | grep "^${PATH}:")
+	SESSION_INFO=$(/etc/profiles/per-user/sachin/bin/tmux ls 2>/dev/null | /run/current-system/sw/bin/grep "^${PATH}:")
 	if [[ -n "$SESSION_INFO" ]]; then
 		echo "$SESSION_INFO"
 	else
