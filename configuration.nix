@@ -115,6 +115,7 @@ in
 		};
 		# nameservers = [ "1.1.1.1" ];
 		firewall.enable = false;
+		firewall.allowedTCPPorts = [ 6443 2379 2380 ];
 	};
 
 	## LOCALIZATION
@@ -357,6 +358,11 @@ in
 		# };
 	};
 
+	virtualisation.libvirtd = {
+		enable = true;
+		qemu.vhostUserPackages = with pkgs; [ virtiofsd ];
+	};
+
 	users.groups.libvirtd.members = [ "${user}" ];
 
 	## SECURITY
@@ -384,6 +390,19 @@ in
 		openssh.enable = true;
 		tailscale.enable = true;
 		# netbird.enable = true;
+
+		# k3s = {
+		# 	enable = true;
+		# 	role = "server";
+		# 	# clusterInit = true; # ONLY on first server
+		# 		# extraFlags = toString [
+		# 		# 	"--bind-address 192.168.31.103"
+		# 		# 	"--advertise-address 192.168.31.103"
+		# 		# ];
+		# };
+
+		qemuGuest.enable = true;
+		spice-vdagentd.enable = true;  # enable copy and paste between host and guest
 
 		# System Maintenance
 		fstrim.enable = true;
