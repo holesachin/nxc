@@ -13,6 +13,7 @@ in
 		loader = {
 			efi.canTouchEfiVariables = true;
 			efi.efiSysMountPoint = "/boot/efi";
+			timeout = 5;
 			grub = {
 				efiSupport = true;
 				device = "nodev";
@@ -20,7 +21,6 @@ in
 				theme = "${pkgs.minimal-grub-theme}";
 				gfxmodeEfi = "auto";
 				default = "saved";
-				timeout = 5;
 			};
 		};
 	};
