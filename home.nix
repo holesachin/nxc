@@ -114,6 +114,7 @@ in
 		go
 		goose
 		gum
+		glow
 		hyprpicker
 		hyprshot
 		imagemagick
@@ -179,6 +180,8 @@ in
 		wlr-randr
 		yarn
 		zoxide
+		zathura
+		zathuraPkgs.zathura_pdf_poppler
 	];
 
 	# Session variables

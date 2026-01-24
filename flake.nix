@@ -55,7 +55,7 @@
 						home-manager.useGlobalPkgs = true;
 						home-manager.useUserPackages = true;
 						home-manager.users.sachin = import ./home.nix;
-						home-manager.backupFileExtension = "backup";
+						home-manager.backupFileExtension = "bak";
 						home-manager.extraSpecialArgs = { 
 							inherit inputs;
 							inherit system;
