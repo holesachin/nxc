@@ -16,8 +16,11 @@ in
 			grub = {
 				efiSupport = true;
 				device = "nodev";
-				useOSProber = true;
+				useOSProber = false;
 				theme = "${pkgs.minimal-grub-theme}";
+				gfxmodeEfi = "auto";
+				default = "saved";
+				timeout = 5;
 			};
 		};
 	};
