@@ -8,15 +8,7 @@ DIR_FOLDERS=(~/dev ~/etc)
 IGNORE=".git|.svn|.hg|.bzr|.idea|.DS_Store"
 DIR_ICON=" "
 SESSION_ICON=" "
-CACHE_DIR="$HOME/.cache/tmuxer"
-CACHE_TTL=300
-
 # === CORE FUNCTIONS ===
-
-# Initialize cache
-init_cache() {
-	[[ ! -d "$CACHE_DIR" ]] && mkdir -p "$CACHE_DIR"
-}
 
 # Get project icon
 get_icon() {
@@ -63,24 +55,6 @@ get_items() {
 	get_sessions
 	get_dirs
 	get_zoxide
-}
-
-# Cached version
-get_cached_items() {
-	init_cache
-	local cache_file="$CACHE_DIR/dirs.cache"
-
-	if [[ ! -f "$cache_file" ]]; then
-		get_items
-		return
-	fi
-
-	local cache_age=$(($(date +%s) - $(stat -c %Y "$cache_file" 2>/dev/null || echo 0)))
-	if [[ $cache_age -ge $CACHE_TTL ]]; then
-		(get_items > "$cache_file.tmp" 2>/dev/null && mv "$cache_file.tmp" "$cache_file") &
-	fi
-
-	cat "$cache_file"
 }
 
 # === PREVIEW ===
@@ -135,87 +109,8 @@ show_preview() {
 
 # === FZF INTERFACE ===
 select_item() {
-	# Create refresh script
-	cat > /tmp/tmuxer_refresh.sh << 'EOF'
-#!/usr/bin/env bash
-DIR_FOLDERS=(~/dev ~/etc)
-IGNORE=".git|.svn|.hg|.bzr|.idea|.DS_Store"
-SESSION_ICON=" "
-
-get_sessions() { tmux ls 2>/dev/null | cut -d: -f1 | sed "s/^/${SESSION_ICON}/"; }
-get_dirs() {
-	for dir in "${DIR_FOLDERS[@]}"; do
-		[[ -d "$dir" ]] && find "$dir" -mindepth 1 -maxdepth 1 -type d ! -name '.*' 2>/dev/null | \
-			sed "s|^$HOME/||" | grep -Ev "$IGNORE" | while read -r d; do echo " $d"; done
-	done
-}
-get_zoxide() {
-	command -v zoxide &>/dev/null && zoxide query --list 2>/dev/null | sed "s|^$HOME/||" | grep -Ev "$IGNORE" | \
-		awk '!seen[$0]++' | while read -r d; do echo " $d"; done
-}
-get_sessions; get_dirs; get_zoxide
-EOF
-	chmod +x /tmp/tmuxer_refresh.sh
-
-	# Create preview script
-	cat > /tmp/tmuxer_preview.sh << 'EOF'
-#!/usr/bin/env bash
-export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/sachin/bin:/usr/local/bin:/usr/bin:/bin:/run/wrappers/bin:/home/sachin/.nix-profile/bin:/nix/profile/bin:/home/sachin/.local/state/nix/profile/bin:/etc/profiles/per-user/sachin/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin"
-export HOME="${HOME:-/home/sachin}"
-
-ITEM="$1"
-
-# Extract path
-if [[ "$ITEM" =~ ^[] ]]; then
-	PATH="${ITEM:2}"
-else
-	PATH="$ITEM"
-fi
-
-# Check if it's a tmux session (either by icon or by checking tmux)
-if [[ "$ITEM" =~ ^ ]] || /etc/profiles/per-user/sachin/bin/tmux has-session -t "$PATH" 2>/dev/null; then
-	echo -e "\033[1mTmux Session: $PATH\033[0m"
-	SESSION_INFO=$(/etc/profiles/per-user/sachin/bin/tmux ls 2>/dev/null | /run/current-system/sw/bin/grep "^${PATH}:")
-	if [[ -n "$SESSION_INFO" ]]; then
-		echo "$SESSION_INFO"
-	else
-		echo "Active session"
-	fi
-	exit 0
-fi
-
-# Directory preview
-[[ "$PATH" != /* ]] && PATH="$HOME/$PATH"
-[[ ! -d "$PATH" ]] && echo "Directory not found: $PATH" && exit 0
-
-NAME=$(/run/current-system/sw/bin/basename "$PATH")
-echo -e "\033[1m$NAME\033[0m"
-echo -e "\033[2m${PATH/$HOME/\~}\033[0m"
-echo ""
-
-if [[ -d "$PATH/.git" ]]; then
-	BRANCH=$(git -C "$PATH" branch --show-current 2>/dev/null)
-	echo " Git: ${BRANCH:-unknown}"
-	[[ -n $(git -C "$PATH" status --porcelain 2>/dev/null) ]] && echo " Uncommitted changes" || echo " Clean working directory"
-fi
-
-[[ -f "$PATH/package.json" ]] && echo " Node.js project"
-[[ -f "$PATH/Cargo.toml" ]] && echo " Rust project"
-[[ -f "$PATH/go.mod" ]] && echo " Go project"
-[[ -f "$PATH/pyproject.toml" ]] && echo " Python project"
-
-echo ""
-SUBDIRS=$(/run/current-system/sw/bin/wc -l <<< "$(find "$PATH" -mindepth 1 -maxdepth 1 -type d 2>/dev/null)")
-FILES=$(/run/current-system/sw/bin/wc -l <<< "$(find "$PATH" -mindepth 1 -maxdepth 1 -type f 2>/dev/null)")
-SIZE=$(du -sh "$PATH" 2>/dev/null | /run/current-system/sw/bin/cut -f1)
-echo " $SUBDIRS subdirectories"
-echo " $FILES files"
-echo " $SIZE"
-EOF
-	chmod +x /tmp/tmuxer_preview.sh
-
 	# Launch fzf
-	get_cached_items | fzf \
+	get_items | fzf \
 		--style=full \
 		--algo=v2 \
 		--no-scrollbar \
@@ -224,9 +119,8 @@ EOF
 		--info=hidden \
 		--gutter=' ' \
 		--preview-window='right,35%,wrap' \
-		--preview="/tmp/tmuxer_preview.sh {2..}" \
-		--header='ENTER: Select | CTRL-R: Refresh | ESC: Exit' \
-		--bind="ctrl-r:reload(/tmp/tmuxer_refresh.sh)" \
+		--preview="bash -c 'show_preview \"\$1\"' _ {2..}" \
+		--header='ENTER: Select | ESC: Exit' \
 		| sed 's/^[^ ]* //'
 }
 
@@ -269,7 +163,6 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 		exit 0
 	fi
 
-	init_cache
 	item=$(select_item)
 	[[ -z "$item" ]] && echo " No selection made. Exiting..." && exit 0
 	open_session "$item"

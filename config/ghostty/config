@@ -8,7 +8,7 @@ window-padding-y = 5
 
 window-decoration = false
 
-theme = Gruvbox Dark Hard
+theme = TokyoNight
 
 quick-terminal-position = top
 quick-terminal-autohide = true

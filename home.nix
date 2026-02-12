@@ -95,20 +95,15 @@ in
 	home.packages = with pkgs; [
 		acpi
 		alacritty
-		android-studio
 		android-tools
-		antigravity
 		aria2
 		bat
-		biome
-		brave
 		brightnessctl
 		bun
 		chromium
 		cliphist
 		cobra-cli
 		dash
-		discordo
 		fastfetch
 		gh
 		go
@@ -118,13 +113,12 @@ in
 		hyprpicker
 		hyprshot
 		imagemagick
+		impala	
+		wiremix
 		inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
-		jj-fzf
-		jjui
 		jujutsu
 		kitty
 		lazygit
-		lazyjj
 		lf
 		libsForQt5.qt5ct
 		libsForQt5.qtstyleplugin-kvantum
@@ -140,6 +134,7 @@ in
 		ncmpcpp
 		networkmanagerapplet
 		nil
+		helix
 		nixpkgs-fmt
 		nodejs
 		nsc
@@ -148,10 +143,10 @@ in
 		nwg-look
 		obsidian
 		pcmanfm
-		pgweb
 		pnpm
 		pulsemixer
 		python314
+		unstable.mangowc
 		qutebrowser
 		rclone
 		ripgrep
@@ -172,7 +167,6 @@ in
 		unstable.opencode
 		unstable.quickshell
 		uv
-		vesktop
 		wails
 		waybar
 		wf-recorder
