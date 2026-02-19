@@ -38,7 +38,7 @@
 			};
 			
 		in {
-			# NixOS system configuration
+			# NixOS system configuration (Desktop)
 			nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
 				inherit system;
 				specialArgs = { inherit inputs; };
@@ -60,6 +60,15 @@
 							inherit inputs;
 						};
 					}
+				];
+			};
+
+			# NixOS system configuration (hxpine - headless server)
+			nixosConfigurations.hxpine = nixpkgs.lib.nixosSystem {
+				inherit system;
+				specialArgs = { inherit inputs; };
+				modules = [ 
+					/home/sachin/nxc/hosts/hxpine/default.nix
 				];
 			};
 
