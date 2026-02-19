@@ -6,10 +6,5 @@
 
 config_version: 2
 settings:
-  content.javascript.clipboard:
-    https://hoppscotch.io: access-paste
-    https://www.jwt.io: access-paste
-  statusbar.show:
-    global: always
   tabs.show:
     global: always

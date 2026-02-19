@@ -43,7 +43,7 @@ c.statusbar.padding = {'bottom': 7, 'left': 7, 'right': 7, 'top': 7}
 c.tabs.last_close = 'startpage'
 c.tabs.padding = {'bottom': 7, 'left': 7, 'right': 7, 'top': 7}
 c.tabs.select_on_remove = 'last-used'
-c.tabs.show = 'switching'
+c.tabs.show = 'always'
 c.tabs.width = '10%'
 c.tabs.max_width = 200
 
