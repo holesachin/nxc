@@ -3,7 +3,7 @@
 let 
   nxc = "${config.home.homeDirectory}/nxc";
   dotfiles = "${nxc}/config";
-  scripts = "${nxc}/scripts";
+  scripts = "${nxc}/bin";
   create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
   configs = {
     alacritty = "alacritty";
@@ -68,7 +68,7 @@ in
     ".zshrc".source = create_symlink "${dotfiles}/zsh/zshrc";
     ".xinitrc".source = create_symlink "${dotfiles}/xorg/xinitrc";
     ".config/user-dirs.dirs".source = create_symlink "${dotfiles}/xdg/user-dirs.dirs";
-    ".local/scripts".source = create_symlink "${scripts}";
+    ".local/xbin".source = create_symlink "${scripts}";
   };
 
   # Session variables
