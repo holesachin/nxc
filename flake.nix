@@ -9,7 +9,7 @@
 		nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 		
 		# Zen Browser
-		zen-browser.url = "github:0xc000022070/zen-browser-flake";
+		zen-browser.url = "github:youwen5/zen-browser-flake";
 		zen-browser.inputs.nixpkgs.follows = "nixpkgs";
 		
 		# Home Manager
@@ -41,24 +41,23 @@
 			# NixOS system configuration
 			nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
 				inherit system;
-				specialArgs = { inherit inputs; inherit system; };
+				specialArgs = { inherit inputs; };
 				modules = [ 
 					# Add the overlay to make unstable packages available
 					({ config, pkgs, ... }: { 
 						nixpkgs.overlays = [ overlay-unstable ];
 					})
 					
-					./configuration.nix
+					/home/sachin/nxc/hosts/nixos/default.nix
 					
 					# Home Manager integration
 					home-manager.nixosModules.home-manager {
 						home-manager.useGlobalPkgs = true;
 						home-manager.useUserPackages = true;
-						home-manager.users.sachin = import ./home.nix;
+						home-manager.users.sachin = import /home/sachin/nxc/home/default.nix;
 						home-manager.backupFileExtension = "bak";
 						home-manager.extraSpecialArgs = { 
 							inherit inputs;
-							inherit system;
 						};
 					}
 				];
@@ -68,12 +67,12 @@
 			# Useful for non-NixOS systems or testing
 			homeConfigurations.sachin = home-manager.lib.homeManagerConfiguration {
 				pkgs = pkgs;
-				extraSpecialArgs = { inherit inputs; inherit system; };
+				extraSpecialArgs = { inherit inputs; };
 				modules = [
 					({ config, pkgs, ... }: { 
 						nixpkgs.overlays = [ overlay-unstable ];
 					})
-					./home.nix
+					/home/sachin/nxc/home/default.nix
 				];
 			};
 
