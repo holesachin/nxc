@@ -164,6 +164,6 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 	fi
 
 	item=$(select_item)
-	[[ -z "$item" ]] && echo " No selection made. Exiting..." && exit 0
+	[[ -z "$item" ]] && exit
 	open_session "$item"
 fi
