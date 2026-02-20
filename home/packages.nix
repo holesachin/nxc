@@ -54,28 +54,20 @@
     pnpm
     pulsemixer
     python314
-    unstable.mangowc
     qutebrowser
-    rclone
     ripgrep
     rofi
     scrcpy
     slurp
-    sql-migrate
     sqlc
     swaybg
     swayimg
     sxiv
-    tg
-    tmate
     tmux
     trash-cli
-    unstable.dms-shell
     unstable.ghostty
     unstable.opencode
-    unstable.quickshell
     uv
-    wails
     waybar
     wf-recorder
     wl-clipboard

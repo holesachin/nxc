@@ -2,7 +2,7 @@
 #
 
 # path
-export PATH="${PATH}:${HOME}/go/bin:${HOME}/.local/scripts"
+export PATH="${PATH}:${HOME}/go/bin:${HOME}/.local/xbin"
 export FZF_DEFAULT_OPTS="--info inline --no-scrollbar --color 'gutter:-1'"
 
 # zinit

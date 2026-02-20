@@ -28,7 +28,6 @@
     ncdu
     neovim
     nvtopPackages.full
-    pass
     pciutils
     tree-sitter
     unzip
