@@ -242,6 +242,15 @@ in
     virt-manager.enable = true;
   };
 
+  ## K3S
+	services.k3s = {
+		enable = true;
+		role = "server";
+		extraFlags = toString [
+      "--write-kubeconfig-mode \"0644\""
+    ];
+	};
+
   ## VIRTUALIZATION
   virtualisation.docker = {
     enable = true;

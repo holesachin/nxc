@@ -19,6 +19,8 @@
     goose
     gum
     glow
+		gparted
+		gnome-disk-utility
     hyprpicker
     hyprshot
     imagemagick
@@ -26,6 +28,9 @@
     wiremix
     jujutsu
     kitty
+		kubernetes-helm
+		k9s
+		fluxcd
     lazygit
     lf
     libsForQt5.qt5ct

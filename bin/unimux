@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Tmuxer - Enhanced tmux session manager with fuzzy finding
-# Author: Sachin
+# Author: holesachin
 
-# === CONFIG ===
+##CONFIG
 DEPTH=1
 DIR_FOLDERS=(~/dev ~/etc)
 IGNORE=".git|.svn|.hg|.bzr|.idea|.DS_Store"
 DIR_ICON=" "
 SESSION_ICON=" "
-# === CORE FUNCTIONS ===
+
+## CORE FUNCTIONS
 
 # Get project icon
 get_icon() {
@@ -57,7 +58,7 @@ get_items() {
 	get_zoxide
 }
 
-# === PREVIEW ===
+## PREVIEW
 show_preview() {
 	local item="$1"
 
@@ -107,7 +108,7 @@ show_preview() {
 	echo " $size"
 }
 
-# === FZF INTERFACE ===
+## FZF INTERFACE
 select_item() {
 	# Launch fzf
 	get_items | fzf \
@@ -120,11 +121,11 @@ select_item() {
 		--gutter=' ' \
 		--preview-window='right,35%,wrap' \
 		--preview="bash -c 'show_preview \"\$1\"' _ {2..}" \
-		--header='ENTER: Select | ESC: Exit' \
+		--header='ENTER: Select | Ctrl+E: Etc Project | Ctrl+D: Dev Project | ESC: Exit' \
 		| sed 's/^[^ ]* //'
 }
 
-# === SESSION MANAGEMENT ===
+## SESSION MANAGEMENT
 open_session() {
 	local item="$1"
 
@@ -153,7 +154,7 @@ open_session() {
 	fi
 }
 
-# === MAIN ===
+## MAIN
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 	command -v fzf >/dev/null 2>&1 || { echo " Error: fzf not installed"; exit 1; }
 	command -v tmux >/dev/null 2>&1 || { echo " Error: tmux not installed"; exit 1; }

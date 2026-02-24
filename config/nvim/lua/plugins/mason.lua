@@ -23,6 +23,7 @@ return {
 				"hyprls",
 				"nil_ls",
 				"eslint_d",                       -- Biome JS (format + lint)
+				"yamlls",
 
 				-- Formatters (for conform.nvim and general use)
 				"stylua",
