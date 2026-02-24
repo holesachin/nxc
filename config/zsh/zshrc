@@ -85,3 +85,7 @@ esac
 
 # opencode
 export PATH=/home/sachin/.opencode/bin:$PATH
+# Load secrets from .secrets.env if it exists
+if [[ -f ~/.config/secrets/.secrets.env ]]; then
+  source ~/.config/secrets/.secrets.env
+fi

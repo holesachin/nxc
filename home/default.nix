@@ -77,3 +77,10 @@ in
     BROWSER = "zen-beta";
   };
 }
+  # Add secrets from .secrets.env for GUI apps
+  home.sessionVariables = {
+    EDITOR = "nvim";
+    BROWSER = "zen-beta";
+    # Add any secrets needed by GUI applications here
+  };
+
