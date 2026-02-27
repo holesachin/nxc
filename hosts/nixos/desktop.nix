@@ -243,19 +243,23 @@ in
   };
 
   ## K3S
-	services.k3s = {
-		enable = true;
-		role = "server";
-		extraFlags = toString [
-      "--write-kubeconfig-mode \"0644\""
-    ];
-	};
+	# services.k3s = {
+	# 	enable = true;
+	# 	role = "server";
+	# 	nodeName = "victus";
+	# 	serverAddr = "https://192.168.31.101:6443";
+	# 	tokenFile = "/home/sachin/.k3s-token";
+	# 	# extraFlags = toString [
+	# 	# 	"--write-kubeconfig-mode \"0644\""
+	# 	# ];
+	# };
 
   ## VIRTUALIZATION
-  virtualisation.docker = {
+	virtualisation.containers.enable = true;
+  virtualisation.podman = {
     enable = true;
-    enableOnBoot = false;
-    package = pkgs.unstable.docker;
+		dockerCompat = true;
+		defaultNetwork.settings.dns_enabled = true;
   };
 
   virtualisation.libvirtd = {
