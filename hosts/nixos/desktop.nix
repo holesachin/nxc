@@ -186,7 +186,7 @@ in
   ## USER CONFIGURATION
   users.users.sachin = {
     isNormalUser = true;
-    extraGroups = [ "networkmanager" "wheel" "docker" "video" "audio" "podman" ];
+    extraGroups = [ "networkmanager" "wheel" "docker" "video" "audio" "docker" ];
     shell = pkgs.zsh;
   };
 
@@ -255,11 +255,10 @@ in
 	# };
 
   ## VIRTUALIZATION
-	virtualisation.containers.enable = true;
-  virtualisation.podman = {
+  virtualisation.docker = {
     enable = true;
-		dockerCompat = true;
-		defaultNetwork.settings.dns_enabled = true;
+    enableOnBoot = false;
+    package = pkgs.unstable.docker;
   };
 
   virtualisation.libvirtd = {

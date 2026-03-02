@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+
+CONFIG_DIR="$HOME/nxc"
+
+FILE=$({ 
+	find $CONFIG_DIR/* -maxdepth 2 -type f -printf '%T@ %p\n' 2>/dev/null | sort -nr | cut -d' ' -f2- 
+	find $CONFIG_DIR/* -maxdepth 2 -type f 
+} | awk '!seen[$0]++' | sed "s|^$CONFIG_DIR/|󱁻 |" | fzf --style=full --algo=v2 \
+	--ansi --no-scrollbar --no-border --info=hidden \
+	--tmux 65% --gutter=' ' \
+	--preview-window='right,65%,wrap' \
+	--preview "bat -pn --color=always \"$CONFIG_DIR\"/{2}" | sed "s|^󱁻 |$CONFIG_DIR/|"
+)
+
+if [[ -n $FILE ]]; then
+	[[ -n $TMUX ]] && tmux neww -n $(basename ${FILE}) "nvim ${FILE}" || nvim ${FILE}
+fi

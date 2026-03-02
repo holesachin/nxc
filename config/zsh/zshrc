@@ -3,7 +3,7 @@
 
 # path
 export PATH="${PATH}:${HOME}/go/bin:${HOME}/.local/xbin"
-export FZF_DEFAULT_OPTS="--info inline --no-scrollbar --color 'gutter:-1'"
+export FZF_DEFAULT_OPTS="--style=full --algo=v2 --no-scrollbar --no-border --tmux 30%,70% --info=hidden --gutter=' ' --preview-window='top,20%,wrap'"
 
 # zinit
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
@@ -32,7 +32,8 @@ alias cp="rsync -av --progress"
 
 # zsh promp
 # PS1="%F{green}%B%m%b%f %1~ - "
-PS1="%F{blue}[%F{green} $(grep '^ID=' /etc/os-release | cut -d'=' -f2):%F{purple}%1~ %F{blue}]%F{green} %f"
+PS1="%K{magenta}%F{black}%B $(grep '^ID=' /etc/os-release | cut -d'=' -f2):%1~ %b%f%K{black} %k "
+RPROMPT="%K{black}     "
 
 # show session name in prompt if in tmux
 # if [[ ${TERM_PROGRAM} == "tmux" ]]; then

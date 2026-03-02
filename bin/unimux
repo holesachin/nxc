@@ -2,6 +2,10 @@
 # Tmuxer - Enhanced tmux session manager with fuzzy finding
 # Author: holesachin
 
+if ! tmux has-session -t "nixos" 2>/dev/null; then
+	tmux new-session -ds "nixos" -c "$HOME"
+fi
+
 ##CONFIG
 DEPTH=1
 DIR_FOLDERS=(~/dev ~/etc)
@@ -108,6 +112,8 @@ show_preview() {
 	echo " $size"
 }
 
+export -f show_preview
+
 ## FZF INTERFACE
 select_item() {
 	# Launch fzf
@@ -116,12 +122,12 @@ select_item() {
 		--algo=v2 \
 		--no-scrollbar \
 		--no-border \
-		--tmux 100% \
+		--tmux 65% \
 		--info=hidden \
 		--gutter=' ' \
-		--preview-window='right,35%,wrap' \
+		--preview-window='right,65%,wrap' \
 		--preview="bash -c 'show_preview \"\$1\"' _ {2..}" \
-		--header='ENTER: Select | Ctrl+E: Etc Project | Ctrl+D: Dev Project | ESC: Exit' \
+		--header='ENTER: Select | ESC: Exit' \
 		| sed 's/^[^ ]* //'
 }
 

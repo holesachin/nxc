@@ -34,7 +34,11 @@ _scan() {
 
 # choose devise to connect
 _choose() {
-	choise=$(bluetoothctl devices | sed 's/^Device//g' | sed '1s/^/Scan Bluetooth!\n/g' | ${_menu} | cut -d' ' -f2)
+	choise=$(bluetoothctl devices | sed 's/^Device//g' | fzf --style=full --algo=v2 --no-scrollbar --no-border \
+		--tmux 30%,30% --info=hidden --gutter=' ' \
+		--preview-window='top,20%,wrap' --bind ctrl-r:$(_scan) \
+		--header='ENTER: Select | Ctrl-R | ESC: Exit' | cut -d' ' -f2
+	)
 }
 
 # conect to bluetooth
