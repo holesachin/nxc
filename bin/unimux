@@ -75,8 +75,11 @@ show_preview() {
 
 	# Handle tmux sessions
 	if [[ "$item" =~ ^ ]]; then
-		echo -e "\033[1mTmux Session: $path\033[0m"
-		tmux ls 2>/dev/null | grep "^${path}:" || echo "Active session"
+		echo -e "\033[1mTmux session: $path\033[0m"
+		echo "--------------------------------"
+		tmux list-windows -t "$path" 2>/dev/null
+		echo ""
+		tmux capture-pane -pt "$path" -S -50 2>/dev/null
 		return
 	fi
 
@@ -92,15 +95,9 @@ show_preview() {
 	# Git info
 	if [[ -d "$path/.git" ]]; then
 		local branch=$(git -C "$path" branch --show-current 2>/dev/null)
-		echo " Git: ${branch:-unknown}"
-		[[ -n $(git -C "$path" status --porcelain 2>/dev/null) ]] && echo " Uncommitted changes" || echo " Clean working directory"
+		echo "󰊢 GIT: ${branch:-unknown}"
+		[[ -n $(git -C "$path" status --porcelain 2>/dev/null) ]] && echo " Uncommitted changes" || echo " Clean working directory"
 	fi
-
-	# Project type
-	[[ -f "$path/package.json" ]] && echo " Node.js project"
-	[[ -f "$path/Cargo.toml" ]] && echo " Rust project"
-	[[ -f "$path/go.mod" ]] && echo " Go project"
-	[[ -f "$path/pyproject.toml" ]] && echo " Python project"
 
 	# Stats
 	echo ""
@@ -108,8 +105,11 @@ show_preview() {
 	local files=$(find "$path" -mindepth 1 -maxdepth 1 -type f 2>/dev/null | wc -l)
 	local size=$(du -sh "$path" 2>/dev/null | cut -f1)
 	echo " $subdirs subdirectories"
-	echo " $files files"
+	echo " $files files"
 	echo " $size"
+	echo ""
+
+	tree -C --gitignore $path
 }
 
 export -f show_preview
@@ -120,20 +120,21 @@ select_item() {
 	get_items | fzf \
 		--style=full \
 		--algo=v2 \
+		--ansi \
 		--no-scrollbar \
 		--no-border \
 		--tmux 65% \
-		--info=hidden \
+		--info=inline-right \
 		--gutter=' ' \
 		--preview-window='right,65%,wrap' \
-		--preview="bash -c 'show_preview \"\$1\"' _ {2..}" \
+		--preview="bash -c 'show_preview \"\$1\"' _ {}" \
 		--header='ENTER: Select | ESC: Exit' \
 		| sed 's/^[^ ]* //'
 }
 
 ## SESSION MANAGEMENT
 open_session() {
-	local item="$1"
+	[[ -z "$1" ]] && exit || local item="$1"
 
 	if [[ ! "$item" =~ / ]]; then
 		# Session name
@@ -170,7 +171,5 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 		exit 0
 	fi
 
-	item=$(select_item)
-	[[ -z "$item" ]] && exit
-	open_session "$item"
+	open_session "$(select_item)"
 fi

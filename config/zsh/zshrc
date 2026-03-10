@@ -3,7 +3,7 @@
 
 # path
 export PATH="${PATH}:${HOME}/go/bin:${HOME}/.local/xbin"
-export FZF_DEFAULT_OPTS="--style=full --algo=v2 --no-scrollbar --no-border --tmux 30%,70% --info=hidden --gutter=' ' --preview-window='top,20%,wrap'"
+export FZF_DEFAULT_OPTS="--style=full --algo=v2 --no-scrollbar --no-border --info=hidden --gutter=' ' --preview-window='top,20%,wrap'"
 
 # zinit
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
@@ -27,29 +27,25 @@ export CAPACITOR_ANDROID_STUDIO_PATH=/etc/profiles/per-user/sachin/bin/android-s
 alias nixup='sudo nixos-rebuild switch --impure --flake ~/nxc\#nixos'
 alias vim='nvim'
 alias vi='nvim'
-alias t="tmux -u attach -t ${HOST} || tmux -u new -s ${HOST}"
-alias cp="rsync -av --progress"
+alias t="tmux new -As ${HOST}"
 
 # zsh promp
 # PS1="%F{green}%B%m%b%f %1~ - "
 PS1="%K{magenta}%F{black}%B $(grep '^ID=' /etc/os-release | cut -d'=' -f2):%1~ %b%f%K{black} %k "
-RPROMPT="%K{black}     "
-
-# show session name in prompt if in tmux
-# if [[ ${TERM_PROGRAM} == "tmux" ]]; then
-#   RPROMPT="%F{yellow}$(tmux display-message -p '#S')%f"
-# fi
+# RPROMPT="%K{black}     "
 
 # load and initialise completion system
 autoload -Uz compinit
-compinit
+compinit -d ~/.cache/zcompdump
+
+# fzf completion
+if [[ -o interactive ]]; then
+  source <(fzf --zsh)
+fi
 
 # zinit
 autoload -Uz _zinit
 (( ${+_comps} )) && _comps[zinit]=_zinit
-
-# fzf completion
-source <(fzf --zsh)
 
 # exercism completion
 # source <( exercism completion zsh)
@@ -61,12 +57,7 @@ source <(tailscale completion zsh)
 bindkey -v
 
 # zoxide
-# eval "$(zoxide init zsh)"
-
-#
-# export NVM_DIR="$HOME/.nvm"
-# [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+eval "$(zoxide init zsh)"
 
 # bun completions
 [ -s "/home/sachin/.bun/_bun" ] && source "/home/sachin/.bun/_bun"

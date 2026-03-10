@@ -5,7 +5,6 @@
     (llama-cpp.override { cudaSupport = true; })
 
     cmake
-    cmd-polkit
     cudatoolkit
     curl
     dconf
@@ -34,6 +33,7 @@
     usbutils
     wget
     whisper-cpp
+		tree
     zip
   ];
 }

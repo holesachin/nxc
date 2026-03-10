@@ -91,7 +91,15 @@ in
   programs.hyprland = {
     enable = true;
     xwayland.enable = true;
+		package = pkgs.unstable.hyprland ;
   };
+
+	programs.steam = {
+		enable = true;
+		remotePlay.openFirewall = true; # Open ports in the firewall for Steam Remote Play
+		dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
+		localNetworkGameTransfers.openFirewall = true; # Open ports in the firewall for Steam Local Network Game Transfers
+	};
 
   # Xorg (Fallback)
   services.xserver = {
@@ -103,9 +111,9 @@ in
   # XDG Portal
   xdg.portal = {
     enable = true;
-    config.common.default = "hyprland";
+    # config.common.default = "hyprland";
+    config.common.default = "gtk";
     extraPortals = with pkgs; [
-      xdg-desktop-portal-hyprland
       xdg-desktop-portal-gtk
     ];
   };
@@ -119,6 +127,7 @@ in
         user = "${user}";
       };
       initial_session = {
+        # command = "${pkgs.mangowc}/bin/mango -c /home/${user}/.config/mango/config.conf";
         command = "${pkgs.hyprland}/bin/Hyprland";
         user = "${user}";
       };
@@ -286,6 +295,11 @@ in
     script = "${pkgs.nbfc-linux}/bin/nbfc_service --config-file /etc/nbfc/nbfc.json";
     wantedBy = ["multi-user.target"];
   };
+
+	services.sunshine = {
+		enable = true;
+		autoStart = true;
+	};
 
   ## SERVICES
   services = {

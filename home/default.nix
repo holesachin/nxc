@@ -18,6 +18,7 @@ let
     tmux = "tmux";
     waybar = "waybar";
     swayimg = "swayimg";
+		mango = "mango";
   };
 in
 {

@@ -2,9 +2,14 @@
 
 {
   home.packages = with pkgs; [
+		discord
+		fluxcd
+		gnome-disk-utility
+		gparted
     acpi
     alacritty
     android-tools
+		android-studio
     aria2
     bat
     brightnessctl
@@ -15,28 +20,24 @@
     dash
     fastfetch
     gh
+    glow
     go
     goose
     gum
-    glow
-		gparted
-		gnome-disk-utility
+    helix
     hyprpicker
     hyprshot
     imagemagick
     impala  
-    wiremix
     jujutsu
     kitty
-		kubernetes-helm
-		k9s
-		fluxcd
     lazygit
     lf
     libsForQt5.qt5ct
     libsForQt5.qtstyleplugin-kvantum
     lua
     lua53Packages.luarocks
+		unstable.mangowc
     mate.caja
     mpc
     mpd
@@ -47,7 +48,6 @@
     ncmpcpp
     networkmanagerapplet
     nil
-    helix
     nixpkgs-fmt
     nodejs
     nsc
@@ -75,12 +75,13 @@
     uv
     waybar
     wf-recorder
+    wiremix
     wl-clipboard
     wlr-randr
     yarn
-    zoxide
     zathura
     zathuraPkgs.zathura_pdf_poppler
+    zoxide
   ] ++ [
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
