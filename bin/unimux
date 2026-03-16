@@ -59,7 +59,6 @@ get_zoxide() {
 get_items() {
 	get_sessions
 	get_dirs
-	get_zoxide
 }
 
 ## PREVIEW
@@ -126,7 +125,7 @@ select_item() {
 		--tmux 65% \
 		--info=inline-right \
 		--gutter=' ' \
-		--preview-window='right,65%,wrap' \
+		--preview-window='right,65%,nowrap' \
 		--preview="bash -c 'show_preview \"\$1\"' _ {}" \
 		--header='ENTER: Select | ESC: Exit' \
 		| sed 's/^[^ ]* //'
@@ -157,14 +156,23 @@ open_session() {
 		tmux has-session -t "$name" 2>/dev/null && tmux attach-session -t "$name" || tmux new-session -s "$name" -c "$dir"
 	else
 		tmux has-session -t "$name" 2>/dev/null || tmux new-session -ds "$name" -c "$dir" 2>/dev/null
+
+		# Restore saved session
+		if [[ ! $(rmux list | grep -oq "${name}") ]]; then
+			rmux restore "${name}"
+		fi
 		tmux switch-client -t "$name"
 	fi
+
 }
+
+## SESSION MAP
 
 ## MAIN
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 	command -v fzf >/dev/null 2>&1 || { echo " Error: fzf not installed"; exit 1; }
 	command -v tmux >/dev/null 2>&1 || { echo " Error: tmux not installed"; exit 1; }
+	command -v rmux >/dev/null 2>&1 || { echo " Error: rmux not installed"; exit 1; }
 
 	if [[ "$1" == "--config" || "$1" == "-c" ]]; then
 		echo "Configuration not implemented in simple version"

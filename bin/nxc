@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-CONFIG_DIR="$HOME/nxc"
+CONFIG_DIR="${1:-$HOME/nxc}"
 
 FILE=$({ 
 	find $CONFIG_DIR/* -maxdepth 2 -type f -printf '%T@ %p\n' 2>/dev/null | sort -nr | cut -d' ' -f2- 

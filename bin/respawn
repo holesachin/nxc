@@ -1,0 +1,318 @@
+#!/usr/bin/env bash
+# rmux - Tmux session save/restore utility
+# Inspired by tmux-resurrect's approach:
+#   - tab-delimited flat file (no shell eval, no sourcing)
+#   - new-window targets exact window index (-t session:N)
+#   - split-window targets the window, not a pane
+#   - raw layout string saved and applied AFTER all panes exist
+#   - awk/grep do all parsing (no temp-file sourcing hacks)
+
+BACKUP_DIR="${RMUX_DIR:-$HOME/.tmux-sessions}"
+readonly TAB=$'\t'
+
+# ─────────────────────────────────────────────────────────────
+#  Shared helpers
+# ─────────────────────────────────────────────────────────────
+
+_die()  { printf 'rmux error: %s\n' "$*" >&2; exit 1; }
+_warn() { printf 'rmux warn:  %s\n' "$*" >&2; }
+_info() { printf 'rmux: %s\n' "$*"; }
+
+_require() {
+    command -v "$1" &>/dev/null || _die "'$1' is not installed or not in PATH"
+}
+
+_safe_name() {
+    # Replace / with _ so session names never become path components
+    printf '%s' "${1//\//_}"
+}
+
+_backup_path() {
+    printf '%s/%s' "$BACKUP_DIR" "$(_safe_name "$1")"
+}
+
+# ─────────────────────────────────────────────────────────────
+#  Save — file format (tab-delimited, like tmux-resurrect)
+#
+#  window lines:
+#    window <TAB> session <TAB> win_idx <TAB> win_name <TAB> win_active <TAB> win_layout
+#
+#  pane lines:
+#    pane <TAB> session <TAB> win_idx <TAB> pane_idx <TAB> pane_active <TAB> pane_cwd
+#
+#  header line:
+#    rmux <TAB> version <TAB> saved_at
+# ─────────────────────────────────────────────────────────────
+
+_save_session() {
+    local session="$1"
+    local out="$(_backup_path "$session")"
+
+    # Header
+    printf 'rmux\t2\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" > "$out"
+
+    # One window line per window
+    tmux list-windows -t "$session" \
+        -F "window${TAB}${session}${TAB}#{window_index}${TAB}#{window_name}${TAB}#{window_active}${TAB}#{window_layout}" \
+        2>/dev/null >> "$out"
+
+    # One pane line per pane across all windows
+    tmux list-panes -t "$session" -s \
+        -F "pane${TAB}${session}${TAB}#{window_index}${TAB}#{pane_index}${TAB}#{pane_active}${TAB}#{pane_current_path}" \
+        2>/dev/null >> "$out"
+
+    _info "saved '$session'  →  $out"
+}
+
+cmd_save() {
+    _require tmux
+    mkdir -p "$BACKUP_DIR"
+
+    local -a targets=()
+    if [[ -n "${1:-}" ]]; then
+        tmux has-session -t "$1" 2>/dev/null || _die "no active session: '$1'"
+        targets=("$1")
+    else
+        while IFS= read -r s; do
+            [[ -n "$s" ]] && targets+=("$s")
+        done < <(tmux ls -F '#{session_name}' 2>/dev/null)
+        [[ ${#targets[@]} -eq 0 ]] && _die "no active tmux sessions"
+    fi
+
+    for s in "${targets[@]}"; do
+        _save_session "$s"
+    done
+}
+
+# ─────────────────────────────────────────────────────────────
+#  Restore helpers
+# ─────────────────────────────────────────────────────────────
+
+# Create or reuse a window at exactly the saved window index.
+# tmux-resurrect's key trick: `-t session:N` creates the window AT index N,
+# not appended — so the index is deterministic regardless of order.
+_restore_window() {
+    local session="$1" win_idx="$2" win_name="$3" win_active="$4" first_pane_cwd="$5"
+
+    if tmux list-windows -t "$session" -F '#{window_index}' 2>/dev/null \
+            | grep -qx "$win_idx"; then
+        # Window already exists (e.g. the auto-created window 1 on new session)
+        tmux rename-window    -t "$session:$win_idx" "$win_name"   2>/dev/null
+        tmux send-keys        -t "$session:$win_idx" \
+            "cd $(printf '%q' "$first_pane_cwd")" C-m               2>/dev/null
+    else
+        tmux new-window -d \
+            -t "$session:$win_idx" \
+            -n "$win_name" \
+            -c "$first_pane_cwd"                                     2>/dev/null \
+            || _warn "could not create window $win_idx in '$session'"
+    fi
+}
+
+# Add panes to a window that already has pane 0 (or the first saved pane).
+# We split-window targeting the *window*, not a specific pane — tmux picks
+# the active pane to split, which after each split is the newly created one.
+# This matches tmux-resurrect's approach exactly.
+_restore_panes() {
+    local session="$1" win_idx="$2"
+    # $3 onwards: "pane_idx|pane_active|pane_cwd" for panes 2..N (pane 1 already exists)
+    shift 2
+    local -a pane_specs=("$@")
+
+    for spec in "${pane_specs[@]}"; do
+        local cwd="${spec##*|}"
+        [[ -d "$cwd" ]] || cwd="$HOME"
+
+        tmux split-window -d \
+            -t "$session:$win_idx" \
+            -c "$cwd"              2>/dev/null \
+            || _warn "split failed in $session:$win_idx"
+    done
+}
+
+# Apply the saved raw layout string.
+# Must be called AFTER all panes for the window have been created —
+# this is the tmux-resurrect insight: raw geometry is applied last, not during splits.
+_restore_layout() {
+    local session="$1" win_idx="$2" layout="$3"
+    tmux select-layout -t "$session:$win_idx" "$layout" 2>/dev/null \
+        || _warn "layout restore failed for $session:$win_idx"
+}
+
+# cd each pane to its saved directory and mark which was active.
+# Pane indices after select-layout are stable and match #{pane_index}.
+_restore_pane_dirs_and_active() {
+    local session="$1" win_idx="$2"
+    shift 2
+    local -a pane_specs=("$@")   # "pane_idx|pane_active|pane_cwd"
+
+    local active_pane=0
+    for spec in "${pane_specs[@]}"; do
+        local p_idx="${spec%%|*}"
+        local rest="${spec#*|}"
+        local p_active="${rest%%|*}"
+        local p_cwd="${rest##*|}"
+        [[ -d "$p_cwd" ]] || p_cwd="$HOME"
+
+        tmux send-keys -t "$session:$win_idx.$p_idx" \
+            "cd $(printf '%q' "$p_cwd")" C-m 2>/dev/null
+
+        [[ "$p_active" == "1" ]] && active_pane="$p_idx"
+    done
+
+    tmux select-pane -t "$session:$win_idx.$active_pane" 2>/dev/null
+}
+
+# ─────────────────────────────────────────────────────────────
+#  Restore — main
+# ─────────────────────────────────────────────────────────────
+
+cmd_restore() {
+    _require tmux
+
+    local session_name
+    if [[ -z "${1:-}" ]]; then
+        _require fzf
+        session_name=$(_pick_session) || return 1
+    else
+        session_name="$1"
+    fi
+    [[ -z "$session_name" ]] && return 0
+
+    local backup="$(_backup_path "$session_name")"
+    [[ -f "$backup" ]] || _die "no backup found for: '$session_name'"
+
+    # Create session if needed — new-session auto-creates window at index 1 (or 0
+    # depending on base-index). We'll handle that in _restore_window.
+    if ! tmux has-session -t "$session_name" 2>/dev/null; then
+        TMUX="" tmux new-session -d -s "$session_name" 2>/dev/null \
+            || _die "could not create session '$session_name'"
+        _info "created session '$session_name'"
+    fi
+
+    # ── Pass 1: create all windows ──────────────────────────────────────
+    # Read window lines, find each window's first pane cwd from pane lines,
+    # then create/reuse the window.
+    while IFS="$TAB" read -r type session win_idx win_name win_active win_layout; do
+        [[ "$type" == "window" && "$session" == "$session_name" ]] || continue
+
+        # Find the first pane (lowest pane_index) for this window to use as cwd
+        local first_cwd
+        first_cwd=$(awk -F"$TAB" -v s="$session_name" -v w="$win_idx" \
+            'BEGIN{min=9999} $1=="pane" && $2==s && $3==w { if ($4+0 < min) { min=$4+0; cwd=$6 } } END{ print cwd }' \
+            "$backup")
+        [[ -d "$first_cwd" ]] || first_cwd="$HOME"
+
+        _restore_window "$session_name" "$win_idx" "$win_name" "$win_active" "$first_cwd"
+    done < "$backup"
+
+    # ── Pass 2: split panes + apply layout per window ───────────────────
+    # For each window: collect all pane specs sorted by pane_index,
+    # split for panes 2..N, then apply the saved raw layout string.
+    while IFS="$TAB" read -r type session win_idx win_name win_active win_layout; do
+        [[ "$type" == "window" && "$session" == "$session_name" ]] || continue
+
+        # Collect pane specs for this window, sorted by pane_index ascending
+        local -a pane_specs=()
+        while IFS= read -r spec; do
+            [[ -n "$spec" ]] && pane_specs+=("$spec")
+        done < <(awk -F"$TAB" -v s="$session_name" -v w="$win_idx" \
+            '$1=="pane" && $2==s && $3==w { print $4"|"$5"|"$6 }' "$backup" \
+            | sort -t'|' -k1,1n)
+
+        local total=${#pane_specs[@]}
+        if (( total == 0 )); then
+            _warn "window $win_idx: no panes in backup"
+            continue
+        fi
+
+        # Split for panes beyond the first (pane 0 already exists in the window)
+        if (( total > 1 )); then
+            _restore_panes "$session_name" "$win_idx" "${pane_specs[@]:1}"
+        fi
+
+        # Apply raw layout AFTER all panes exist — this is the tmux-resurrect trick
+        _restore_layout "$session_name" "$win_idx" "$win_layout"
+
+        # cd each pane and select the active one
+        _restore_pane_dirs_and_active "$session_name" "$win_idx" "${pane_specs[@]}"
+
+    done < "$backup"
+
+    # ── Pass 3: select the active window ───────────────────────────────
+    local active_win
+    active_win=$(awk -F"$TAB" -v s="$session_name" \
+        '$1=="window" && $2==s && $5=="1" { print $3; exit }' "$backup")
+    [[ -n "$active_win" ]] && \
+        tmux select-window -t "$session_name:$active_win" 2>/dev/null
+
+    _info "restored '$session_name'"
+}
+
+# ─────────────────────────────────────────────────────────────
+#  List / delete / fzf picker
+# ─────────────────────────────────────────────────────────────
+
+cmd_list() {
+    mkdir -p "$BACKUP_DIR"
+    local -a files=()
+    while IFS= read -r f; do
+        [[ -f "$BACKUP_DIR/$f" ]] && files+=("$f")
+    done < <(ls -1 "$BACKUP_DIR" 2>/dev/null)
+
+    if [[ ${#files[@]} -eq 0 ]]; then
+        _info "no saved sessions in $BACKUP_DIR"; return 0
+    fi
+
+    for f in "${files[@]}"; do
+        local ts
+        ts=$(awk -F"$TAB" '$1=="rmux" { print $3; exit }' "$BACKUP_DIR/$f" 2>/dev/null)
+        printf '%-28s  %s\n' "$f" "${ts:-(unknown)}"
+    done
+}
+
+_pick_session() {
+    mkdir -p "$BACKUP_DIR"
+    ls -1 "$BACKUP_DIR" 2>/dev/null \
+        | fzf --prompt="restore session › " \
+              --height=~50% \
+              --layout=reverse \
+              --border \
+              </dev/tty
+}
+
+cmd_delete() {
+    [[ -z "${1:-}" ]] && { echo "usage: rmux delete <session>"; return 1; }
+    local f="$(_backup_path "$1")"
+    [[ -f "$f" ]] || _die "no backup found for: '$1'"
+    rm -f "$f"
+    _info "deleted backup for '$1'"
+}
+
+# ─────────────────────────────────────────────────────────────
+#  Entry point
+# ─────────────────────────────────────────────────────────────
+
+_usage() {
+    cat <<'EOF'
+rmux — tmux session save/restore
+
+Usage:
+  rmux save    [session]   Save all sessions, or a named one
+  rmux restore [session]   Restore a session (fzf picker if omitted)
+  rmux list                List saved sessions with timestamps
+  rmux delete  <session>   Delete a saved session
+
+Environment:
+  RMUX_DIR   Backup directory  (default: ~/.tmux-sessions)
+EOF
+}
+
+case "${1:-}" in
+    save)           cmd_save    "${2:-}" ;;
+    restore)        cmd_restore "${2:-}" ;;
+    list)           cmd_list             ;;
+    delete)         cmd_delete  "${2:-}" ;;
+    -h|--help|help) _usage               ;;
+    *)              _usage; exit 1       ;;
+esac
