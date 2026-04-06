@@ -19,6 +19,7 @@ let
     waybar = "waybar";
     swayimg = "swayimg";
 		mango = "mango";
+		newsboat = "newsboat";
   };
 in
 {

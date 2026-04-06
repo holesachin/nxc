@@ -2,6 +2,9 @@
 
 {
   home.packages = with pkgs; [
+		ani-cli
+		ani-skip
+		antigravity
 		discord
 		fluxcd
 		gnome-disk-utility
@@ -24,7 +27,6 @@
     go
     goose
     gum
-    helix
     hyprpicker
     hyprshot
     imagemagick
@@ -45,6 +47,8 @@
     nats-server
     nats-top
     natscli
+		newsflash
+		newsboat
     ncmpcpp
     networkmanagerapplet
     nil
@@ -55,6 +59,7 @@
     nwg-displays
     nwg-look
     obsidian
+		pass-wayland
     pcmanfm
     pnpm
     pulsemixer
@@ -62,6 +67,7 @@
     qutebrowser
     ripgrep
     rofi
+		slides
     scrcpy
     slurp
     sqlc
@@ -70,6 +76,7 @@
     sxiv
     tmux
     trash-cli
+		unstable.television
     unstable.ghostty
     unstable.opencode
     uv
@@ -78,10 +85,12 @@
     wiremix
     wl-clipboard
     wlr-randr
+		xmlstarlet
     yarn
     zathura
     zathuraPkgs.zathura_pdf_poppler
     zoxide
+		unstable.zeroclaw
   ] ++ [
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];

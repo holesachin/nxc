@@ -1,6 +1,10 @@
 configuration {
 	font: "ShureTech Mono Nerd Font 11";
 
+  input {
+    display-name: "";
+  }
+
 	timeout {
 		delay: 30;
 		action: "kb-cancel";
@@ -8,7 +12,7 @@ configuration {
 }
 
 * {
-	border: 1;
+	border: 0;
 	margin: 0;
 	padding: 0;
 	spacing: 0;
@@ -20,28 +24,27 @@ configuration {
 
 	background-color: @bg-alt;
 	text-color: @fg-alt;
-	border-color: @fg;
 }
 
 window {
 	location: north;
 	y-offset: 110;
 	transparency: "real";
-	width: 400px;
+	width: 700px;
 }
 
 mainbox {
-	children: [inputbar];
-}
-
-inputbar {
-	background-color: inherit;
 	children: [entry];
 }
+
+// inputbar {
+// 	background-color: inherit;
+// 	children: [];
+// }
 
 entry {
 	horizontal-align: 0.5;
 	background-color: inherit;
-	padding: 13px;
+	padding: 21px;
 }
 

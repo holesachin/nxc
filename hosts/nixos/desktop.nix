@@ -63,6 +63,7 @@ in
       enable = true;
       wifi.powersave = true;
     };
+		nameservers = ["192.168.31.201"];
     firewall.enable = false;
     firewall.allowedTCPPorts = [ 6443 2379 2380 ];
   };
@@ -93,13 +94,6 @@ in
     xwayland.enable = true;
 		package = pkgs.unstable.hyprland ;
   };
-
-	programs.steam = {
-		enable = true;
-		remotePlay.openFirewall = true; # Open ports in the firewall for Steam Remote Play
-		dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
-		localNetworkGameTransfers.openFirewall = true; # Open ports in the firewall for Steam Local Network Game Transfers
-	};
 
   # Xorg (Fallback)
   services.xserver = {

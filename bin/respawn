@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rmux - Tmux session save/restore utility
+# respawn - Tmux session save/restore utility
 # Inspired by tmux-resurrect's approach:
 #   - tab-delimited flat file (no shell eval, no sourcing)
 #   - new-window targets exact window index (-t session:N)
@@ -7,16 +7,16 @@
 #   - raw layout string saved and applied AFTER all panes exist
 #   - awk/grep do all parsing (no temp-file sourcing hacks)
 
-BACKUP_DIR="${RMUX_DIR:-$HOME/.tmux-sessions}"
+BACKUP_DIR="${respawn_DIR:-$HOME/.tmux-sessions}"
 readonly TAB=$'\t'
 
 # ─────────────────────────────────────────────────────────────
 #  Shared helpers
 # ─────────────────────────────────────────────────────────────
 
-_die()  { printf 'rmux error: %s\n' "$*" >&2; exit 1; }
-_warn() { printf 'rmux warn:  %s\n' "$*" >&2; }
-_info() { printf 'rmux: %s\n' "$*"; }
+_die()  { printf 'respawn error: %s\n' "$*" >&2; exit 1; }
+_warn() { printf 'respawn warn:  %s\n' "$*" >&2; }
+_info() { printf 'respawn: %s\n' "$*"; }
 
 _require() {
     command -v "$1" &>/dev/null || _die "'$1' is not installed or not in PATH"
@@ -41,7 +41,7 @@ _backup_path() {
 #    pane <TAB> session <TAB> win_idx <TAB> pane_idx <TAB> pane_active <TAB> pane_cwd
 #
 #  header line:
-#    rmux <TAB> version <TAB> saved_at
+#    respawn <TAB> version <TAB> saved_at
 # ─────────────────────────────────────────────────────────────
 
 _save_session() {
@@ -49,7 +49,7 @@ _save_session() {
     local out="$(_backup_path "$session")"
 
     # Header
-    printf 'rmux\t2\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" > "$out"
+    printf 'respawn\t2\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" > "$out"
 
     # One window line per window
     tmux list-windows -t "$session" \
@@ -266,7 +266,7 @@ cmd_list() {
 
     for f in "${files[@]}"; do
         local ts
-        ts=$(awk -F"$TAB" '$1=="rmux" { print $3; exit }' "$BACKUP_DIR/$f" 2>/dev/null)
+        ts=$(awk -F"$TAB" '$1=="respawn" { print $3; exit }' "$BACKUP_DIR/$f" 2>/dev/null)
         printf '%-28s  %s\n' "$f" "${ts:-(unknown)}"
     done
 }
@@ -282,7 +282,7 @@ _pick_session() {
 }
 
 cmd_delete() {
-    [[ -z "${1:-}" ]] && { echo "usage: rmux delete <session>"; return 1; }
+    [[ -z "${1:-}" ]] && { echo "usage: respawn delete <session>"; return 1; }
     local f="$(_backup_path "$1")"
     [[ -f "$f" ]] || _die "no backup found for: '$1'"
     rm -f "$f"
@@ -295,16 +295,16 @@ cmd_delete() {
 
 _usage() {
     cat <<'EOF'
-rmux — tmux session save/restore
+respawn — tmux session save/restore
 
 Usage:
-  rmux save    [session]   Save all sessions, or a named one
-  rmux restore [session]   Restore a session (fzf picker if omitted)
-  rmux list                List saved sessions with timestamps
-  rmux delete  <session>   Delete a saved session
+  respawn save    [session]   Save all sessions, or a named one
+  respawn restore [session]   Restore a session (fzf picker if omitted)
+  respawn list                List saved sessions with timestamps
+  respawn delete  <session>   Delete a saved session
 
 Environment:
-  RMUX_DIR   Backup directory  (default: ~/.tmux-sessions)
+  respawn_DIR   Backup directory  (default: ~/.tmux-sessions)
 EOF
 }
 

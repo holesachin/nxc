@@ -1,0 +1,31 @@
+
+# "query:Inbox:unread = \"yes\""
+
+## NEWS
+https://www.firstpost.com/commonfeeds/v1/mfp/rss/india.xml firstpost news india 
+https://www.firstpost.com/commonfeeds/v1/mfp/rss/world.xml firstpost news world
+https://www.firstpost.com/commonfeeds/v1/mfp/rss/business.xml firstpost news business
+https://www.firstpost.com/commonfeeds/v1/mfp/rss/politics.xml firstpost news politics
+https://www.firstpost.com/commonfeeds/v1/mfp/rss/tech.xml firstpost news tech
+
+https://rss.app/feeds/tByM9Cvd4uSj50E7.xml "~Daund News"
+
+https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml
+https://www.hindustantimes.com/feeds/rss/world-news/rssfeed.xml
+
+## Youtube
+https://rss.app/feeds/Q8pVjANuIDm9KNeM.xml gov "~Ministry of External Affairs, India"
+
+## Sport
+https://www.hindustantimes.com/feeds/rss/cricket/rssfeed.xml sport "~Cricket"
+https://www.hindustantimes.com/feeds/rss/cricket/ipl/rssfeed.xml sport "~IPL 2026"
+
+## Blog
+https://dev.to/feed blog 
+https://dev.to/feed/tag/postgres blog
+https://dev.to/feed/tag/kubernetes blog
+
+## Reddit rss
+
+## Other
+https://rss.app/feeds/tDDH6JOpFZlC0Q1X.xml "~About Hinduism"

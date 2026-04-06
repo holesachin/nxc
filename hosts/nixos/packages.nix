@@ -25,7 +25,7 @@
     minimal-grub-theme
     nbfc-linux 
     ncdu
-    neovim
+    unstable.neovim
     nvtopPackages.full
     pciutils
     tree-sitter

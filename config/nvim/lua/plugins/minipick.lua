@@ -1,6 +1,6 @@
 return {
 	'nvim-mini/mini.pick',
-	enabled = true,
+	enabled = false,
 	dependencies = {
 		'nvim-mini/mini.extra',
 		'nvim-tree/nvim-web-devicons'

@@ -158,8 +158,8 @@ open_session() {
 		tmux has-session -t "$name" 2>/dev/null || tmux new-session -ds "$name" -c "$dir" 2>/dev/null
 
 		# Restore saved session
-		if [[ ! $(rmux list | grep -oq "${name}") ]]; then
-			rmux restore "${name}"
+		if [[ ! $(respawn list | grep -oq "${name}") ]]; then
+			respawn restore "${name}"
 		fi
 		tmux switch-client -t "$name"
 	fi
@@ -172,7 +172,7 @@ open_session() {
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 	command -v fzf >/dev/null 2>&1 || { echo " Error: fzf not installed"; exit 1; }
 	command -v tmux >/dev/null 2>&1 || { echo " Error: tmux not installed"; exit 1; }
-	command -v rmux >/dev/null 2>&1 || { echo " Error: rmux not installed"; exit 1; }
+	command -v respawn >/dev/null 2>&1 || { echo " Error: respawn not installed"; exit 1; }
 
 	if [[ "$1" == "--config" || "$1" == "-c" ]]; then
 		echo "Configuration not implemented in simple version"
