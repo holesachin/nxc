@@ -15,7 +15,7 @@ vim.g.netrw_liststyle = 3
 -- Editor appearance
 vim.opt.fillchars = { eob = " " }
 vim.opt.number = true
-vim.opt.relativenumber = true
+vim.opt.relativenumber = false
 vim.opt.showmode = false
 vim.opt.laststatus = 3
 vim.opt.cursorline = true

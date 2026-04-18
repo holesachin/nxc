@@ -6,5 +6,9 @@
 
 config_version: 2
 settings:
-  content.notifications.enabled:
-    http://localhost:4096: true
+  content.javascript.clipboard:
+    https://codeberg.org: access-paste
+  statusbar.show:
+    global: never
+  tabs.show:
+    global: never

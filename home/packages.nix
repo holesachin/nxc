@@ -45,7 +45,16 @@
     mpd
     mpv
     nats-server
-    nats-top
+		helix
+		k9s
+		lua-language-server
+		typescript-language-server
+		kubectl
+		cage
+		unstable.lmstudio
+		(nats-top.overrideAttrs (oldAttrs: {
+			doCheck = false;
+		}))
     natscli
 		newsflash
 		newsboat
@@ -67,6 +76,10 @@
     qutebrowser
     ripgrep
     rofi
+		rofi-network-manager
+		rofi-power-menu
+		rofi-bluetooth
+		rofi-pulse-select
 		slides
     scrcpy
     slurp

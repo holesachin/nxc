@@ -1,4 +1,3 @@
-
 local diagnostic_severity = vim.diagnostic.severity
 
 vim.diagnostic.config({
@@ -18,5 +17,38 @@ vim.diagnostic.config({
 			[diagnostic_severity.ERROR] = "ErrorMsg",
 			[diagnostic_severity.WARN] = "WarningMsg",
 		},
+	},
+})
+
+local function on_attach(client, bufnr)
+	vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { buffer = bufnr, desc = '[G]oto [D]efinition' })
+	vim.keymap.set('n', 'gr', vim.lsp.buf.references, { buffer = bufnr, desc = '[G]oto [R]eferences' })
+	vim.keymap.set('n', 'ca', vim.lsp.buf.code_action, { buffer = bufnr, desc = '[C]ode [A]ctions' })
+	vim.keymap.set('n', 'rn', vim.lsp.buf.rename, { buffer = bufnr, desc = 'Re[N]ame' })
+	vim.keymap.set('n', 'cf', function() vim.lsp.buf.format() end, { buffer = bufnr, desc = '[F]ormat buffer' })
+	vim.keymap.set('n', 'K', vim.lsp.buf.hover, { buffer = bufnr, desc = 'Hover documentation' })
+end
+
+local capabilities = nil
+local ok, blink = pcall(require, 'blink.cmp')
+if ok then
+	capabilities = blink.get_lsp_capabilities()
+end
+
+require('mason-lspconfig').setup({
+	handlers = {
+		function(server_name)
+			local opts = {
+				capabilities = capabilities,
+				on_attach = on_attach,
+			}
+
+			if server_name == 'lua_ls' then
+				local lua_opts = require('lsp.lua_ls')
+				opts = vim.tbl_deep_extend('force', opts, lua_opts)
+			end
+
+			require('lspconfig')[server_name].setup(opts)
+		end,
 	},
 })

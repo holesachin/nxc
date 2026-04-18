@@ -34,6 +34,8 @@
   "nvim-web-devicons": { "branch": "master", "commit": "d7462543c9e366c0d196c7f67a945eaaf5d99414" },
   "onedarkpro.nvim": { "branch": "main", "commit": "eeac8847a46a02c4de4e887c4c6d34b282060b5d" },
   "snipe.nvim": { "branch": "main", "commit": "d2d196c335919767803f905d573ce66340e33ee6" },
+  "tmux-awesome-manager.nvim": { "branch": "master", "commit": "38022c7ccf1cbb676c2a6b5997a9ac30602e2f7d" },
+  "tmux-send.nvim": { "branch": "main", "commit": "7a1b859b5427cdcf751636eb15bada229b1713b2" },
   "tmuxstatus.nvim": { "branch": "main", "commit": "b0e59a28f107caa75e1aabac963acc6d36c3fb7c" },
   "undotree": { "branch": "master", "commit": "6fa6b57cda8459e1e4b2ca34df702f55242f4e4d" },
   "vim-tmux-navigator": { "branch": "master", "commit": "e41c431a0c7b7388ae7ba341f01a0d217eb3a432" },

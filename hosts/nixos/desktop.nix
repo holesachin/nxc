@@ -63,7 +63,6 @@ in
       enable = true;
       wifi.powersave = true;
     };
-		nameservers = ["192.168.31.201"];
     firewall.enable = false;
     firewall.allowedTCPPorts = [ 6443 2379 2380 ];
   };
@@ -95,6 +94,24 @@ in
 		package = pkgs.unstable.hyprland ;
   };
 
+	# DWL
+	programs.dwl = {
+		enable = true;
+		package = pkgs.dwl.overrideAttrs (oldAttrs: {
+			src = ../../config/dwl;
+
+			buildInputs = with pkgs; [
+				wlroots_0_19
+				wayland
+				wayland-protocols
+				libinput
+				libxkbcommon
+				pixman
+				libglvnd
+			] ++ (oldAttrs.buildInputs or []);
+		});
+	};
+
   # Xorg (Fallback)
   services.xserver = {
     enable = true;
@@ -122,7 +139,8 @@ in
       };
       initial_session = {
         # command = "${pkgs.mangowc}/bin/mango -c /home/${user}/.config/mango/config.conf";
-        command = "${pkgs.hyprland}/bin/Hyprland";
+        # command = "${pkgs.hyprland}/bin/Hyprland";
+        command = "${pkgs.dwl}/bin/dwl-session";
         user = "${user}";
       };
     };
@@ -295,6 +313,18 @@ in
 		autoStart = true;
 	};
 
+	# services.llama-cpp = {
+	# 	enable = true;
+	# 	package = pkgs.unstable.llama-cpp.override { cudaSupport = true; };
+	# 	model =  "/home/sachin/.cache/llama.cpp/ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf";
+	# 	openFirewall = false;
+	# 	port = 11433;
+	# 	extraFlags = [
+	# 		"-ngl" "99"
+	# 		"-t" "12" "-tb" "12"
+	# 	];
+	# };
+	
   ## SERVICES
   services = {
     # Network Services
