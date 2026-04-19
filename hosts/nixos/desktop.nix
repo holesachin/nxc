@@ -139,8 +139,8 @@ in
       };
       initial_session = {
         # command = "${pkgs.mangowc}/bin/mango -c /home/${user}/.config/mango/config.conf";
-        # command = "${pkgs.hyprland}/bin/Hyprland";
-        command = "${pkgs.dwl}/bin/dwl-session";
+        command = "${pkgs.hyprland}/bin/Hyprland";
+        # command = "${pkgs.dwl}/bin/dwl-session";
         user = "${user}";
       };
     };
