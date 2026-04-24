@@ -75,6 +75,38 @@ return {
 		config = function() require('mini.comment').setup() end,
 	},
 
+	-- mini.session
+	{
+		"nvim-mini/mini.sessions",
+		version = false,
+		config = function()
+			local msession = require("mini.sessions")
+
+			msession.setup({
+				autoread = false,
+				autowrite = true, 
+			})
+
+			-- Write a new global session (you will be prompted for a name)
+			vim.keymap.set("n", "<leader>qw", function()
+				local name = vim.fn.input("Session Name: ")
+				if name ~= "" then
+					msession.write(name)
+				end
+			end, { desc = "Write new session" })
+
+			-- Pop up a menu inside Neovim to select and load a session
+			vim.keymap.set("n", "<leader>qs", function()
+				msession.select("read")
+			end, { desc = "Select session to read" })
+
+			-- Pop up a menu to delete a session
+			vim.keymap.set("n", "<leader>qd", function()
+				msession.select("delete")
+			end, { desc = "Select session to delete" })
+		end,
+	},
+
 	-- mini.notify
 	-- {
 	-- 	'nvim-mini/mini.notify',

@@ -58,7 +58,7 @@ vim.opt.inccommand = "split"
 vim.opt.scrolloff = 20
 
 -- Session management
-vim.o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
+vim.o.sessionoptions = "buffers,curdir,folds,help,tabpages,winsize,winpos"
 
 -- Command completion
 vim.opt.wildmenu = true
@@ -102,10 +102,10 @@ if vim.g.neovide then
   vim.g.neovide_scroll_animation_length = 0.3
   
   -- Terminal
-  vim.o.laststatus = 0
-  vim.cmd([[
-    terminal tmux -u attach -t ${HOST} || tmux -u new -s ${HOST}
-    startinsert
-    autocmd BufLeave term://* quit
-  ]])
+  -- vim.o.laststatus = 0
+  -- vim.cmd([[
+  --   terminal tmux -u attach -t ${HOST} || tmux -u new -s ${HOST}
+  --   startinsert
+  --   autocmd BufLeave term://* quit
+  -- ]])
 end

@@ -91,7 +91,6 @@ in
   programs.hyprland = {
     enable = true;
     xwayland.enable = true;
-		package = pkgs.unstable.hyprland ;
   };
 
 	# DWL

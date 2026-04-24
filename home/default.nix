@@ -79,7 +79,6 @@ in
 	home.sessionVariables = {
 		EDITOR = "nvim";
 		BROWSER = "zen";
-		GOPATH = "${home}/.local/go";
 	};
 }
 

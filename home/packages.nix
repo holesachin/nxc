@@ -49,7 +49,11 @@
 		k9s
 		lua-language-server
 		typescript-language-server
+		pgcli
+		pgweb
 		kubectl
+		postgresql
+		neovide
 		cage
 		unstable.lmstudio
 		(nats-top.overrideAttrs (oldAttrs: {
