@@ -50,3 +50,6 @@ Thumbs.db
 
 # Tmux
 config/tmux/plugins/
+
+# Window Manager
+config/dwl/
