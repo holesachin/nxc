@@ -1,17 +1,29 @@
 #!/usr/bin/env bash
 
-CONFIG_DIR="${1:-$HOME/nxc}"
+CONFIG_DIR="${HOME}/nxc"
 
-FILE=$({ 
-	find $CONFIG_DIR/* -maxdepth 2 -type f -printf '%T@ %p\n' 2>/dev/null | sort -nr | cut -d' ' -f2- 
-	find $CONFIG_DIR/* -maxdepth 2 -type f 
-} | awk '!seen[$0]++' | sed "s|^$CONFIG_DIR/||" | fzf --style=full --algo=v2 \
-	--ansi --no-scrollbar --no-border --info=inline-right \
-	--tmux 65% --gutter='󱁼' --prompt '󰱽 ' \
-	--preview-window='right,70%,wrap' --color='gutter:143,bg+:236' \
-	--preview "bat -pn --color=always \"$CONFIG_DIR\"/{}" | sed "s|^|$CONFIG_DIR/|"
-)
+function openConfigFiles {
+	FILE=$({ 
+		find $CONFIG_DIR/* -maxdepth 2 -type f -printf '%T@ %p\n' 2>/dev/null | sort -nr | cut -d' ' -f2- 
+		find $CONFIG_DIR/* -maxdepth 2 -type f 
+	} | awk '!seen[$0]++' | sed "s|^$CONFIG_DIR/||" | fzf --style=full --algo=v2 \
+		--ansi --no-scrollbar --no-border --info=inline-right \
+		--tmux 65% --gutter='󱁼' --prompt '󰱽 ' \
+		--preview-window='right,70%,wrap' --color='gutter:143,bg+:236' \
+		--preview "bat -pn --color=always \"$CONFIG_DIR\"/{}" | sed "s|^|$CONFIG_DIR/|"
+	)
 
-if [[ -n $FILE ]]; then
-	[[ -n $TMUX ]] && tmux neww -n $(basename ${FILE}) "nvim ${FILE}" || nvim ${FILE}
-fi
+	if [[ -n $FILE ]]; then
+		[[ -n $TMUX ]] && tmux neww -n $(basename ${FILE}) "nvim ${FILE}" || nvim ${FILE}
+	fi
+}
+
+# open file picker
+[[ -z ${1} ]] && openConfigFiles
+
+while [[ ${#} > 0 ]] do 
+	case "${1}" in
+		'-s'|'session') shift; tmux new -As nxc -c "${CONFIG_DIR}" ;;
+		*)              shift; openConfigFiles ;;
+	esac
+done

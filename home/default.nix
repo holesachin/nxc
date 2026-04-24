@@ -1,7 +1,8 @@
 { config, pkgs, inputs, ... }:
 
 let 
-	nxc = "${config.home.homeDirectory}/nxc";
+	home = "${config.home.homeDirectory}";
+	nxc = "${home}/nxc";
 	dotfiles = "${nxc}/config";
 	scripts = "${nxc}/bin";
 	create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
@@ -78,6 +79,7 @@ in
 	home.sessionVariables = {
 		EDITOR = "nvim";
 		BROWSER = "zen";
+		GOPATH = "${home}/.local/go";
 	};
 }
 
