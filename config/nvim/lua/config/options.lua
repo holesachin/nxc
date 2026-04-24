@@ -58,7 +58,7 @@ vim.opt.inccommand = "split"
 vim.opt.scrolloff = 20
 
 -- Session management
-vim.o.sessionoptions = "buffers,curdir,folds,help,tabpages,winsize,winpos"
+vim.o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
 
 -- Command completion
 vim.opt.wildmenu = true
@@ -95,17 +95,17 @@ if vim.g.neovide then
   vim.g.neovide_padding_left = padding
   
   -- Performance
-  vim.g.neovide_refresh_rate = 75
+  vim.g.neovide_refresh_rate = 90
   vim.g.neovide_refresh_rate_idle = 1
   vim.g.neovide_cursor_vfx_mode = "ripple"
   vim.g.neovide_opacity = 0.90
   vim.g.neovide_scroll_animation_length = 0.3
   
   -- Terminal
-  -- vim.o.laststatus = 0
-  -- vim.cmd([[
-  --   terminal tmux -u attach -t ${HOST} || tmux -u new -s ${HOST}
-  --   startinsert
-  --   autocmd BufLeave term://* quit
-  -- ]])
+  vim.o.laststatus = 0
+  vim.cmd([[
+    terminal tmux -u attach -t ${HOST} || tmux -u new -s ${HOST}
+    startinsert
+    autocmd BufLeave term://* quit
+  ]])
 end

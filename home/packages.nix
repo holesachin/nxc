@@ -54,6 +54,7 @@
 		kubectl
 		postgresql
 		neovide
+		scrcpy
 		cage
 		unstable.lmstudio
 		(nats-top.overrideAttrs (oldAttrs: {
