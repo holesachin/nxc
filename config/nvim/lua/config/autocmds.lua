@@ -4,19 +4,12 @@ local uv = vim.uv
 local augroup = api.nvim_create_augroup("UserConfig", {})
 local bufcheck = api.nvim_create_augroup('bufcheck', { clear = true })
 
--- Autosave functionality
-local timer = uv.new_timer()
-local autosave_patterns = { "*.lua", "*.ts", "*.tsx", "*.js", "*.jsx", "*.go", "*.html", "*.css", "*.json", "*.vue", "*.svelte" }
-
-local function should_autosave()
-	return api.nvim_buf_get_name(0) ~= "" and vim.bo.buflisted
-end
-
-local function save()
-	vim.cmd("silent w")
-	api.nvim_echo({ { "󰄳 saved " .. os.date("%I:%M %p"), "LazyProgressDone" } }, false, {})
-	vim.defer_fn(function() api.nvim_echo({}, false, {}) end, 800)
-end
+-- Clear hlsearch
+api.nvim_create_autocmd({ 'InsertEnter' }, {
+	group = augroup,
+	pattern = "*",
+	command = 'nohlsearch'
+})
 
 -- Config reload
 api.nvim_create_autocmd('BufWritePost', {
@@ -25,24 +18,16 @@ api.nvim_create_autocmd('BufWritePost', {
 	command = 'silent source %'
 })
 
--- Autosave on insert leave (Lua files)
-api.nvim_create_autocmd("InsertLeave", {
-	pattern = { "*.lua" },
+-- AutoSave
+vim.api.nvim_create_autocmd({"BufLeave", "FocusLost", "InsertLeave"}, {
+	group = bufcheck,
+	pattern = { "*.lua", "*.ts", "*.tsx", "*.js", "*.jsx", "*.go", "*.html", "*.css", "*.json", "*.vue", "*.svelte" },
 	callback = function()
-		if should_autosave() then
-			timer:stop()
-			save()
-		end
-	end,
-})
-
--- Debounced autosave on text changes
-api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
-	pattern = autosave_patterns,
-	callback = function()
-		if should_autosave() then
-			timer:stop()
-			timer:start(300, 0, vim.schedule_wrap(save))
+		if vim.bo.modified then
+			vim.cmd("silent! write")
+			local name = vim.fn.expand("%:t")
+			api.nvim_echo({ { "Saved " .. name .. " (" .. os.date("%I:%M %p") .. ")", "LazyProgressDone" } }, false, {})
+			vim.defer_fn(function() vim.api.nvim_echo({}, false, {}) end, 1000)
 		end
 	end,
 })
@@ -94,11 +79,16 @@ api.nvim_create_autocmd('FileType', {
 api.nvim_create_autocmd('BufWritePre', {
 	group = bufcheck,
 	pattern = { '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs' },
-	callback = function()
-		local clients = vim.lsp.get_active_clients({ bufnr = 0 })
+	callback = function(args)
+		local get_clients = vim.lsp.get_clients or vim.lsp.get_active_clients
+		local clients = get_clients({ bufnr = args.buf })
+
 		for _, client in ipairs(clients) do
-			if client.name == 'eslint' or client.name == 'biome' then
+			if client.name == 'eslint' then
 				vim.cmd('EslintFixAll')
+				break
+			elseif client.name == 'biome' then
+				vim.lsp.buf.format({ bufnr = args.buf, id = client.id })
 				break
 			end
 		end

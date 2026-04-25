@@ -2,113 +2,109 @@
 
 {
   home.packages = with pkgs; [
+		acpi
+		alacritty
+		android-studio
+		android-tools
 		ani-cli
 		ani-skip
 		antigravity
+		aria2
+		bat
+		brightnessctl
+		bun
+		cage
+		chromium
+		cliphist
+		cobra-cli
+		dash
 		discord
+		fastfetch
 		fluxcd
+		gh
+		glow
 		gnome-disk-utility
+		go
+		goose
 		gparted
-    acpi
-    alacritty
-    android-tools
-		android-studio
-    aria2
-    bat
-    brightnessctl
-    bun
-    chromium
-    cliphist
-    cobra-cli
-    dash
-    fastfetch
-    gh
-    glow
-    go
-    goose
-    gum
-    hyprpicker
-    hyprshot
-    imagemagick
-    impala  
-    jujutsu
-    kitty
-    lazygit
-    lf
-    libsForQt5.qt5ct
-    libsForQt5.qtstyleplugin-kvantum
-    lua
-    lua53Packages.luarocks
-		unstable.mangowc
-    mate.caja
-    mpc
-    mpd
-    mpv
-    nats-server
+		gum
 		helix
+		hyprpicker
+		hyprshot
+		imagemagick
+		impala  
+		jujutsu
 		k9s
+		kitty
+		kubectl
+		lazygit
+		lf
+		libsForQt5.qt5ct
+		libsForQt5.qtstyleplugin-kvantum
+		lua
 		lua-language-server
-		typescript-language-server
+		lua53Packages.luarocks
+		mate.caja
+		mpc
+		mpd
+		mpv
+		nats-server
+		natscli
+		ncmpcpp
+		neovide
+		networkmanagerapplet
+		newsboat
+		newsflash
+		nil
+		nixpkgs-fmt
+		nodejs
+		nsc
+		nvtopPackages.full
+		nwg-displays
+		nwg-look
+		obsidian
+		pass-wayland
+		pcmanfm
 		pgcli
 		pgweb
-		kubectl
+		pnpm
 		postgresql
-		neovide
-		scrcpy
-		cage
-		unstable.lmstudio
-		(nats-top.overrideAttrs (oldAttrs: {
-			doCheck = false;
-		}))
-    natscli
-		newsflash
-		newsboat
-    ncmpcpp
-    networkmanagerapplet
-    nil
-    nixpkgs-fmt
-    nodejs
-    nsc
-    nvtopPackages.full
-    nwg-displays
-    nwg-look
-    obsidian
-		pass-wayland
-    pcmanfm
-    pnpm
-    pulsemixer
-    python314
-    qutebrowser
-    ripgrep
-    rofi
+		pulsemixer
+		python314
+		qutebrowser
+		ripgrep
+		rofi
+		rofi-bluetooth
 		rofi-network-manager
 		rofi-power-menu
-		rofi-bluetooth
 		rofi-pulse-select
+		scrcpy
+		scrcpy
 		slides
-    scrcpy
-    slurp
-    sqlc
-    swaybg
-    swayimg
-    sxiv
-    tmux
-    trash-cli
-		unstable.television
-    unstable.ghostty
-    unstable.opencode
-    uv
-    waybar
-    wf-recorder
-    wiremix
-    wl-clipboard
-    wlr-randr
+		slurp
+		sqlc
+		swaybg
+		swayimg
+		sxiv
+		tmux
+		trash-cli
+		typescript-language-server
+		unstable.ghostty
+		unstable.lmstudio
+		unstable.mangowc
+		unstable.opencode
+		uv
+		viu
+		waybar
+		wf-recorder
+		wiremix
+		wl-clipboard
+		wlr-randr
 		xmlstarlet
-    yarn
-    zathura
-    zathuraPkgs.zathura_pdf_poppler
-    zoxide
-		unstable.zeroclaw
+		yarn
+		zathura
+		zathuraPkgs.zathura_pdf_poppler
+		zoxide
   ] ++ [
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];

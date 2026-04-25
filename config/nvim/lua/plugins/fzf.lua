@@ -55,7 +55,7 @@ return {
 				preview = {
 					default = 'bat',
 					width = 0.7,
-					border = 'sharp',
+					border = 'bold',
 					title = false,
 					scrollbar = false,
 					syntax_limit_b = 1024 * 100,

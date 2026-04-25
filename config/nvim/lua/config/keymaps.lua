@@ -2,7 +2,6 @@
 
 -- Set highlight on search, but clear on pressing <Esc> in normal mode
 vim.opt.hlsearch = true
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
 -- Diagnostic keymaps
 vim.keymap.set('n', '[d', vim.diagnostic.goto_prev, { desc = 'Go to previous [D]iagnostic message' })
@@ -34,8 +33,10 @@ vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper win
 -- Toggle between the two most recent buffers
 vim.keymap.set('n', '<leader>b', '<C-^>', { noremap = true, silent = true })
 
+-- splits
+vim.keymap.set('n', '<leader>\\', '<cmd>vsplit | FzfLuaFiles<CR>', { desc = "Vertical Split" })
+vim.keymap.set('n', '<leader>-', '<cmd>split | FzfLuaFiles<CR>', { desc = "Horizontal Split" })
+
 -- Toggle UndoTree
 vim.keymap.set('n', '<leader>u', '<cmd>UndotreeToggle<CR>', { desc = "Toggle UndoTree" })
 
--- Unhighlight search
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Unhighlight search' })

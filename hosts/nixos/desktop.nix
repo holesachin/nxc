@@ -94,22 +94,22 @@ in
   };
 
 	# DWL
-	programs.dwl = {
-		enable = true;
-		package = pkgs.dwl.overrideAttrs (oldAttrs: {
-			src = ../../config/dwl;
-
-			buildInputs = with pkgs; [
-				wlroots_0_19
-				wayland
-				wayland-protocols
-				libinput
-				libxkbcommon
-				pixman
-				libglvnd
-			] ++ (oldAttrs.buildInputs or []);
-		});
-	};
+	# programs.dwl = {
+	# 	enable = true;
+	# 	package = pkgs.dwl.overrideAttrs (oldAttrs: {
+	# 		src = ../../config/dwl;
+	#
+	# 		buildInputs = with pkgs; [
+	# 			wlroots_0_19
+	# 			wayland
+	# 			wayland-protocols
+	# 			libinput
+	# 			libxkbcommon
+	# 			pixman
+	# 			libglvnd
+	# 		] ++ (oldAttrs.buildInputs or []);
+	# 	});
+	# };
 
   # Xorg (Fallback)
   services.xserver = {
@@ -262,18 +262,6 @@ in
     virt-manager.enable = true;
   };
 
-  ## K3S
-	# services.k3s = {
-	# 	enable = true;
-	# 	role = "server";
-	# 	nodeName = "victus";
-	# 	serverAddr = "https://192.168.31.101:6443";
-	# 	tokenFile = "/home/sachin/.k3s-token";
-	# 	# extraFlags = toString [
-	# 	# 	"--write-kubeconfig-mode \"0644\""
-	# 	# ];
-	# };
-
   ## VIRTUALIZATION
   virtualisation.docker = {
     enable = true;
@@ -307,23 +295,6 @@ in
     wantedBy = ["multi-user.target"];
   };
 
-	services.sunshine = {
-		enable = true;
-		autoStart = true;
-	};
-
-	# services.llama-cpp = {
-	# 	enable = true;
-	# 	package = pkgs.unstable.llama-cpp.override { cudaSupport = true; };
-	# 	model =  "/home/sachin/.cache/llama.cpp/ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf";
-	# 	openFirewall = false;
-	# 	port = 11433;
-	# 	extraFlags = [
-	# 		"-ngl" "99"
-	# 		"-t" "12" "-tb" "12"
-	# 	];
-	# };
-	
   ## SERVICES
   services = {
     # Network Services

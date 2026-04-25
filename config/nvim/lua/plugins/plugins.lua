@@ -4,12 +4,6 @@ return {
 		'mbbill/undotree'
 	},
 
-	-- Print statement debugging
-	{
-		'andrewferrier/debugprint.nvim',
-		lazy = false,
-	},
-
 	-- Smart file history per directory
 	{
 		"otavioschwanck/fzf-lua-enchanted-files",
