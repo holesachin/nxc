@@ -12,16 +12,15 @@ return {
 
 		require('mason-lspconfig').setup({
 			ensure_installed = {
-				"lua-language-server",
+				"lua_ls",
 				"gopls",
-				"typescript-language-server",
-				"tailwindcss-language-server",
-				"astro-language-server",
-				"html-lsp",
-				"css-lsp",
+				"ts_ls",
+				"tailwindcss",
+				"astro",
+				"html",
+				"cssls",
 				"hyprls",
-				"nil_ls",
-				"eslint_d",
+				"eslint",
 				"yamlls",
 			},
 			automatic_enable = true,

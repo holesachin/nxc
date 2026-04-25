@@ -4,14 +4,11 @@ return {
 		'mbbill/undotree'
 	},
 
-	-- Markdown
-	--[[
+	-- Print statement debugging
 	{
-		"OXY2DEV/markview.nvim",
+		'andrewferrier/debugprint.nvim',
 		lazy = false,
-		dependencies = { "saghen/blink.cmp" },
 	},
-	--]]
 
 	-- Smart file history per directory
 	{
@@ -20,6 +17,7 @@ return {
 		config = function()
 			vim.g.fzf_lua_enchanted_files = {
 				max_history_per_cwd = 50,
+				history_file = vim.fn.stdpath("data") .. "/fzf-lua-enchanted-files-history.json",
 			}
 		end
 	},

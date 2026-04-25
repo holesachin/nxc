@@ -89,3 +89,18 @@ api.nvim_create_autocmd('FileType', {
 	pattern = 'help',
 	command = 'wincmd o',
 })
+
+-- Auto-fix ESLint/Biome on save for JS/TS files
+api.nvim_create_autocmd('BufWritePre', {
+	group = bufcheck,
+	pattern = { '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs' },
+	callback = function()
+		local clients = vim.lsp.get_active_clients({ bufnr = 0 })
+		for _, client in ipairs(clients) do
+			if client.name == 'eslint' or client.name == 'biome' then
+				vim.cmd('EslintFixAll')
+				break
+			end
+		end
+	end,
+})
