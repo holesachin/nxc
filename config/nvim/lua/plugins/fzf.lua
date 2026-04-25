@@ -40,7 +40,6 @@ return {
 		fzf_lua.setup({
 			fzf_opts = {
 				["--layout"] = "reverse",
-				["--no-unicode"] = "",
 				["--tmux"] = '70%',
 				["--no-scrollbar"] = true,
 			},
