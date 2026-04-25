@@ -9,44 +9,39 @@ return {
 
 	config = function()
 		require('mason').setup()
-		require('mason-lspconfig').setup()
-		require('mason-tool-installer').setup({
+
+		require('mason-lspconfig').setup({
 			ensure_installed = {
-				"lua-language-server",         -- Lua LSP
-				"gopls",                       -- Go LSP
-				"typescript-language-server",  -- TypeScript LSP
-				"tailwindcss-language-server", -- Tailwind CSS LSP
-				"astro-language-server",       -- Astrojs LSP
-				"html-lsp",                    -- HTML LSP
-				"css-lsp",                     -- CSS LSP
+				"lua-language-server",
+				"gopls",
+				"typescript-language-server",
+				"tailwindcss-language-server",
+				"astro-language-server",
+				"html-lsp",
+				"css-lsp",
 				"hyprls",
 				"nil_ls",
-				"eslint_d",                       -- Biome JS (format + lint)
-				"yamlls",
-
-				-- Formatters (for conform.nvim and general use)
-				"stylua",
-				"goimports",
-				-- Note: gofmt comes with Go installation, not managed by Mason
-				"prettier",
-
-				-- Linters and diagnostics
-				"golangci-lint",
 				"eslint_d",
-				"luacheck", -- Lua linting
-
-				-- Additional useful tools
-				"delve",      -- Go debugger
-				"shfmt",      -- Shell formatter
-				"shellcheck", -- Shell linter
-
-				-- Optional but useful additions
-				"markdownlint", -- Markdown linting
-				"mdx-analyzer", -- Mdx
-				"yamllint",     -- YAML linting
-				"jsonlint",     -- JSON linting
+				"yamlls",
+			},
+			automatic_enable = true,
+		})
+		require('mason-tool-installer').setup({
+			ensure_installed = {
+				"stylua",              -- Formatters
+				"goimports",
+				"prettier",
+				"golangci-lint",       -- Linters
+				"eslint_d",
+				"luacheck",
+				"shfmt",               -- Shell
+				"shellcheck",
+				"markdownlint",        -- Markdown/Config
+				"yamllint",
+				"jsonlint",
+				"delve",               -- Debuggers
+				"js-debug-adapter",
 			}
-
 		})
 	end
 }

@@ -69,11 +69,11 @@ return {
 		local actions = require('fzf-lua.actions')
 
 		fzf_lua.setup({
-			'fzf-native',
 			fzf_opts = {
-				["--layout"]   = "reverse",
-				["--tmux"]     = '70%',
-				["--no-scrollbar"]  = true,
+				["--layout"] = "reverse",
+				["--no-unicode"] = "",
+				["--tmux"] = '70%',
+				["--no-scrollbar"] = true,
 			},
 			winopts = {
 				height = 0.5,
@@ -84,6 +84,7 @@ return {
 				title_flags = false,
 
 				preview = {
+					default = 'bat',
 					width = 0.7,
 					border = 'sharp',
 					title = false,
@@ -103,9 +104,17 @@ return {
 				include_current_session = true,
 			},
 			grep = {
+				multiprocess = true,
 				actions = {
 					["ctrl-g"] = { actions.toggle_ignore },
 				},
+			},
+			files = {
+				file_icons = true,
+			},
+			git = {
+				file_icons = true,
+				git_icons = true,
 			},
 		})
 
