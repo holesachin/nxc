@@ -1,198 +1,268 @@
 #!/usr/bin/env bash
 
-# --- CLI HELP ---
-case "${1:-}" in
-	-h|--help)
-		cat << 'EOF'
-tasker - A simple fzf-based task manager
-
-USAGE:
-    tasker              Launch interactive tasker
-    tasker -h, --help   Show this help message
-
-CONROLS:
-    Enter   Cycle: active → in-progress → completed
-    Ctrl-A  Add task
-    Ctrl-R  Restore task from completed
-    Ctrl-D  Delete task permanently
-
- SYNTAX:
-    +project → Magenta text
-    #tag     → Cyan text
-    > task  → In-progress (yellow)
-    X task  → Completed (gray)
-
- FILES:
-    ~/.tasker/tasker          - Main task file
-EOF
-		exit 0
-		;;
-esac
+set -euo pipefail
 
 # --- CONFIGURATION ---
-TASKER="${HOME}/.tasker"
-CURRENT_FILE="${TASKER}/tasker"
+readonly TASKER_DIR="${HOME}/.tasker"
+readonly TASK_FILE="${TASKER_DIR}/tasker"
+readonly LOCK_FILE="${TASKER_DIR}/.lock"
+readonly BACKUP_DIR="${TASKER_DIR}/backups"
+readonly MAX_BACKUPS=10
 
-# ANSI Color Codes
-RED=$'\033[31m'
-BLUE=$'\033[36m'
-YELLOW=$'\033[33m'
-GRAY=$'\033[90m'
-RESET=$'\033[0m'
-
-mkdir -p "${TASKER}"
-touch "${CURRENT_FILE}"
-
-exec 200>"${CURRENT_FILE}.lock"
-flock -n 200 || { echo "tasker already running"; exit 1; }
-
-
-# --- MODULAR FUNCTIONS ---
-
-save_state() {
-	cp -f "${CURRENT_FILE}" "${CURRENT_FILE}.$(date +%s).bak" 2>/dev/null || true
-	ls -t "${CURRENT_FILE}".*.bak 2>/dev/null | tail -n +11 | xargs -r rm -f
-}
-
-prepare_tasks() {
-	awk '
-	BEGIN {
-		RED = "\033[31m"
-		BLUE = "\033[34m"
-		YELLOW = "\033[33m"
-		GRAY = "\033[90m"
-		RESET = "\033[0m"
-	}
-	{
-		raw = $0
-		sort_key = 2
-
-		status = "[ ] "
-		color = RESET
-
-		if ($0 ~ /^> /) {
-			gsub(/^> /, "", $0)
-			status = "[>] "
-			color = YELLOW
-			sort_key = 1
-		} else if ($0 ~ /^X /) {
-			gsub(/^X /, "", $0)
-			status = "[x] "
-			color = GRAY
-			sort_key = 3
-		}
-
-		gsub(/#[a-zA-Z0-9_-]+/, BLUE "&" RESET)
-		# gsub(/![a-zA-Z0-9]+/, RED "&" RESET)
-		gsub(/\[[0-9]+\/[0-9]+\/[0-9]+ [0-9:]+\]/, GRAY "&" RESET)
-
-		printf "%d\t%d\t%s\t%s%s%s%s\n",
-			sort_key, NR, raw,
-			color, status, $0, RESET
-	}
-	' "${CURRENT_FILE}" | sort -k1,1n
-}
-
-format_task() {
-	echo "$1" | awk '{ text=""; tags="";
-	for(i=1; i<=NF; i++) {
-		if ($i ~ /^[!#]/) tags = (tags=="" ? $i : tags " " $i)
-		else text = (text=="" ? $i : text " " $i)
-		}
-	if (tags == "") print text;
-	else if (text == "") print tags;
-	else print text " " tags;
-	}'
-}
-
-# Quick add from command line
-if [[ $# -gt 0 ]]; then
-	echo "$(format_task "$*")" >> "${CURRENT_FILE}"
-	exit 0
+# --- COLORS ---
+if [[ -t 1 ]]; then
+	readonly R=$'\033[0m' Y=$'\033[33m' G=$'\033[90m' 
+	readonly C=$'\033[36m' M=$'\033[35m' RED=$'\033[31m'
+else
+	readonly R='' Y='' G='' C='' M='' RED=''
 fi
 
-# --- ACTION HANDLERS ---
+# --- UTILITIES ---
+die() { echo "${RED}Error: $*${R}" >&2; exit 1; }
 
-handle_add() {
-	local query="$1"
-	[[ -n "$query" ]] || return
+cleanup() { 
+	[[ -n "${LOCK_FD:-}" ]] && exec {LOCK_FD}>&- 2>/dev/null || true
+}
+trap cleanup EXIT
 
-	local formatted=$(format_task "$query")
-	[[ -z "$formatted" ]] && return
-	save_state
-	echo "$formatted" >> "${CURRENT_FILE}"
+# --- FILE OPERATIONS ---
+init() {
+	mkdir -p "$TASKER_DIR" "$BACKUP_DIR"
+	[[ -f "$TASK_FILE" ]] || touch "$TASK_FILE"
+	exec {LOCK_FD}> "$LOCK_FILE" || die "Lock failed"
+	flock -n $LOCK_FD || die "Already running"
 }
 
-handle_restore() {
-	local line_no="$1"
-	local raw="$2"
-	[[ -n "$line_no" ]] || return
-	[[ "$raw" != X\ * ]] && return
-	save_state
-	sed -i'' "${line_no}d" "$CURRENT_FILE"
-	local task_content=$(echo "$raw" | sed -E 's/^X //; s/ \[[0-9]+\/[0-9]+\/[0-9]+ [0-9:]+\]//')
-	echo "$task_content" >> "$CURRENT_FILE"
+backup() {
+	cp -f "$TASK_FILE" "${BACKUP_DIR}/tasks.$(date +%s).bak" 2>/dev/null || true
+	ls -t "$BACKUP_DIR"/*.bak 2>/dev/null | tail -n +$((MAX_BACKUPS+1)) | xargs -r rm -f
 }
 
-handle_delete() {
-	local line_no="$1"
-	[[ -n "$line_no" ]] || return
-	sed -i'' "${line_no}d" "$CURRENT_FILE"
+# Portable line deletion (1-indexed)
+del_line() {
+	local n=$1 file=$2
+	local tmp
+	tmp=$(mktemp "${file}.XXXXXX")
+	awk -v n="$n" 'NR!=n' "$file" > "$tmp" && mv "$tmp" "$file" || { rm -f "$tmp"; return 1; }
 }
 
-handle_state_cycle() {
-	local line_no="$1"
-	local raw="$2"
-	[[ -n "$line_no" ]] || return
+# Replace specific line
+rep_line() {
+	local n=$1 newline=$2 file=$3
+	local tmp
+	tmp=$(mktemp "${file}.XXXXXX")
+	awk -v n="$n" -v line="$newline" 'BEGIN{gsub(/\\\\/, "\\", line)} NR==n{print line; next} {print}' "$file" > "$tmp"
+	mv "$tmp" "$file"
+}
 
-	if [[ "$raw" == X\ * ]]; then
+# --- TASK MODEL ---
+get_status() {
+	case "${1:0:2}" in
+		"> ") echo "active" ;;
+		"X ") echo "done" ;;
+		*) echo "todo" ;;
+	esac
+}
+
+get_content() {
+	local line=$1
+	# Remove prefix
+	line="${line#> }"
+	line="${line#X }"
+	# Remove timestamp if present
+	if [[ "$line" =~ ^(.*)\ \[[0-9]{2}/[0-9]{2}/[0-9]{4}\ [0-9]{2}:[0-9]{2}\]$ ]]; then
+		line="${BASH_REMATCH[1]}"
+	fi
+	echo "$line"
+}
+
+get_sort_key() {
+	case $(get_status "$1") in
+		active) echo 1 ;;
+		todo) echo 2 ;;
+	done) echo 3 ;;
+esac
+}
+
+format_display() {
+	local line=$1 status prefix=$R
+	status=$(get_status "$line")
+
+	case $status in
+		todo) prefix="[ ] $R" ;;
+		active) prefix="[>] $Y" ;;
+	done) prefix="[x] $G" ;;
+esac
+
+local content
+content=$(get_content "$line")
+# Syntax highlighting
+content=$(printf '%s' "$content" | sed -E "s/(\\+[a-zA-Z0-9_-]+)/${M}\\1${R}/g; s/(#[a-zA-Z0-9_-]+)/${C}\\1${R}/g")
+	printf '%s%s%s' "$prefix" "$content" "$R"
+}
+
+# --- ACTIONS ---
+# All actions receive: lineno raw_line query
+
+add_task() {
+	local query="$3"
+	[[ -z "$query" ]] && return
+
+	local text="" tags=""
+	for w in $query; do
+		[[ "$w" =~ ^[+#] ]] && tags+="$w " || text+="$w "
+	done
+
+	# Trim whitespace
+	text="${text%"${text##*[![:space:]]}"}"
+	tags="${tags%"${tags##*[![:space:]]}"}"
+
+	local task="${text}${tags:+ }${tags}"
+	[[ -n "$task" ]] || return
+
+	backup
+	printf '%s\n' "$task" >> "$TASK_FILE"
+}
+
+delete_task() {
+	local n=$1
+	[[ -z "$n" ]] && return
+	backup
+	del_line "$n" "$TASK_FILE"
+}
+
+restore_task() {
+	local n=$1 raw=$2
+	[[ -z "$n" ]] && return
+	[[ "$(get_status "$raw")" != "done" ]] && return
+
+	local content
+	content=$(get_content "$raw")
+	backup
+	del_line "$n" "$TASK_FILE"
+	printf '%s\n' "$content" >> "$TASK_FILE"
+}
+
+cycle_task() {
+	local n=$1 raw=$2
+	[[ -z "$n" ]] && return
+	local status
+	status=$(get_status "$raw")
+	[[ "$status" == "done" ]] && return
+
+	local content
+	content=$(get_content "$raw")
+	backup
+
+	case $status in
+		todo) 
+			rep_line "$n" "> $content" "$TASK_FILE" 
+			;;
+		active) 
+			local now
+			now=$(date +"[%d/%m/%Y %H:%M]")
+			rep_line "$n" "X $content $now" "$TASK_FILE"
+			;;
+	esac
+}
+
+# --- ACTION REGISTRY ---
+# NOTE: Declare empty, then assign to avoid bash errors with empty keys
+declare -A ACTIONS
+
+ACTIONS[ctrl-a]=add_task
+ACTIONS[ctrl-d]=delete_task
+ACTIONS[ctrl-r]=restore_task
+# Enter key (empty string) handled specially in dispatch
+
+dispatch() {
+	local key=$1 lineno=$2 raw=$3 query=$4
+	local func
+
+	if [[ -z "$key" ]]; then
+		# Enter key pressed
+		cycle_task "$lineno" "$raw" "$query"
 		return
 	fi
 
-	save_state
-
-	if [[ "$raw" == "> "* ]]; then
-		local clean=$(echo "$raw" | sed -E 's/^> //')
-		local now="[$(date +"%d/%m/%Y %H:%M")]"
-		sed -i'' "${line_no}d" "$CURRENT_FILE"
-		echo "X $clean $now" >> "$CURRENT_FILE"
-	else
-		sed -i'' "${line_no}s/^/> /" "$CURRENT_FILE"
+	func="${ACTIONS[$key]:-}"
+	if [[ -n "$func" ]]; then
+		$func "$lineno" "$raw" "$query"
 	fi
 }
 
+# --- UI ---
+render_list() {
+	local -i i=0
+	local line
+	while IFS= read -r line || [[ -n "$line" ]]; do
+		((++i))
+		[[ -z "$line" ]] && continue
+		printf '%d\t%d\t%s\t%s\n' \
+			"$(get_sort_key "$line")" \
+			"$i" \
+			"$line" \
+			"$(format_display "$line")"
+	done < "$TASK_FILE" | sort -t$'\t' -k1,1n -k2,2n
+}
 
-# --- MAIN LOOP ---
+main_loop() {
+	local header="Enter:Cycle | Ctrl-A:Add | Ctrl-D:Delete | Ctrl-R:Restore"
 
-HEADER="[↵] Cycle | [^A] Add | [^R] Restore | [^D] Del"
+	while true; do
+		local output query key selection
+		local list=""
 
-[[ ! -s "$CURRENT_FILE" ]] && echo -e "${YELLOW}No tasks. Ctrl-A to add.${RESET}"
+		[[ -s "$TASK_FILE" ]] && list=$(render_list)
 
-while true; do
-OUTPUT=$(prepare_tasks | fzf \
-	--prompt="Tasks > " \
-	--header="${HEADER}" \
-	--tmux \
-	--layout=reverse \
-	--ansi \
-	--delimiter='\t' \
-	--with-nth=4 \
-	--print-query \
-	--expect=ctrl-a,ctrl-d,ctrl-r \
-	--info=inline)
+		if [[ -z "$list" ]]; then
+			output=$(: | fzf --prompt="No tasks > " --tmux --header="$header" \
+				--print-query --expect=ctrl-a,ctrl-d,ctrl-r --layout=reverse 2>/dev/null) || break
+		else
+			output=$(echo "$list" | fzf --prompt="Tasks > " --tmux --header="$header" \
+				--delimiter='\t' --with-nth=4 --ansi --print-query \
+				--expect=ctrl-a,ctrl-d,ctrl-r --layout=reverse 2>/dev/null) || break
+		fi
 
-mapfile -t lines <<< "$OUTPUT"
-[[ ${#lines[@]} -lt 2 ]] && break
+		# Parse output
+		local -a lines=()
+		while IFS= read -r l; do 
+			lines+=("$l")
+		done <<< "$output"
 
-QUERY="${lines[0]}"
-KEY="${lines[1]}"
+		query="${lines[0]:-}"
+		key="${lines[1]:-}"
+		selection="${lines[2]:-}"
 
-IFS=$'\t' read -r SORT LINE_NO RAW DISPLAY <<< "${lines[2]}"
+		# Parse selection
+		local lineno="" raw=""
+		if [[ -n "$selection" ]]; then
+			IFS=$'\t' read -r _ lineno raw _ <<< "$selection"
+		fi
 
-	case "$KEY" in
-	ctrl-a) handle_add "$QUERY" ;;
-	ctrl-d) save_state; handle_delete "$LINE_NO" ;;
-	ctrl-r) handle_restore "$LINE_NO" "$RAW" ;;
-	"") handle_state_cycle "$LINE_NO" "$RAW" ;;
-	esac
-done
+		dispatch "$key" "$lineno" "$raw" "$query"
+	done
+}
+
+# --- MAIN ---
+case "${1:-}" in
+    -h|--help) 
+        cat << 'EOF'
+tasker - Modular task manager
+
+Usage:
+    tasker "task text"    Quick add
+    tasker                Interactive mode
+EOF
+exit 0 ;;
+esac
+
+init
+
+if [[ $# -gt 0 ]]; then
+	add_task "" "" "$*"
+	exit 0
+fi
+
+command -v fzf >/dev/null || die "fzf not installed"
+main_loop
