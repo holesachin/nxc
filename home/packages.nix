@@ -56,6 +56,7 @@
 		newsboat
 		newsflash
 		nil
+		nb
 		nixpkgs-fmt
 		nodejs
 		nsc

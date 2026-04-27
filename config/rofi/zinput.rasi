@@ -1,10 +1,5 @@
 configuration {
 	font: "ShureTech Mono Nerd Font 11";
-
-  input {
-    display-name: "";
-  }
-
 	timeout {
 		delay: 30;
 		action: "kb-cancel";
@@ -34,17 +29,22 @@ window {
 }
 
 mainbox {
-	children: [entry];
+	children: [entry, message];
+	padding: 11px;
 }
 
-// inputbar {
-// 	background-color: inherit;
-// 	children: [];
-// }
+message {
+	text-color: @fg-alt;
+	padding: 11px 0 10px 10px;
+}
+
+message textbox {
+	horizontal-align: 0.5;
+}
 
 entry {
-	horizontal-align: 0.5;
-	background-color: inherit;
-	padding: 21px;
+	// horizontal-align: 0.5;
+	background-color: @bg;
+	padding: 12px;
+	text-color: @fg-alt;
 }
-

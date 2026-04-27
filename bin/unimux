@@ -1,183 +1,359 @@
 #!/usr/bin/env bash
-# Tmuxer - Enhanced tmux session manager with fuzzy finding
-# Author: holesachin
+#
+# Tmuxer - Extensible tmux session manager with fuzzy finding
+# Usage: tmuxer                # Launch interactive picker
+#        tmuxer items          # List all items as TSV
+#        tmuxer preview T P    # Preview item (used by fzf)
+#        tmuxer kill T P       # Kill item (used by fzf)
+#        tmuxer config         # Edit user configuration
+set -euo pipefail
 
-if ! tmux has-session -t "nixos" 2>/dev/null; then
-	tmux new-session -ds "nixos" -c "$HOME"
-fi
+# ---------------------------------------------------------------------------
+#  Configuration
+# ---------------------------------------------------------------------------
+readonly SCRIPT_NAME="tmuxer"
+readonly SCRIPT_PATH="${BASH_SOURCE[0]}"
+readonly VERSION="2.0.0"
 
-##CONFIG
-DEPTH=1
-DIR_FOLDERS=(~/dev ~/etc)
-IGNORE=".git|.svn|.hg|.bzr|.idea|.DS_Store"
-DIR_ICON=" "
-SESSION_ICON=" "
+: "${XDG_CONFIG_HOME:=$HOME/.config}"
+readonly CONFIG_DIR="$XDG_CONFIG_HOME/$SCRIPT_NAME"
+readonly CONFIG_FILE="$CONFIG_DIR/config.sh"
 
-## CORE FUNCTIONS
+# Defaults (override these in $CONFIG_FILE)
+UNIMUX_FOLDERS=(~/dev ~/etc)
+UNIMUX_DEPTH=1
+UNIMUX_IGNORE_RE='^\.(git|svn|hg|bzr|idea|DS_Store)$'
+UNIMUX_ICON_DIR=""
+UNIMUX_ICON_SESSION=""
+UNIMUX_AUTO_ATTACH=true
+UNIMUX_USE_RESPAWN=auto   # auto | true | false
 
-# Get project icon
-get_icon() {
+# Extensible file-icon map (add your own in config.sh)
+UNIMUX_FILE_ICONS=(
+	'package.json:'
+	'Cargo.toml:'
+	'go.mod:'
+	'pyproject.toml:'
+	'Makefile:'
+	'CMakeLists.txt:'
+	'build.gradle:'
+	'composer.json:'
+)
+
+# Source user overrides
+[[ -f "$CONFIG_FILE" ]] && source "$CONFIG_FILE"
+
+# ---------------------------------------------------------------------------
+#  Helpers
+# ---------------------------------------------------------------------------
+die()  { printf '%s: %s\n' "$SCRIPT_NAME" "$*" >&2; exit 1; }
+warn() { printf '%s: warning: %s\n' "$SCRIPT_NAME" "$*" >&2; }
+has()  { command -v "$1" &>/dev/null; }
+
+check_deps() {
+	has fzf  || die "fzf is not installed"
+	has tmux || die "tmux is not installed"
+
+	if [[ "$UNIMUX_USE_RESPAWN" == true ]]; then
+		has respawn || die "respawn is not installed (set UNIMUX_USE_RESPAWN=auto to ignore)"
+	fi
+}
+
+# Expand leading tilde manually so it works even inside quoted strings
+expand_path() {
+	local p="$1"
+	if [[ "$p" == "~"* ]]; then
+		p="${HOME}${p#\~}"
+	fi
+	printf '%s' "$p"
+}
+
+# ---------------------------------------------------------------------------
+#  Icon Resolution
+# ---------------------------------------------------------------------------
+resolve_icon() {
 	local dir="$1"
-	[[ "$dir" != /* ]] && dir="$HOME/$dir"
 
 	if [[ -d "$dir/.git" ]]; then
-		[[ -n $(git -C "$dir" status --porcelain 2>/dev/null) ]] && echo " " || echo " "
-		return
-	fi
-
-	for item in 'package.json:' 'Cargo.toml:' 'go.mod:' 'pyproject.toml:'; do
-		local file="${item%%:*}"
-		local icon="${item##*:}"
-		[[ -f "$dir/$file" ]] && echo "$icon " && return
-	done
-
-	echo "$DIR_ICON"
-}
-
-# Get tmux sessions
-get_sessions() {
-	tmux ls 2>/dev/null | cut -d: -f1 | sed "s/^/${SESSION_ICON}/"
-}
-
-# Get directories
-get_dirs() {
-	for dir in "${DIR_FOLDERS[@]}"; do
-		[[ -d "$dir" ]] && find "$dir" -mindepth 1 -maxdepth "$DEPTH" -type d ! -name '.*' 2>/dev/null | \
-			sed "s|^$HOME/||" | grep -Ev "$IGNORE" | while read -r d; do
-				echo "$(get_icon "$d")$d"
-			done
-	done
-}
-
-# Get zoxide directories
-get_zoxide() {
-	command -v zoxide &>/dev/null && zoxide query --list 2>/dev/null | sed "s|^$HOME/||" | grep -Ev "$IGNORE" | \
-		awk '!seen[$0]++' | while read -r d; do echo "$(get_icon "$d")$d"; done
-}
-
-# Get all items
-get_items() {
-	get_sessions
-	get_dirs
-}
-
-## PREVIEW
-show_preview() {
-	local item="$1"
-
-	# Extract path from item
-	if [[ "$item" =~ ^[] ]]; then
-		local path="${item:2}"
-	else
-		local path="$item"
-	fi
-
-	# Handle tmux sessions
-	if [[ "$item" =~ ^ ]]; then
-		echo -e "\033[1mTmux session: $path\033[0m"
-		echo "--------------------------------"
-		tmux list-windows -t "$path" 2>/dev/null
-		echo ""
-		tmux capture-pane -pt "$path" -S -50 2>/dev/null
-		return
-	fi
-
-	# Handle directories
-	[[ "$path" != /* ]] && path="$HOME/$path"
-	[[ ! -d "$path" ]] && echo "Directory not found: $path" && return
-
-	local name=$(basename "$path")
-	echo -e "\033[1m$name\033[0m"
-	echo -e "\033[2m${path/$HOME/\~}\033[0m"
-	echo ""
-
-	# Git info
-	if [[ -d "$path/.git" ]]; then
-		local branch=$(git -C "$path" branch --show-current 2>/dev/null)
-		echo "󰊢 GIT: ${branch:-unknown}"
-		[[ -n $(git -C "$path" status --porcelain 2>/dev/null) ]] && echo " Uncommitted changes" || echo " Clean working directory"
-	fi
-
-	# Stats
-	echo ""
-	local subdirs=$(find "$path" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)
-	local files=$(find "$path" -mindepth 1 -maxdepth 1 -type f 2>/dev/null | wc -l)
-	local size=$(du -sh "$path" 2>/dev/null | cut -f1)
-	echo " $subdirs subdirectories"
-	echo " $files files"
-	echo " $size"
-	echo ""
-
-	tree -C --gitignore $path
-}
-
-export -f show_preview
-
-## FZF INTERFACE
-select_item() {
-	# Launch fzf
-	get_items | fzf \
-		--style=full \
-		--algo=v2 \
-		--ansi \
-		--no-scrollbar \
-		--no-border \
-		--tmux 65% \
-		--info=inline-right \
-		--gutter=' ' \
-		--preview-window='right,65%,nowrap' \
-		--preview="bash -c 'show_preview \"\$1\"' _ {}" \
-		--header='ENTER: Select | ESC: Exit' \
-		| sed 's/^[^ ]* //'
-}
-
-## SESSION MANAGEMENT
-open_session() {
-	[[ -z "$1" ]] && exit || local item="$1"
-
-	if [[ ! "$item" =~ / ]]; then
-		# Session name
-		if tmux has-session -t "$item" 2>/dev/null; then
-			[[ -z "$TMUX" ]] && tmux attach-session -t "$item" || tmux switch-client -t "$item"
+		if [[ -n $(git -C "$dir" status --porcelain 2>/dev/null) ]]; then
+			printf ''
 		else
-			echo " Error: Session '$item' does not exist"
+			printf ''
 		fi
 		return
 	fi
 
-	# Directory
-	local dir="$item"
-	[[ "$dir" != /* ]] && dir="$HOME/$dir"
-	[[ ! -d "$dir" ]] && echo " Warning: $dir does not exist" && return 1
-
-	local name=$(basename "$dir" | tr . _)
-
-	if [[ -z "$TMUX" ]]; then
-		tmux has-session -t "$name" 2>/dev/null && tmux attach-session -t "$name" || tmux new-session -s "$name" -c "$dir"
-	else
-		tmux has-session -t "$name" 2>/dev/null || tmux new-session -ds "$name" -c "$dir" 2>/dev/null
-
-		# Restore saved session
-		if [[ ! $(respawn list | grep -oq "${name}") ]]; then
-			respawn restore "${name}"
+	local pair file icon
+	for pair in "${UNIMUX_FILE_ICONS[@]}"; do
+		file="${pair%%:*}"
+		icon="${pair##*:}"
+		if [[ -f "$dir/$file" ]]; then
+			printf '%s' "$icon"
+			return
 		fi
-		tmux switch-client -t "$name"
-	fi
+	done
 
+	printf '%s' "$UNIMUX_ICON_DIR"
 }
 
-## SESSION MAP
+# ---------------------------------------------------------------------------
+#  Providers
+# ---------------------------------------------------------------------------
+# Each provider prints TSV rows:
+#   icon <tab> display_name <tab> type <tab> payload
+# 'type' is either "session" or "directory".
+# 'payload' is the session name for sessions, absolute path for directories.
 
-## MAIN
-if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-	command -v fzf >/dev/null 2>&1 || { echo " Error: fzf not installed"; exit 1; }
-	command -v tmux >/dev/null 2>&1 || { echo " Error: tmux not installed"; exit 1; }
-	command -v respawn >/dev/null 2>&1 || { echo " Error: respawn not installed"; exit 1; }
+provider_sessions() {
+	local name
+	tmux ls -F '#{session_name}' 2>/dev/null | while IFS= read -r name; do
+	[[ -z "$name" ]] && continue
+	printf '%s\t%s\t%s\t%s\n' "$UNIMUX_ICON_SESSION" "$name" "session" "$name"
+done || true
+}
 
-	if [[ "$1" == "--config" || "$1" == "-c" ]]; then
-		echo "Configuration not implemented in simple version"
-		exit 0
+provider_dirs() {
+	local base d display icon base_name
+	for base in "${UNIMUX_FOLDERS[@]}"; do
+		base="$(expand_path "$base")"
+		[[ -d "$base" ]] || continue
+
+		while IFS= read -r -d '' d; do
+			base_name="${d##*/}"
+			[[ "$base_name" =~ $UNIMUX_IGNORE_RE ]] && continue
+
+			icon="$(resolve_icon "$d")"
+
+			# Display as ~/relative if inside $HOME
+			display="$d"
+			if [[ "$display" == "$HOME"/* ]]; then
+				display="~${display#$HOME}"
+			elif [[ "$display" == "$HOME" ]]; then
+				display="~"
+			fi
+
+			printf '%s\t%s\t%s\t%s\n' "$icon" "$display" "directory" "$d"
+		done < <(find "$base" -mindepth 1 -maxdepth "$UNIMUX_DEPTH" \
+			-type d ! -name '.*' -print0 2>/dev/null)
+		done
+	}
+
+# Merge providers and deduplicate by payload (field 4), keeping first match.
+cmd_items() {
+	{
+		provider_sessions
+		provider_dirs
+	} | awk -F'\t' '!seen[$4]++ {print}'
+}
+
+# ---------------------------------------------------------------------------
+#  Preview
+# ---------------------------------------------------------------------------
+cmd_preview() {
+	[[ $# -lt 2 ]] && return
+	local type="$1" payload="$2"
+
+	case "$type" in
+		session)
+			printf '\033[1mTmux Session: %s\033[0m\n' "$payload"
+			printf '%s\n' "────────────────────────────────"
+			tmux list-windows -t "$payload" 2>/dev/null || printf '  (no windows)\n'
+			printf '\n'
+			tmux capture-pane -pt "$payload" -S -50 2>/dev/null || true
+			;;
+
+		directory)
+			[[ -d "$payload" ]] || { printf 'Directory not found: %s\n' "$payload"; return; }
+
+			local name branch subdirs files size f
+			name="${payload##*/}"
+
+			printf '\033[1m%s\033[0m\n' "$name"
+			printf '\033[2m%s\033[0m\n' "${payload/$HOME/\~}"
+			printf '\n'
+
+			if [[ -d "$payload/.git" ]]; then
+				branch="$(git -C "$payload" branch --show-current 2>/dev/null || echo unknown)"
+				printf '󰊢  Git branch: %s\n' "$branch"
+				if [[ -n $(git -C "$payload" status --porcelain 2>/dev/null) ]]; then
+					printf '  Uncommitted changes\n'
+				else
+					printf '  Clean working directory\n'
+				fi
+				printf '\n'
+			fi
+
+			subdirs=0
+			for f in "$payload"/*/; do
+				[[ -d "$f" ]] && ((++subdirs))
+			done
+
+			files=0
+			for f in "$payload"/*; do
+				[[ -f "$f" ]] && ((++files))
+			done
+
+			size="$(du -sh "$payload" 2>/dev/null | cut -f1 || echo '?')"
+
+			printf '  %s subdirectories\n' "$subdirs"
+			printf '  %s files\n' "$files"
+			printf '  %s\n' "$size"
+			printf '\n'
+
+			if has tree; then
+				tree -C -L 2 --gitignore "$payload" 2>/dev/null || tree -C -L 2 "$payload" 2>/dev/null || ls -la "$payload"
+			else
+				ls -la "$payload"
+			fi
+			;;
+
+		*)
+			printf 'Unknown type: %s\n' "$type"
+			;;
+	esac
+}
+
+# ---------------------------------------------------------------------------
+#  Kill / Actions
+# ---------------------------------------------------------------------------
+cmd_kill() {
+	[[ $# -lt 2 ]] && return
+	local type="$1" payload="$2"
+
+	if [[ "$type" == "session" ]]; then
+		tmux kill-session -t "$payload" 2>/dev/null && printf 'Killed session: %s\n' "$payload" >&2
+	else
+		printf 'Kill only supported for sessions (got %s)\n' "$type" >&2
+	fi
+}
+
+open_session() {
+	[[ $# -lt 2 ]] && return
+	local type="$1" payload="$2"
+
+	if [[ "$type" == "session" ]]; then
+		if [[ -z "${TMUX:-}" ]]; then
+			tmux attach-session -t "$payload"
+		else
+			tmux switch-client -t "$payload"
+		fi
+		return
 	fi
 
-	open_session "$(select_item)"
-fi
+	if [[ "$type" == "directory" ]]; then
+		[[ -d "$payload" ]] || { warn "directory does not exist: $payload"; return 1; }
+
+		local name
+		name="${payload##*/}"
+		name="${name//./_}"
+
+		if ! tmux has-session -t "$name" 2>/dev/null; then
+			tmux new-session -ds "$name" -c "$payload"
+
+			# Optional respawn integration
+			if [[ "$UNIMUX_USE_RESPAWN" != false ]] && has respawn; then
+				if ! respawn list 2>/dev/null | grep -qo "$name"; then
+					respawn restore "$name" 2>/dev/null || true
+				fi
+			fi
+		fi
+
+		if [[ -z "${TMUX:-}" ]]; then
+			tmux attach-session -t "$name"
+		else
+			tmux switch-client -t "$name"
+		fi
+		return
+	fi
+}
+
+# ---------------------------------------------------------------------------
+#  Interactive UI
+# ---------------------------------------------------------------------------
+cmd_interactive() {
+	local header="ENTER Open | ^X Kill | ^R Reload | ESC exit"
+	local selected type payload
+
+	selected="$(cmd_items | fzf \
+		--ansi \
+		--delimiter='\t' \
+		--with-nth=1,2 \
+		--tmux='center,65%' \
+		--info='inline-right' \
+		--header="$header" \
+		--preview="$SCRIPT_PATH preview {3} {4}" \
+		--preview-window='right,65%' \
+		--bind "ctrl-x:execute-silent($SCRIPT_PATH kill {3} {4})+reload($SCRIPT_PATH items)" \
+		--bind "ctrl-r:reload($SCRIPT_PATH items)" \
+		--bind 'esc:abort' \
+		)" || true
+
+	[[ -z "$selected" ]] && return
+
+	IFS=$'\t' read -r _ _ type payload <<< "$selected"
+
+	open_session "$type" "$payload"
+}
+
+# ---------------------------------------------------------------------------
+#  Config helper
+# ---------------------------------------------------------------------------
+cmd_config() {
+	mkdir -p "$CONFIG_DIR"
+
+	if [[ ! -f "$CONFIG_FILE" ]]; then
+		cat > "$CONFIG_FILE" <<'EOF'
+# Tmuxer user configuration
+# Uncomment and modify any values below.
+
+# UNIMUX_FOLDERS=(~/projects ~/work ~/etc)
+# UNIMUX_DEPTH=2
+# UNIMUX_USE_RESPAWN=auto   # auto | true | false
+
+# Add custom project icons:
+# UNIMUX_FILE_ICONS+=('Dockerfile:')
+# UNIMUX_FILE_ICONS+=('go.sum:')
+EOF
+		printf 'Created default config: %s\n' "$CONFIG_FILE"
+	fi
+
+	if [[ -n "${EDITOR:-}" ]]; then
+		exec "$EDITOR" "$CONFIG_FILE"
+	else
+		printf 'Edit this file to configure tmuxer: %s\n' "$CONFIG_FILE"
+	fi
+}
+
+cmd_help() {
+	cat <<EOF
+Usage: $SCRIPT_NAME [command]
+
+Commands:
+  (none)              Launch interactive session picker
+  items               List all items as TSV (icon, name, type, payload)
+  preview TYPE PL     Show preview for item (used internally by fzf)
+  kill TYPE PL        Kill item (used internally by fzf)
+  config, -c, --config  Edit user configuration
+  help, -h, --help    Show this message
+
+Config file: $CONFIG_FILE
+EOF
+}
+
+# ---------------------------------------------------------------------------
+#  Entrypoint
+# ---------------------------------------------------------------------------
+main() {
+	check_deps
+	case "${1:-}" in
+		items)              cmd_items ;;
+		preview)            shift; cmd_preview "$@" ;;
+		kill)               shift; cmd_kill "$@" ;;
+		config|--config|-c) cmd_config ;;
+		help|--help|-h)     cmd_help ;;
+		'')                 cmd_interactive ;;
+		*)                  die "unknown command: $1 (see '$SCRIPT_NAME help')" ;;
+	esac
+}
+
+main "$@"
