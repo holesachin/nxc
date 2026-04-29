@@ -93,6 +93,8 @@ in
     xwayland.enable = true;
   };
 
+	programs.nix-ld.enable = true;
+
 	# DWL
 	# programs.dwl = {
 	# 	enable = true;

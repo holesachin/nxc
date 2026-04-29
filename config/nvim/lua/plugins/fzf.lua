@@ -5,9 +5,10 @@ return {
 	keys = {
 		-- Core
 		{ "<leader><leader>", function() require('fzf-lua').buffers() end, desc = "Buffers" },
-		{ "<leader>ff", function() require('fzf-lua').files() end, desc = "Find Files" },
-		{ "<leader>fg", function() require('fzf-lua').live_grep() end, desc = "Live Grep" },
+		{ "<leader>ff", function() require('fzf-lua').files({ cwd = vim.fn.getcwd()}) end, desc = "Find Files" },
+		{ "<leader>fg", function() require('fzf-lua').live_grep({ cwd = vim.fn.getcwd() }) end, desc = "Live Grep" },
 		{ "<leader>fr", function() require('fzf-lua').resume() end, desc = "Resume" },
+		{ "<leader>f;", function() require('fzf-lua').blines({ winopts = { preview = { layout = "vertical" } } }) end, desc = "Buffer Lines" },
 
 		-- Git
 		{ "<leader>gc", function() require('fzf-lua').git_commits() end, desc = "Git Commits" },
@@ -23,7 +24,7 @@ return {
 		{ "<leader>fl", function() require('fzf-lua').lsp_finder() end, desc = "LSP Finder" },
 
 		-- Quickfix
-		{ "<leader>fe", function() require('fzf-lua').diagnostics() end, desc = "Diagnostics" },
+		{ "<leader>fe", function() require('fzf-lua').diagnostics_workspace({ qflist = { open = true } }) end, desc = "Diagnostics" },
 		{ "<leader>fq", function() require('fzf-lua').quickfix() end, desc = "Quickfix" },
 
 		-- Neovim internals
@@ -40,7 +41,7 @@ return {
 		fzf_lua.setup({
 			fzf_opts = {
 				["--layout"] = "reverse",
-				["--tmux"] = '70%',
+				["--tmux"] = '60%',
 				["--no-scrollbar"] = true,
 			},
 			winopts = {
@@ -80,10 +81,42 @@ return {
 			files = {
 				file_icons = true,
 			},
+			buffers = {
+				winopts = {
+					preview = {
+						layout = "vertical",
+					}
+				}
+			},
+			lsp = {
+				finder = {
+					providers = {
+						{ "definitions",     prefix = "def " },
+						{ "implementations", prefix = "impl" },
+						{ "references",    prefix = "ref " },
+						{ "typedefs",      prefix = "tdef" },
+					},
+				},
+			},
 			git = {
 				file_icons = true,
 				git_icons = true,
 			},
+			colors = function() return {
+				['fg'] = { 'fg', 'Normal' },
+				['fg+'] = { 'fg', 'Normal' },
+				['bg+'] = { 'bg', 'IncSearch' },
+				['bg'] = { 'bg', 'Normal' },
+				['hl'] = { 'fg', 'Comment' },
+				['hl+'] = { 'fg', 'Statement' },
+				['info'] = { 'fg', 'PreProc' },
+				['prompt'] = { 'fg', 'Keyword' },
+				['pointer'] = { 'fg', 'Exception' },
+				['marker'] = { 'fg', 'Number' },
+				['spinner'] = { 'fg', 'Label' },
+				['header'] = { 'fg', 'Comment' },
+			}
+			end,
 		})
 
 		fzf_lua.register_ui_select()
