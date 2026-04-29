@@ -5,11 +5,25 @@ return {
 		'rafamadriz/friendly-snippets'
 	},
 
+	cmdline = {
+		enabled = true,
+		sources = { 'buffer', 'cmdline' },
+	},
+
 	opts = {
 		snippets = { preset = 'default' },
-		signature = { enabled = true },
+		signature = {
+			enabled = true,
+			trigger = {
+				enabled = true,
+			},
+			window = {
+				border = 'single',
+				winhighlight = 'Normal:BlinkCmpSignatureHelp,FloatBorder:BlinkCmpSignatureHelpBorder',
+			},
+		},
 
-		fuzzy = { implementation = "prefer_rust_with_warning" },
+		fuzzy = { implementation = "prefer_rust" },
 
 		appearance = {
 			use_nvim_cmp_as_default = true,
@@ -22,17 +36,28 @@ return {
 			default = { 'lsp', 'path', 'snippets', 'buffer' },
 		},
 
-		cmdline = {
-			enabled = false,
-		},
-
 		completion = {
 			ghost_text = { enabled = true },
 
+			accept = {
+				auto_brackets = {
+					enabled = true,
+				},
+			},
+
+			keyword = {
+				range = 'prefix',
+			},
+
+			trigger = {
+				show_on_blocked_trigger_characters = { '-' },
+			},
+
 			menu = {
-				border = nil,
-				scrolloff = 1,
-				scrollbar = false,
+				auto_show = true,
+				auto_show_delay_ms = 200,
+				border = 'single',
+
 				draw = {
 					treesitter = { 'lsp' },
 					columns = {
@@ -45,7 +70,7 @@ return {
 			},
 			documentation = {
 				window = {
-					border = nil,
+					border = 'single',
 					scrollbar = false,
 					winhighlight = 'Normal:BlinkCmpDoc,FloatBorder:BlinkCmpDocBorder,EndOfBuffer:BlinkCmpDoc',
 				},

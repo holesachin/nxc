@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+#
+# hlaunch — smart Hyprland app launcher
+
+PROGRAM="$1"
+WORKSPACE="$2"
+LAUNCH_CMD="${3:-$PROGRAM}"
+CLASS_OVERRIDE="$4"
+
+[ -z "$PROGRAM" ] && {
+	echo "Usage: hlaunch PROGRAM [WORKSPACE] [LAUNCH_CMD] [CLASS]"
+	exit 1
+}
+
+# -----------------------------
+# Match expression
+# -----------------------------
+if [ -n "$CLASS_OVERRIDE" ]; then
+	MATCH_EXPR=".class == \"$CLASS_OVERRIDE\""
+else
+	MATCH_EXPR="(.class | test(\"$PROGRAM\"; \"i\")) or (.title | test(\"$PROGRAM\"; \"i\"))"
+fi
+
+# -----------------------------
+# Get current clients (ONCE)
+# -----------------------------
+CLIENTS=$(hyprctl clients -j)
+
+# -----------------------------
+# Find existing window
+# -----------------------------
+ADDRESS=$(echo "$CLIENTS" | jq -r ".[] | select($MATCH_EXPR) | .address" | head -n1)
+
+if [ -n "$ADDRESS" ]; then
+	hyprctl dispatch focuswindow address:$ADDRESS
+	exit 0
+fi
+
+# -----------------------------
+# Capture BEFORE state
+# -----------------------------
+BEFORE=$(echo "$CLIENTS" | jq -r '.[].address')
+
+# -----------------------------
+# Launch new instance
+# -----------------------------
+if [ -n "$WORKSPACE" ]; then
+	hyprctl dispatch exec "[workspace $WORKSPACE silent] $LAUNCH_CMD"
+else
+	$LAUNCH_CMD &
+fi
+
+# -----------------------------
+# Wait for new window
+# -----------------------------
+for i in {1..25}; do
+	sleep 0.08  # slightly faster
+
+	AFTER=$(hyprctl clients -j | jq -r '.[].address')
+
+	NEW_ADDRESS=$(comm -13 \
+		<(echo "$BEFORE" | sort) \
+		<(echo "$AFTER" | sort) | head -n1)
+
+	if [ -n "$NEW_ADDRESS" ]; then
+		hyprctl dispatch focuswindow address:$NEW_ADDRESS
+		break
+	fi
+done
