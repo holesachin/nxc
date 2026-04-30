@@ -50,13 +50,13 @@
 		mpv
 		nats-server
 		natscli
+		nb
 		ncmpcpp
 		neovide
 		networkmanagerapplet
 		newsboat
 		newsflash
 		nil
-		nb
 		nixpkgs-fmt
 		nodejs
 		nsc
