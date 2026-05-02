@@ -22,6 +22,7 @@ return {
 				"hyprls",
 				"eslint",
 				"yamlls",
+				"markdown_oxide",
 			},
 			automatic_enable = true,
 		})
@@ -35,7 +36,6 @@ return {
 				"luacheck",
 				"shfmt",               -- Shell
 				"shellcheck",
-				"markdownlint",        -- Markdown/Config
 				"yamllint",
 				"jsonlint",
 				"delve",               -- Debuggers

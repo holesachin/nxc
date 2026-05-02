@@ -102,10 +102,10 @@ if vim.g.neovide then
   vim.g.neovide_scroll_animation_length = 0.3
   
   -- Terminal
-  vim.o.laststatus = 0
-  vim.cmd([[
-    terminal tmux -u attach -t ${HOST} || tmux -u new -s ${HOST}
-    startinsert
-    autocmd BufLeave term://* quit
-  ]])
+  -- vim.o.laststatus = 0
+  -- vim.cmd([[
+  --   terminal tmux -u attach -t ${HOST} || tmux -u new -s ${HOST}
+  --   startinsert
+  --   autocmd BufLeave term://* quit
+  -- ]])
 end
