@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+
+# --- Configuration ---
+API_URL="http://127.0.0.1:1234/v1/chat/completions"
+MODEL="liquid/lfm2.5-1.2b" 
+COMMITS_TO_CHECK=30
+
+if ! git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+    echo "Error: You are not inside a git repository."
+    exit 1
+fi
+
+echo "Fetching the last $COMMITS_TO_CHECK commits..."
+
+GIT_LOG=$(git log -n "$COMMITS_TO_CHECK" --pretty=format:"- %h: %s (%an)")
+
+if [ -z "$GIT_LOG" ]; then
+    echo "No commits found!"
+    exit 0
+fi
+
+echo "Sending commits to AI..."
+
+SYSTEM_PROMPT="You are a strict data extraction tool. Read the provided refrazed git commit messages and convert them into a JSON array of task objects. 
+You MUST use this exact format:
+[
+  { \"name\": \"Description of the task\", \"status\": \"completed\", \"category\": \"Feature|Bug|Chore\" }
+]
+Rules:
+1. ONLY output valid JSON.
+2. Do NOT wrap the output in markdown code blocks (\`\`\`json).
+3. Do NOT add any introductory or concluding text."
+
+USER_PROMPT="Here are the recent commits:\n\n$GIT_LOG"
+
+PAYLOAD=$(jq -n \
+  --arg model "$MODEL" \
+  --arg sys "$SYSTEM_PROMPT" \
+  --arg usr "$USER_PROMPT" \
+  '{
+    model: $model,
+    temperature: 0.1, 
+    messages: [
+      {role: "system", content: $sys},
+      {role: "user", content: $usr}
+    ]
+  }')
+
+RESPONSE=$(curl -s -X POST "$API_URL" -H "Content-Type: application/json" -d "$PAYLOAD")
+RAW_OUTPUT=$(echo "$RESPONSE" | jq -r '.choices[0].message.content // empty')
+
+if [ -z "$RAW_OUTPUT" ]; then
+    echo "Error: Failed to get response from AI."
+    exit 1
+fi
+
+# ---------------------------------------------------------
+# VALIDATION AND RETRY LOGIC
+# ---------------------------------------------------------
+
+# Try to parse the JSON. Send standard output to /dev/null, but capture errors (2>&1).
+JQ_ERROR=$(echo "$RAW_OUTPUT" | jq '.' 2>&1 >/dev/null)
+
+if [ $? -eq 0 ]; then
+    # Exit Code 0 means jq parsed it perfectly.
+    echo -e "\n================ JSON TASK LIST ================\n"
+    echo "$RAW_OUTPUT" | jq '.'
+    echo -e "\n================================================="
+else
+    # Exit Code > 0 means the JSON was malformed.
+    echo -e "\n[!] AI returned invalid JSON. Sending error back for correction..."
+    
+    # Build a new payload appending the AI's bad response and the exact jq error
+    RETRY_PAYLOAD=$(jq -n \
+      --arg model "$MODEL" \
+      --arg sys "$SYSTEM_PROMPT" \
+      --arg usr "$USER_PROMPT" \
+      --arg bad_response "$RAW_OUTPUT" \
+      --arg err_msg "$JQ_ERROR" \
+      '{
+        model: $model,
+        temperature: 0.1,
+        messages: [
+          {role: "system", content: $sys},
+          {role: "user", content: $usr},
+          {role: "assistant", content: $bad_response},
+          {role: "user", content: ("Your previous response was invalid JSON. The parser threw this error:\n\n" + $err_msg + "\n\nPlease fix your formatting and output ONLY valid JSON.")}
+        ]
+      }')
+
+    echo "Waiting for AI to fix its mistake..."
+    RESPONSE2=$(curl -s -X POST "$API_URL" -H "Content-Type: application/json" -d "$RETRY_PAYLOAD")
+    RAW_OUTPUT2=$(echo "$RESPONSE2" | jq -r '.choices[0].message.content // empty')
+
+    # Validate the second attempt
+    if echo "$RAW_OUTPUT2" | jq '.' >/dev/null 2>&1; then
+        echo -e "\n============== FIXED JSON TASK LIST ==============\n"
+        echo "$RAW_OUTPUT2" | jq '.'
+        echo -e "\n================================================="
+    else
+        echo -e "\n[X] Error: AI failed twice. Here is the raw output from attempt 2:"
+        echo "$RAW_OUTPUT2"
+        exit 1
+    fi
+fi

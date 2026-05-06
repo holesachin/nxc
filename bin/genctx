@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# genctx
+# Auto-detect project type. Generate .project.ctx.
+# Run via git hook or `make context`.
+
+OUT=".project.ctx"
+echo "Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$OUT"
+
+# --- Detect ---
+HAS_GO=false; [ -f go.mod ] && HAS_GO=true
+HAS_NODE=false; [ -f package.json ] && HAS_NODE=true
+HAS_PY=false; { [ -f pyproject.toml ] || [ -f requirements.txt ] || [ -f setup.py ]; } && HAS_PY=true
+HAS_RUST=false; [ -f Cargo.toml ] && HAS_RUST=true
+HAS_RUBY=false; { [ -f Gemfile ] || [ -f *.gemspec ]; } && HAS_RUBY=true
+
+# --- Files ---
+echo "" >> "$OUT"
+echo "## Files (top 50 tracked)" >> "$OUT"
+git ls-files 2>/dev/null | grep -vE '^(vendor/|node_modules/|target/|\.git/|dist/|build/)' | head -50 >> "$OUT"
+
+# --- Entry points ---
+echo "" >> "$OUT"
+echo "## Entry points" >> "$OUT"
+$HAS_GO && grep -rl '^func main' --include='*.go' . 2>/dev/null | head -3 >> "$OUT"
+$HAS_NODE && jq -r '.bin // .main // empty' package.json 2>/dev/null | head -3 >> "$OUT"
+$HAS_PY && grep -rl '^if __name__' --include='*.py' . 2>/dev/null | head -3 >> "$OUT"
+$HAS_RUST && grep -l 'fn main' src/*.rs 2>/dev/null | head -3 >> "$OUT"
+$HAS_RUBY && grep -rl 'def main' --include='*.rb' . 2>/dev/null | head -3 >> "$OUT"
+
+# --- Tests ---
+echo "" >> "$OUT"
+echo "## Tests" >> "$OUT"
+$HAS_GO && echo "Go: $(find . -name '*_test.go' | wc -l) files. Run: go test ./..." >> "$OUT"
+$HAS_NODE && echo "Node: $(find . -name '*.test.*' -o -name '*.spec.*' | wc -l) files. Run: npm test" >> "$OUT"
+$HAS_PY && echo "Python: $(find . -name 'test_*.py' -o -name '*_test.py' | wc -l) files. Run: pytest" >> "$OUT"
+$HAS_RUST && echo "Rust: cargo test" >> "$OUT"
+$HAS_RUBY && echo "Ruby: bundle exec rspec" >> "$OUT"
+
+# --- Dependencies ---
+echo "" >> "$OUT"
+echo "## Key dependencies" >> "$OUT"
+$HAS_GO && grep '^\s' go.mod 2>/dev/null | head -10 >> "$OUT"
+$HAS_NODE && jq -r '(.dependencies // {}) | keys[]' package.json 2>/dev/null | head -10 >> "$OUT"
+$HAS_PY && { grep -E '^\w+' requirements.txt 2>/dev/null | head -10; grep 'dependencies' pyproject.toml 2>/dev/null | head -5; } >> "$OUT"
+$HAS_RUST && grep -A 20 '\[dependencies\]' Cargo.toml 2>/dev/null | head -15 >> "$OUT"
+
+# --- Recent changes ---
+echo "" >> "$OUT"
+echo "## Recent changes" >> "$OUT"
+git diff --stat 2>/dev/null >> "$OUT"
+
+echo "" >> "$OUT"
+echo "## Recent commits" >> "$OUT"
+git log --oneline -10 2>/dev/null >> "$OUT"
+
+# --- Gitignore (all found) ---
+add_to_gitignore() {
+	local gi="$1"
+	if [ -f "$gi" ]; then
+		if ! grep -qxF '.project.ctx' "$gi"; then
+			echo ".project.ctx" >> "$gi"
+		fi
+	fi
+}
+
+# Root gitignore
+add_to_gitignore ".gitignore"
+
+# Any subdir gitignore
+find . -name '.gitignore' -type f | while read -r gi; do
+add_to_gitignore "$gi"
+done
+
+# Create root if missing
+[ -f .gitignore ] || echo ".project.ctx" > .gitignore

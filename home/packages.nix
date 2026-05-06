@@ -4,17 +4,17 @@
   home.packages = with pkgs; [
 		acpi
 		alacritty
-		android-studio
 		android-tools
 		ani-cli
 		ani-skip
 		antigravity
 		aria2
 		bat
+		brave
 		brightnessctl
 		bun
-		cage
 		chromium
+		unstable.rtk
 		cliphist
 		cobra-cli
 		dash
@@ -60,7 +60,6 @@
 		nixpkgs-fmt
 		nodejs
 		nsc
-		nvtopPackages.full
 		nwg-displays
 		nwg-look
 		obsidian
@@ -68,6 +67,7 @@
 		pcmanfm
 		pgcli
 		pgweb
+		piper-tts
 		pnpm
 		postgresql
 		pulsemixer
@@ -79,7 +79,6 @@
 		rofi-network-manager
 		rofi-power-menu
 		rofi-pulse-select
-		scrcpy
 		scrcpy
 		slides
 		slurp
@@ -104,7 +103,12 @@
 		xmlstarlet
 		yarn
 		zathura
+		unstable.claude-code
+		unstable.codex
+		sox
+		motion
 		zathuraPkgs.zathura_pdf_poppler
+		zed-editor
 		zoxide
   ] ++ [
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default

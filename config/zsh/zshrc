@@ -24,10 +24,10 @@ export PATH=$PATH:/opt/android-studio/bin
 export CAPACITOR_ANDROID_STUDIO_PATH=/etc/profiles/per-user/sachin/bin/android-studio
 
 # general alias
-alias nixup='sudo nixos-rebuild switch --impure --flake ~/nxc\#nixos'
-alias vim='nvim'
-alias vi='nvim'
 alias t="tmux new -As ${HOST}"
+
+export CLAUDE_BIN="$HOME/.claude/bin"
+csend() { tmux send-keys -t "#{@pane_name=$1}" "${*:2}" Enter; }
 
 # zsh promp
 # PS1="%F{green}%B%m%b%f %1~ - "

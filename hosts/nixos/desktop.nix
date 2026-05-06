@@ -159,6 +159,13 @@ in
     DRI_PRIME = "1";
   };
 
+  environment.shellAliases = {
+    vim = "nvim";
+    vi = "nvim";
+    nixup = "sudo nixos-rebuild switch --impure --flake ~/nxc#nixos";
+    hmup = "home-manager switch --flake ~/nxc#sachin";
+  };
+
   ## AUDIO
   security.rtkit.enable = true;
 

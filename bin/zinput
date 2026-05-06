@@ -9,10 +9,10 @@ BROWSER_QB_CLASS="org.qutebrowser.qutebrowser"
 ROFI_THEME="${ROFI_THEME:-$HOME/.config/rofi/zinput.rasi}"
 
 declare -A PROVIDERS=(
-	["!g"]="https://www.google.com/search?q=%s"
-	["!yt"]="https://www.youtube.com/results?search_query=%s"
-	["!nx"]="https://search.nixos.org/packages?query=%s"
-	["!chat"]="https://chatgpt.com/?prompt=%s&temporary-chat=true"
+	["gg"]="https://www.google.com/search?q=%s"
+	["yt"]="https://www.youtube.com/results?search_query=%s"
+	["nx"]="https://search.nixos.org/packages?query=%s"
+	["chat"]="https://chatgpt.com/?prompt=%s&temporary-chat=true"
 )
 
 urlencode() {
@@ -82,8 +82,8 @@ main() {
 	fi
 
 	case "$first" in
-		"!gp") [[ -n "$rest" ]] && private_search "$rest" ;;
-		"!q")  [[ -n "$rest" ]] && launch "$BROWSER_QB_CLASS" "$BROWSER_QB" ":open $rest" ;;
+		"gp") [[ -n "$rest" ]] && private_search "$rest" ;;
+		"qt")  [[ -n "$rest" ]] && launch "$BROWSER_QB_CLASS" "$BROWSER_QB" ":open $rest" ;;
 		*)     open_smart "$query" ;;
 	esac
 }
@@ -97,7 +97,7 @@ elif command -v xclip &>/dev/null; then
 fi
 
 query="$(rofi -dmenu -theme "$ROFI_THEME" \
-	-mesg "!g Google  !yt YouTube  !nx NixPkgs  !q Qutebrowser  !chat ChatGPT  !gp Private"
+	-mesg "gg Google  yt YouTube  nx NixPkgs  qt Qutebrowser  chat ChatGPT  gp Private"
 )"
 
 [[ -z "$query" ]] && exit 0
