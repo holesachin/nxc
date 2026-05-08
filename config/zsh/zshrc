@@ -29,10 +29,15 @@ alias t="tmux new -As ${HOST}"
 export CLAUDE_BIN="$HOME/.claude/bin"
 csend() { tmux send-keys -t "#{@pane_name=$1}" "${*:2}" Enter; }
 
+precmd() {
+  printf "\033[%d;1H" "$LINES"
+}
+
 # zsh promp
 # PS1="%F{green}%B%m%b%f %1~ - "
-PS1="%K{magenta}%F{black}%B $(grep '^ID=' /etc/os-release | cut -d'=' -f2):%1~ %b%f%K{black} %k "
-# RPROMPT="%K{black}     "
+PS1="
+%K{magenta}%F{black}%B %1~ %b%f%K{black} %k "
+# PS1="%K{magenta}%F{black}%B $(grep '^ID=' /etc/os-release | cut -d'=' -f2):%1~ %b%f%K{black} %k "
 
 # load and initialise completion system
 autoload -Uz compinit

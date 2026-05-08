@@ -61,6 +61,25 @@ local function on_attach(client, bufnr)
 			border = 'single',
 		})
 	end, { buffer = bufnr, desc = 'Signature [H]elp' })
+
+	-- Toggle inlay hints only when the current buffer is attached to a supporting client.
+	if vim.lsp.inlay_hint then
+		vim.keymap.set('n', '<leader>ih', function()
+			local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr })
+			vim.lsp.inlay_hint.enable(not enabled, { bufnr = bufnr })
+		end, { buffer = bufnr, desc = '[I]nlay [H]ints toggle' })
+	end
+
+	-- Code lenses are opt-in in Neovim 0.12.
+	if vim.lsp.codelens then
+		vim.keymap.set('n', '<leader>cl', function()
+			vim.lsp.codelens.run({ bufnr = bufnr })
+		end, { buffer = bufnr, desc = '[C]ode [L]ens run' })
+
+		vim.keymap.set('n', '<leader>cr', function()
+			vim.lsp.codelens.refresh({ bufnr = bufnr })
+		end, { buffer = bufnr, desc = '[C]ode lens [R]efresh' })
+	end
 end
 
 local capabilities = nil

@@ -7,7 +7,6 @@
 		android-tools
 		ani-cli
 		ani-skip
-		antigravity
 		aria2
 		bat
 		brave

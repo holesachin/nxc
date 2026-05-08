@@ -156,7 +156,6 @@ cmd_preview() {
 	case "$type" in
 		session)
 			printf '\033[1mTmux Session: %s\033[0m\n' "$payload"
-			printf '%s\n' "────────────────────────────────"
 			tmux list-windows -t "$payload" 2>/dev/null || printf '  (no windows)\n'
 			printf '\n'
 			tmux capture-pane -pt "$payload" -S -50 2>/dev/null || true
@@ -278,7 +277,8 @@ cmd_interactive() {
 		--ansi \
 		--delimiter='\t' \
 		--with-nth=1,2 \
-		--tmux='center,65%' \
+		--style=full \
+		--tmux='center,65%,border-native' \
 		--info='inline-right' \
 		--header="$header" \
 		--preview="$SCRIPT_PATH preview {3} {4}" \

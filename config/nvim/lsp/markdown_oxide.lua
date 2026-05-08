@@ -1,8 +1,7 @@
-local capabilities = vim.lsp.protocol.make_client_capabilities()
-vim.lsp.config('markdown_oxide', {
+return {
 	capabilities = vim.tbl_deep_extend(
 		'force',
-		capabilities,
+		vim.lsp.protocol.make_client_capabilities(),
 		{
 			workspace = {
 				didChangeWatchedFiles = {
@@ -11,4 +10,4 @@ vim.lsp.config('markdown_oxide', {
 			},
 		}
 	),
-})
+}

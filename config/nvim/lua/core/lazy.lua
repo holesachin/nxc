@@ -1,8 +1,8 @@
 local fn = vim.fn
-local loop = vim.loop
+local uv = vim.uv
 
 local lazypath = fn.stdpath('data') .. '/lazy/lazy.nvim'
-if not loop.fs_stat(lazypath) then
+if not uv.fs_stat(lazypath) then
   local lazyrepo = 'https://github.com/folke/lazy.nvim.git'
   fn.system({ 'git', 'clone', '--filter=blob:none', '--branch=stable', lazyrepo, lazypath })
 end

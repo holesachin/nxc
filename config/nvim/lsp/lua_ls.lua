@@ -1,4 +1,4 @@
-vim.lsp.config('lua_ls', {
+return {
 	cmd = { 'lua-language-server' },
 	filetypes = { 'lua' },
 	root_markers = { '.luarc.json', '.git' },
@@ -9,8 +9,8 @@ vim.lsp.config('lua_ls', {
 				globals = {
 					'vim',
 					'require',
-					'io', 'os', 'package', 'table', 'string', 'math'  -- extra globals
-				}
+					'io', 'os', 'package', 'table', 'string', 'math',
+				},
 			},
 			workspace = {
 				library = vim.api.nvim_get_runtime_file('', true),
@@ -19,5 +19,4 @@ vim.lsp.config('lua_ls', {
 			telemetry = { enable = false },
 		},
 	},
-})
-
+}
