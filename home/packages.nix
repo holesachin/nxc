@@ -14,6 +14,7 @@
 		bun
 		chromium
 		unstable.rtk
+		cameractrls-gtk4
 		cliphist
 		cobra-cli
 		dash
@@ -38,6 +39,7 @@
 		kubectl
 		lazygit
 		lf
+		litecli
 		libsForQt5.qt5ct
 		libsForQt5.qtstyleplugin-kvantum
 		lua
@@ -85,6 +87,7 @@
 		swaybg
 		swayimg
 		sxiv
+		static-web-server
 		tmux
 		trash-cli
 		typescript-language-server
@@ -92,8 +95,10 @@
 		unstable.lmstudio
 		unstable.mangowc
 		unstable.opencode
+		unstable.picoclaw
 		uv
 		viu
+		vscodium
 		waybar
 		wf-recorder
 		wiremix
@@ -109,6 +114,7 @@
 		zathuraPkgs.zathura_pdf_poppler
 		zed-editor
 		zoxide
+		(whisper-cpp.override { cudaSupport = true; })
   ] ++ [
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # --- Configuration ---
-API_URL="http://127.0.0.1:1234/v1/chat/completions"
+API_URL="http://127.0.0.1:8080/v1/chat/completions"
 MODEL="qwen3-0.6b" # Update to whichever model you currently have loaded
 
 # 1. Ensure the user is actually inside a git repository

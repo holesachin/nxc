@@ -1,1 +1,3 @@
-@theme "/nix/store/kc4badc137rhmgykhcvdc1yik2niqnmh-rofi-2.0.0/share/rofi/themes/material.rasi"
+//@theme "/nix/store/kc4badc137rhmgykhcvdc1yik2niqnmh-rofi-2.0.0/share/rofi/themes/material.rasi"
+
+@theme "/nix/store/5k35qjl2r3pa04xvm1q8my81cbiz80cs-rofi-2.0.0/share/rofi/themes/Arc-Dark.rasi"
