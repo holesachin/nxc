@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+
+WEBAPP_DIR="$HOME/.local/share/webapps"
+APP_DIR_SYSTEM="$HOME/.local/share/applications"
+
+mkdir -p "$WEBAPP_DIR"
+
+BROWSER="brave"
+
+usage() {
+	echo ""
+	echo "Usage:"
+	echo "  webapp add \"Name\" \"URL\""
+	echo "  webapp remove app-id"
+	echo "  webapp edit app-id"
+	echo "  webapp list"
+	echo ""
+	exit 1
+}
+
+create_app() {
+	APP_NAME="$1"
+	APP_URL="$2"
+
+	APP_ID=$(echo "$APP_NAME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
+
+	APP_PATH="$WEBAPP_DIR/$APP_ID"
+	ICON_PATH="$APP_PATH/icon.png"
+
+	mkdir -p "$APP_PATH"
+
+	echo "Fetching icon..."
+
+	ICON_URL=$(curl -s "$APP_URL" \
+		| grep -oP '(?<=<link rel="icon" href=")[^"]+|(?<=<link rel="shortcut icon" href=")[^"]+' \
+		| head -n 1)
+
+	[[ -z "$ICON_URL" ]] && ICON_URL="/favicon.ico"
+
+	if [[ "$ICON_URL" != http* ]]; then
+		DOMAIN=$(echo "$APP_URL" | awk -F/ '{print $1 "//" $3}')
+		ICON_URL="$DOMAIN$ICON_URL"
+	fi
+
+	curl -L "$ICON_URL" -o "$ICON_PATH" >/dev/null 2>&1
+
+	cat > "$APP_DIR_SYSTEM/$APP_ID.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Name=$APP_NAME
+Exec=$BROWSER --app="$APP_URL"
+Icon=$ICON_PATH
+Terminal=false
+Type=Application
+Categories=Network;
+EOF
+
+chmod +x "$APP_DIR_SYSTEM/$APP_ID.desktop"
+echo "Created: $APP_ID"
+}
+
+remove_app() {
+	APP_ID="$1"
+
+	rm -rf "$WEBAPP_DIR/$APP_ID"
+	rm -f "$APP_DIR_SYSTEM/$APP_ID.desktop"
+
+	echo "Removed: $APP_ID"
+}
+
+edit_app() {
+	APP_ID="$1"
+	FILE="$APP_DIR_SYSTEM/$APP_ID.desktop"
+
+	[[ ! -f "$FILE" ]] && echo "Not found" && exit 1
+
+	${EDITOR:-nvim} "$FILE"
+}
+
+list_apps() {
+	ls "$APP_DIR_SYSTEM" | grep ".desktop" | sed 's/.desktop//'
+}
+
+[[ $# -lt 1 ]] && usage
+
+case "$1" in
+	add) [[ $# -ne 3 ]] && usage
+		create_app "$2" "$3"
+		;;
+	remove) [[ $# -ne 2 ]] && usage
+		remove_app "$2"
+		;;
+	edit) [[ $# -ne 2 ]] && usage
+		edit_app "$2"
+		;;
+	list) list_apps ;;
+	*) usage ;;
+esac

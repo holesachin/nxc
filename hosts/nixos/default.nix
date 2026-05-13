@@ -9,6 +9,10 @@
 
 	## BOOT CONFIGURATION
 	boot = {
+		kernelParams = [ 
+			"amdgpu.gttsize=10240" 
+			"nvidia.NVreg_TemporaryFilePath=/var/tmp"
+		];
 		loader = {
 			efi.canTouchEfiVariables = true;
 			efi.efiSysMountPoint = "/boot/efi";

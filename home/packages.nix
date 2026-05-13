@@ -34,6 +34,7 @@
 		imagemagick
 		impala  
 		jujutsu
+		jj-fzf
 		k9s
 		kitty
 		kubectl
