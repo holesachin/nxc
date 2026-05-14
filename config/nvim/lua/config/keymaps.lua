@@ -34,3 +34,24 @@ vim.keymap.set('n', '<leader>b', '<C-^>', { noremap = true, silent = true })
 -- Toggle UndoTree
 vim.keymap.set('n', '<leader>u', '<cmd>UndotreeToggle<CR>', { desc = "Toggle UndoTree" })
 
+-- Alternate file: toggle between impl and test
+vim.keymap.set('n', '<leader>at', function()
+	local file = vim.fn.expand('%:p')
+	local ext  = vim.fn.fnamemodify(file, ':e')
+	local base = vim.fn.fnamemodify(file, ':r')
+	local test_pats = { '_test', '.test', '.spec', '_spec' }
+
+	for _, pat in ipairs(test_pats) do
+		local esc = pat:gsub('%.', '%%.')
+		if base:match(esc .. '$') then
+			local impl = base:gsub(esc .. '$', '') .. '.' .. ext
+			if vim.fn.filereadable(impl) == 1 then vim.cmd.edit(impl) return end
+		end
+	end
+	for _, pat in ipairs(test_pats) do
+		local candidate = base .. pat .. '.' .. ext
+		if vim.fn.filereadable(candidate) == 1 then vim.cmd.edit(candidate) return end
+	end
+	vim.notify('No alternate file found', vim.log.levels.WARN)
+end, { desc = 'Alternate: toggle test/impl' })
+

@@ -21,7 +21,12 @@ api.nvim_create_autocmd('BufWritePost', {
 -- AutoSave
 vim.api.nvim_create_autocmd({"BufLeave", "FocusLost", "InsertLeave"}, {
 	group = bufcheck,
-	pattern = { "*.lua", "*.ts", "*.tsx", "*.js", "*.jsx", "*.go", "*.html", "*.css", "*.json", "*.vue", "*.svelte" },
+	pattern = {
+		"*.lua", "*.ts", "*.tsx", "*.js", "*.jsx",
+		"*.go", "*.rs", "*.nix",
+		"*.html", "*.css", "*.json", "*.toml", "*.yaml", "*.yml",
+		"*.vue", "*.svelte", "*.sql", "*.md",
+	},
 	callback = function()
 		if vim.bo.modified then
 			vim.cmd("silent! write")

@@ -1,6 +1,6 @@
 return {
 	"nvim-treesitter/nvim-treesitter",
-	branch = "main",
+	branch = "master",
 	build = ":TSUpdate",
 	event = { "BufReadPost", "BufNewFile" },
 	dependencies = {
@@ -41,7 +41,8 @@ return {
 				"gowork",
 				"gosum",
 				"markdown",
-        "markdown_inline",
+				"markdown_inline",
+				"nix",
 			},
 			incremental_selection = {
 				enable = true,

@@ -60,6 +60,43 @@ return {
 					end
 				end, { buffer = true, noremap = true, silent = true })
 
+				-- git status scoped to current minifiles directory
+				vim.keymap.set("n", "gs", function()
+					local entry = MiniFiles.get_fs_entry()
+					if not entry then return end
+					local dir = entry.fs_type == 'directory' and entry.path or vim.fs.dirname(entry.path)
+					MiniFiles.close()
+					require('fzf-lua').git_status({ cwd = dir })
+				end, { buffer = true, noremap = true, silent = true, desc = "Git status in current dir." })
+
+				-- LSP document symbols for hovered file
+				vim.keymap.set("n", "gd", function()
+					local entry = MiniFiles.get_fs_entry()
+					if not entry or entry.fs_type ~= 'file' then return end
+					local bufnr = vim.fn.bufadd(entry.path)
+					vim.fn.bufload(bufnr)
+					MiniFiles.close()
+					require('fzf-lua').lsp_document_symbols({ bufnr = bufnr })
+				end, { buffer = true, noremap = true, silent = true, desc = "LSP symbols for hovered file." })
+
+				-- grep in current minifiles directory
+				vim.keymap.set("n", "g/", function()
+					local entry = MiniFiles.get_fs_entry()
+					if not entry then return end
+					local dir = entry.fs_type == 'directory' and entry.path or vim.fs.dirname(entry.path)
+					MiniFiles.close()
+					require('fzf-lua').live_grep({ cwd = dir })
+				end, { buffer = true, noremap = true, silent = true, desc = "Grep in current dir." })
+
+				-- find files in current minifiles directory
+				vim.keymap.set("n", "gf", function()
+					local entry = MiniFiles.get_fs_entry()
+					if not entry then return end
+					local dir = entry.fs_type == 'directory' and entry.path or vim.fs.dirname(entry.path)
+					MiniFiles.close()
+					require('fzf-lua').files({ cwd = dir })
+				end, { buffer = true, noremap = true, silent = true, desc = "Find files in current dir." })
+
 				-- preview image in sxiv
 				vim.keymap.set("n", "<space>pi", function()
 					local curr_entry = MiniFiles.get_fs_entry()

@@ -13,13 +13,22 @@ vim.g.netrw_browse_split = 0
 vim.g.netrw_liststyle = 3
 
 -- Editor appearance
-vim.opt.fillchars = { eob = " " }
+vim.opt.fillchars = {
+	eob      = " ",
+	fold     = " ",
+	foldopen = "▾",
+	foldsep  = " ",
+	foldclose= "▸",
+	diff     = "╱",
+}
 vim.opt.number = true
 vim.opt.relativenumber = true
 vim.opt.showmode = false
 vim.opt.laststatus = 3
 vim.opt.cursorline = true
 vim.opt.signcolumn = "yes"
+vim.opt.colorcolumn = "100"
+vim.opt.smoothscroll = true
 
 -- Behavior settings
 vim.opt.mouse = "a"
@@ -49,7 +58,7 @@ vim.opt.splitbelow = true
 
 -- Whitespace display
 vim.opt.list = true
-vim.opt.listchars = { tab = "| ", trail = "·", nbsp = "␣" }
+vim.opt.listchars = { tab = "| ", trail = "·", nbsp = "␣", extends = "›", precedes = "‹" }
 
 -- Live preview
 vim.opt.inccommand = "split"
@@ -74,7 +83,7 @@ vim.opt.maxmempattern = 20000
 
 -- Transparent backgrounds
 local transparent_highlights = {
-  "Normal", "StatusLine", "VertSplit", "TabLine", 
+  "Normal", "StatusLine", "VertSplit", "TabLine",
   "LineNr", "SignColumn", "Pmenu", "Search"
 }
 

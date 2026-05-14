@@ -27,6 +27,30 @@ return {
 		config = function() require('mini.diff').setup() end,
 	},
 
+	-- mini.bracketed
+	{
+		'nvim-mini/mini.bracketed',
+		event = 'VeryLazy',
+		config = function()
+			require('mini.bracketed').setup({
+				buffer     = { suffix = 'b' },
+				comment    = { suffix = 'c' },
+				conflict   = { suffix = 'x' },
+				diagnostic = { suffix = 'd' },
+				file       = { suffix = 'f' },
+				indent     = { suffix = 'i' },
+				jump       = { suffix = 'j' },
+				location   = { suffix = 'l' },
+				oldfile    = { suffix = 'o' },
+				quickfix   = { suffix = 'q' },
+				treesitter = { suffix = 't' },
+				undo       = { suffix = 'u' },
+				window     = { suffix = 'w' },
+				yank       = { suffix = 'y' },
+			})
+		end,
+	},
+
 	-- mini.statusline
 	{
 		'nvim-mini/mini.statusline',
@@ -37,41 +61,6 @@ return {
 			MiniStatusline.setup({
 				use_icons = vim.g.have_nerd_font,
 				set_vim_settings = false,
-				content = {
-					active = function()
-						local mode, mode_hl = MiniStatusline.section_mode({ trunc_width = 120 })
-						local git = MiniStatusline.section_git({ trunc_width = 40 })
-						local diff = MiniStatusline.section_diff({ trunc_width = 75 })
-						local diagnostics = vim.diagnostic.status(0)
-						local lsp = MiniStatusline.section_lsp({ trunc_width = 75 })
-						local filename = MiniStatusline.section_filename({ trunc_width = 140 })
-						local fileinfo = MiniStatusline.section_fileinfo({ trunc_width = 120 })
-						local location = MiniStatusline.section_location({ trunc_width = 75 })
-						local search = MiniStatusline.section_searchcount({ trunc_width = 75 })
-
-						return MiniStatusline.combine_groups({
-							{ hl = mode_hl, strings = { mode } },
-							{ hl = 'MiniStatuslineDevinfo', strings = { git, diff, diagnostics, lsp } },
-							'%<',
-							{ hl = 'MiniStatuslineFilename', strings = { filename } },
-							'%=',
-							{ hl = 'MiniStatuslineFileinfo', strings = { fileinfo } },
-							{ hl = 'MiniStatuslineFilename', strings = { search, location } },
-						})
-					end,
-					inactive = function()
-						local filename = MiniStatusline.section_filename({ trunc_width = 140 })
-						local fileinfo = MiniStatusline.section_fileinfo({ trunc_width = 120 })
-						local location = MiniStatusline.section_location({ trunc_width = 75 })
-
-						return MiniStatusline.combine_groups({
-							{ hl = 'MiniStatuslineFilename', strings = { filename } },
-							'%=',
-							{ hl = 'MiniStatuslineFileinfo', strings = { fileinfo } },
-							{ hl = 'MiniStatuslineFilename', strings = { location } },
-						})
-					end,
-				},
 			})
 			vim.api.nvim_set_hl(0, 'StatusLine', { bg = 'NONE' })
 			vim.api.nvim_set_hl(0, 'StatusLineNC', { bg = 'NONE' })
@@ -160,12 +149,29 @@ return {
 		'nvim-mini/mini.hipatterns',
 		event = 'VeryLazy',
 		config = function()
-			require('mini.hipatterns').setup({
+			local hi = require('mini.hipatterns')
+
+			local function kw(icon, pattern, group)
+				local extmark = vim.g.have_nerd_font and {
+					virt_text = { { icon, group } },
+					virt_text_pos = 'inline',
+				} or nil
+				return { pattern = pattern, group = group, extmark_opts = extmark }
+			end
+
+			hi.setup({
 				highlighters = {
-					fixme = { pattern = '%f[%w]()FIXME()%f[%W]', group = 'MiniHipatternsFixme' },
-					hack = { pattern = '%f[%w]()HACK()%f[%W]', group = 'MiniHipatternsHack' },
-					todo = { pattern = '%f[%w]()TODO()%f[%W]', group = 'MiniHipatternsTodo' },
-					note = { pattern = '%f[%w]()NOTE()%f[%W]', group = 'MiniHipatternsNote' },
+					fixme     = kw(' ', '%f[%w]()FIXME()%f[%W]', 'MiniHipatternsFixme'),
+					hack      = kw(' ', '%f[%w]()HACK()%f[%W]',  'MiniHipatternsHack'),
+					todo      = kw(' ', '%f[%w]()TODO()%f[%W]',  'MiniHipatternsTodo'),
+					note      = kw(' ', '%f[%w]()NOTE()%f[%W]',  'MiniHipatternsNote'),
+					warn      = kw(' ', '%f[%w]()WARN()%f[%W]',  'MiniHipatternsHack'),
+					perf      = kw(' ', '%f[%w]()PERF()%f[%W]',  'MiniHipatternsNote'),
+					hex_color = hi.gen_highlighter.hex_color({ style = 'inline' }),
+					url = {
+						pattern = 'https?://[%w%.%+%-%%/_:#@!%?&=]+[%w/]',
+						group = function() return 'Underlined' end,
+					},
 				},
 			})
 		end,
