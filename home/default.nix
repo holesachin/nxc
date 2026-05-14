@@ -45,8 +45,8 @@ in
 
 	gtk = {
 		enable = true;
-		theme.package = pkgs.dracula-theme;
-		theme.name = "Dracula";
+		theme.package = pkgs.materia-theme;
+		theme.name = "Materia-dark";
 		iconTheme.package = pkgs.papirus-icon-theme;
 		iconTheme.name = "Papirus-Dark";
 		font.name = "ShureTechMono Nerd Font Mono";

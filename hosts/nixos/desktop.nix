@@ -14,11 +14,15 @@ in
     # Bluetooth
     bluetooth = {
       enable = true;
-      powerOnBoot = false; # Don't auto-enable on boot (battery saving)
+      powerOnBoot = true;
       settings = {
         General = {
-          Enable = "Source,Sink,Media,Socket";
           Experimental = true;
+          FastConnectable = true;
+          ControllerMode = "bredr";
+        };
+        Policy = {
+          AutoEnable = "true";
         };
       };
     };

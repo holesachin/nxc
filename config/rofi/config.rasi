@@ -1,3 +1,152 @@
-//@theme "/nix/store/kc4badc137rhmgykhcvdc1yik2niqnmh-rofi-2.0.0/share/rofi/themes/material.rasi"
+@import "themes/vantablack.rasi"
 
-@theme "/nix/store/5k35qjl2r3pa04xvm1q8my81cbiz80cs-rofi-2.0.0/share/rofi/themes/Arc-Dark.rasi"
+window {
+	background-color: @background;
+	border:           1;
+	border-color:     @border-color;
+	padding:          5;
+	width:            700px;
+	location:         north;
+	y-offset:         200;
+}
+
+mainbox {
+	border:  0;
+	padding: 0;
+}
+
+message {
+	border:       2px 0px 0px;
+	border-color: @separatorcolor;
+	padding:      1px;
+}
+
+textbox {
+	text-color: @foreground;
+}
+
+listview {
+	fixed-height: 0;
+	border:       0;
+	border-color: @separatorcolor;
+	spacing:      5px;
+	scrollbar:    true;
+	padding:      2px;
+	lines:        7;
+}
+
+element {
+	border:      0;
+	padding:     3px;
+	orientation: horizontal;
+}
+
+element-icon {
+	size:             1.5em;
+	background-color: inherit;
+	padding:          0 6px 0 0;
+}
+
+element-text {
+	background-color: inherit;
+	text-color:       inherit;
+	vertical-align:   0.5;
+}
+
+element.normal.normal {
+	background-color: @normal-background;
+	text-color:       @normal-foreground;
+}
+
+element.normal.urgent {
+	background-color: @urgent-background;
+	text-color:       @urgent-foreground;
+}
+
+element.normal.active {
+	background-color: @active-background;
+	text-color:       @active-foreground;
+}
+
+element.selected.normal {
+	background-color: @selected-normal-background;
+	text-color:       @selected-normal-foreground;
+}
+
+element.selected.urgent {
+	background-color: @selected-urgent-background;
+	text-color:       @selected-urgent-foreground;
+}
+
+element.selected.active {
+	background-color: @selected-active-background;
+	text-color:       @selected-active-foreground;
+}
+
+element.alternate.normal {
+	background-color: @alternate-normal-background;
+	text-color:       @alternate-normal-foreground;
+}
+
+element.alternate.urgent {
+	background-color: @alternate-urgent-background;
+	text-color:       @alternate-urgent-foreground;
+}
+
+element.alternate.active {
+	background-color: @alternate-active-background;
+	text-color:       @alternate-active-foreground;
+}
+
+scrollbar {
+	width:        1px;
+	border:       0;
+	handle-color: @dim-foreground;
+	handle-width: 1px;
+	padding:      0;
+}
+
+mode-switcher {
+	border:       2px 0px 0px;
+	border-color: @separatorcolor;
+}
+
+button {
+	spacing:    0;
+	text-color: @normal-foreground;
+}
+
+button.selected {
+	background-color: @selected-normal-background;
+	text-color:       @selected-normal-foreground;
+}
+
+inputbar {
+	spacing:    0;
+	text-color: @normal-foreground;
+	padding:    10px;
+	children:   [ prompt, textbox-prompt-colon, entry, case-indicator ];
+}
+
+case-indicator {
+	spacing:    0;
+	text-color: @normal-foreground;
+}
+
+entry {
+	spacing:    0;
+	text-color: @normal-foreground;
+}
+
+prompt {
+	spacing:    0;
+	text-color: @dim-foreground;
+}
+
+textbox-prompt-colon {
+	expand:     false;
+	str:        ":";
+	margin:     0px 0.3em 0em 0em;
+	text-color: @dim-foreground;
+}
+

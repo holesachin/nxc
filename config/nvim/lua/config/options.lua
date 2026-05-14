@@ -27,7 +27,7 @@ vim.opt.showmode = false
 vim.opt.laststatus = 3
 vim.opt.cursorline = true
 vim.opt.signcolumn = "yes"
-vim.opt.colorcolumn = "100"
+-- vim.opt.colorcolumn = "100"
 vim.opt.smoothscroll = true
 
 -- Behavior settings

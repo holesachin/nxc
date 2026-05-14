@@ -1,58 +1,54 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# mpc mpd yt-dlp 
-
-music_dir="${HOME}/music"
-audioFile="${HOME}/.cache/audio.wav" # in wav formate
-voiceText="${HOME}/.cache/voiceText"
-
-VOSK_VOICE_MODEL="~/download/vosk-models/vosk-model-en-in-0.5"
-
-# base urls 
-yturl="https://www.youtube.com"
-# yturl="https://vid.puffyan.us"
-
-userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36" 
-
-# get voice input
-if [[ -z ${*} ]]; then 
-   notify-send "Ytplay" "Listening.." 
-   ffmpeg -y -f alsa -i default -acodec pcm_s16le -ac 1 -ar 44100 -t 4 -f wav ${audioFile} && vosk-transcriber -m ~/download/vosk-models/vosk-model-en-in-0.5 -i ${audioFile} -o ${voiceText}
-   query="$(cat ${voiceText} | tr ' ' '+')"
+# ---- input ----
+if [[ $# -gt 0 ]]; then
+    query="$*"
+else
+    read -rp "search: " query
 fi
 
-[[ "${*}" ]] && query=$(echo ${*} | tr ' ' '+')
-#[[ "${*}" ]] || read -p " search: " query 
-[[ "${query}" ]] || exit 1
+# ---- deps ----
+for cmd in yt-dlp fzf mpv jq; do
+    if ! command -v "$cmd" &>/dev/null; then
+        echo "Error: '$cmd' is not installed." >&2
+        exit 1
+    fi
+done
 
+# ---- search ----
+echo "Searching YouTube..." >&2
+results=$(yt-dlp --no-warnings --flat-playlist --dump-json "ytsearch15:${query}" 2>/dev/null) || {
+    echo "Error: yt-dlp search failed." >&2
+    exit 1
+}
 
-# notification 
-notify-send "Ytmusic" "searching: ${query}"
+if [[ -z "$results" ]]; then
+    echo "No results found." >&2
+    exit 0
+fi
 
-# search in local dir 
-#localMusic=$(find ${music_dir} -type f | fzf --filter "$(echo ${query} | tr '+' ' ')" | head -n 1)
-localMusic=$(mpc search title "$(echo ${query} | tr '+' ' ')" | head -n 1)
+# ---- format: ID | TITLE | CHANNEL | DURATION | DESCRIPTION ----
+mapfile -t lines < <(echo "$results" | jq -r '
+    [
+        .id,
+        .title,
+        (.uploader // "Unknown"),
+        (.duration // 0 | if . > 0 then
+            "\(. / 60 | floor)m\(. % 60 | tostring | if length == 1 then "0" + . else . end)"
+        else "N/A" end),
+        (.description // "" | gsub("\n"; " ") | .[0:350])
+    ] | @tsv
+')
 
-# play from local library
-if [[ ${localMusic} ]]; then
-  echo "music path: $localMusic" 
-  espeak "playing: $(basename ${localMusic} | cut -d'.' -f -1)" & sleep 2
-  mpc stop && mpc clear && mpc add ${localMusic} && mpc play  
-  notify-send "Ytmusic" "playing: $(basename ${localMusic} | cut -d'.' -f -2)"
-  exit 
-fi 
+if [[ ${#lines[@]} -eq 0 ]]; then
+    echo "No parseable results." >&2
+    exit 0
+fi
 
-url=$(curl -A ${userAgent} -s ${yturl}/search?q=${query} | grep -Eo "/watch\?v=.{11}" | head -n 1)
+# ---- fzf with preview ----
+selection=$(printf '%s\n' "${lines[@]}" | head -n 7 |shuf -n 1) || { echo "Cancelled." >&2; exit 0; }
 
-# get audio link 
-# audioUrl=$(yt-dlp -f bestaudio --get-url ${yturl}${url})
-
-# get title 
-# title=$(yt-dlp --get-title "${yturl}${url}")
-
-mpv "${url}"
-
-# play song 
-# mpc stop && mpc clear 
-# mpc add ${audioUrl} && mpc play && notify-send "Ytmusic" "playing: ${title}" 
-
+# ---- play ----
+id=$(printf '%s' "$selection" | cut -f1)
+mpv "https://www.youtube.com/watch?v=${id}"

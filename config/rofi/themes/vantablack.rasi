@@ -1,0 +1,47 @@
+* {
+	/* vantablack palette */
+	background:                  rgba ( 0, 0, 0, 95 % );
+	foreground:                  rgba ( 255, 255, 255, 100 % );
+	dim-foreground:              rgba ( 160, 160, 160, 100 % );
+
+	selected-normal-background:  rgba ( 128, 128, 128, 100 % );
+	selected-normal-foreground:  rgba ( 255, 255, 255, 100 % );
+	selected-active-background:  rgba ( 154, 154, 154, 100 % );
+	selected-active-foreground:  rgba ( 255, 255, 255, 100 % );
+	selected-urgent-background:  rgba ( 85, 85, 85, 100 % );
+	selected-urgent-foreground:  rgba ( 255, 255, 255, 100 % );
+
+	normal-background:           @background;
+	normal-foreground:           @foreground;
+	active-foreground:           rgba ( 170, 170, 170, 100 % );
+	active-background:           rgba ( 0, 0, 0, 0 % );
+	urgent-foreground:           rgba ( 102, 102, 102, 100 % );
+	urgent-background:           rgba ( 0, 0, 0, 0 % );
+
+	alternate-normal-background: rgba ( 28, 28, 30, 60 % );
+	alternate-normal-foreground: @foreground;
+	alternate-active-background: rgba ( 28, 28, 30, 55 % );
+	alternate-active-foreground: @active-foreground;
+	alternate-urgent-background: rgba ( 28, 28, 30, 55 % );
+	alternate-urgent-foreground: @urgent-foreground;
+
+	border-color:                rgba ( 74, 74, 74, 100 % );
+	separatorcolor:              rgba ( 44, 44, 46, 100 % );
+	background-color:            rgba ( 0, 0, 0, 0 % );
+	spacing:                     2;
+}
+
+configuration {
+	font:       "ShureTech Mono Nerd Font 11";
+	show-icons: true;
+	icon-theme: "Papirus";
+
+	display-drun: "Apps";
+	display-run: "Exec";
+
+	timeout {
+		delay:  30;
+		action: "kb-cancel";
+	}
+}
+

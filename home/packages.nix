@@ -9,6 +9,7 @@
 		ani-skip
 		aria2
 		bat
+		bootdev-cli
 		brave
 		brightnessctl
 		bun
@@ -25,6 +26,7 @@
 		glow
 		gnome-disk-utility
 		go
+		gopls
 		goose
 		gparted
 		gum
@@ -34,7 +36,7 @@
 		imagemagick
 		impala  
 		jujutsu
-		jj-fzf
+		jjui
 		k9s
 		kitty
 		kubectl
@@ -97,6 +99,8 @@
 		unstable.mangowc
 		unstable.opencode
 		unstable.picoclaw
+		unstable.claude-code
+		unstable.codex
 		uv
 		viu
 		vscodium
@@ -105,11 +109,11 @@
 		wiremix
 		wl-clipboard
 		wlr-randr
+		wireguard-tools
 		xmlstarlet
 		yarn
+		yt-dlp
 		zathura
-		unstable.claude-code
-		unstable.codex
 		sox
 		motion
 		zathuraPkgs.zathura_pdf_poppler

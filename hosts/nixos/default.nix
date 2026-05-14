@@ -9,11 +9,11 @@
 
 	## BOOT CONFIGURATION
 	boot = {
-		kernelParams = [ 
-			"amdgpu.gttsize=10240" 
+		kernelParams = [
+			"amdgpu.gttsize=10240"
 			"nvidia.NVreg_TemporaryFilePath=/var/tmp"
-		];
-		loader = {
+			"btusb.enable_autosuspend=n"
+		];		loader = {
 			efi.canTouchEfiVariables = true;
 			efi.efiSysMountPoint = "/boot/efi";
 			timeout = 5;

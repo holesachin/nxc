@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BROWSER_ZEN="zen"
+BROWSER_ZEN_CLASS="zen"
+BROWSER_QB="qutebrowser"
+BROWSER_QB_CLASS="org.qutebrowser.qutebrowser"
+
+ROFI_THEME="${ROFI_THEME:-$HOME/.config/rofi/zinput.rasi}"
+
+declare -A PROVIDERS=(
+	["gg"]="https://www.google.com/search?q=%s"
+	["yt"]="https://www.youtube.com/results?search_query=%s"
+	["nx"]="https://search.nixos.org/packages?query=%s"
+	["chat"]="https://chatgpt.com/?prompt=%s&temporary-chat=true"
+)
+
+urlencode() {
+	local LC_ALL=C c
+	for (( i = 0; i < ${#1}; i++ )); do
+		c="${1:$i:1}"
+		if [[ "$c" == [a-zA-Z0-9_.~-] ]]; then
+			printf '%s' "$c"
+		else
+			printf '%%%02X' "'$c"
+		fi
+	done
+}
+
+launch() {
+	local class="$1"; shift
+	"$@" &>/dev/null &
+	disown
+	sleep 0.1
+	hyprctl dispatch focuswindow "class:$class" &>/dev/null || true
+}
+
+search() {
+	local q; q="$(urlencode "$1")"
+	launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --new-tab "https://www.google.com/search?q=${q}"
+}
+
+provider() {
+	local q; q="$(urlencode "$2")"
+	launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --new-tab "${PROVIDERS[$1]//%s/$q}"
+}
+
+open_smart() {
+	case "$1" in
+		http://*|https://*) launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --new-tab "$1" ;;
+		www.*)              launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --new-tab "https://$1" ;;
+		*)
+			if [[ -e "$1" ]]; then
+				xdg-open "$1" &>/dev/null & disown
+			else
+				search "$1"
+			fi
+			;;
+	esac
+}
+
+private_search() {
+	local q="$1"
+	case "$q" in
+		http://*|https://*) launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --private-window "$q" ;;
+		www.*)              launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --private-window "https://$q" ;;
+		*)                  launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --private-window "https://www.google.com/search?q=$(urlencode "$q")" ;;
+	esac
+}
+
+main() {
+	local query="$1" first rest
+	[[ -z "$query" ]] && return
+
+	first="${query%% *}"
+	rest="${query#* }"
+	[[ "$first" == "$query" ]] && rest=""
+
+	if [[ -n "${PROVIDERS[$first]:-}" ]]; then
+		[[ -n "$rest" ]] && provider "$first" "$rest"
+		return
+	fi
+
+	case "$first" in
+		"gp")  [[ -n "$rest" ]] && private_search "$rest" ;;
+		"qt")  [[ -n "$rest" ]] && launch "$BROWSER_QB_CLASS" "$BROWSER_QB" ":open $rest" ;;
+		*)  	 open_smart "$query" ;;
+	esac
+}
+
+# Prefill with clipboard (first line only)
+clip=""
+if command -v wl-paste &>/dev/null; then
+	clip="$(wl-paste 2>/dev/null | head -n 1 || true)"
+elif command -v xclip &>/dev/null; then
+	clip="$(xclip -o -selection clipboard 2>/dev/null | head -n 1 || true)"
+fi
+
+query="$(rofi -dmenu -theme "$ROFI_THEME" \
+	-mesg "gg Google  yt YouTube  nx NixPkgs  qt Qutebrowser  chat ChatGPT  gp Private"
+)"
+
+[[ -z "$query" ]] && exit 0
+main "$query"
+log_history "$query"

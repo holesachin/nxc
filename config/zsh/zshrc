@@ -89,3 +89,6 @@ export PATH=/home/sachin/.opencode/bin:$PATH
 if [[ -f ~/.config/secrets/.secrets.env ]]; then
   source ~/.config/secrets/.secrets.env
 fi
+
+# Added by codebase-memory-mcp install
+export PATH="/home/sachin/.local/bin:$PATH"

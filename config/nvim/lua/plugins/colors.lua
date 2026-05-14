@@ -1,5 +1,20 @@
 return {
 	{
+		"wnkz/monoglow.nvim",
+		lazy = false,
+		priority = 1000,
+		enabled = true,
+		config = function() 
+			require('monoglow').setup({
+				transparent = not vim.g.neovide,
+				-- on_colors = function(colors)
+				-- 	colors.glow = "#fd1b7c"
+				-- end
+			})
+			vim.cmd[[colorscheme monoglow]]
+		end
+	},
+	{
 		"olimorris/onedarkpro.nvim",
 		lazy = false,
 		priority = 1000,
@@ -17,8 +32,8 @@ return {
 		"Mofiqul/dracula.nvim",
 		lazy = false,
 		priority = 1000,
-		enabled = true,
-		config = function() 
+		enabled = false,
+		config = function()
 			require('dracula').setup({
 				transparent_bg = not vim.g.neovide,
 			})

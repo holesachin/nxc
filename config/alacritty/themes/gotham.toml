@@ -3,7 +3,7 @@
 # Default colors
 [colors.primary]
 background = '#0a0f14'
-foreground = '#98d1ce'
+foreground = '#ffffff'
 
 # Normal colors
 [colors.normal]
