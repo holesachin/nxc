@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# install: cp this ~/.config/rofi/scripts/rofi-wallpaper && chmod +x ~/.config/rofi/scripts/rofi-wallpaper
+#
+# Wallpaper picker using image-grid theme.
+# Deps: swww (or hyprpaper), find, rofi
+#
+# Usage: rofi-wallpaper [wallpaper-dir]
+#   Default dir: ~/Pictures/wallpapers
+
+WALL_DIR="${1:-$HOME/Pictures/wallpapers}"
+THEME="$HOME/.config/rofi/themes/image-grid.rasi"
+
+if [[ ! -d "$WALL_DIR" ]]; then
+    notify-send "rofi-wallpaper" "Dir not found: $WALL_DIR"
+    exit 1
+fi
+
+# Build menu: display filename, embed full path as icon + info
+menu() {
+    while IFS= read -r -d '' img; do
+        name="$(basename "$img")"
+        # icon = full path so rofi loads actual image as thumbnail
+        printf '%s\0icon\x1f%s\x1finfo\x1f%s\n' "$name" "$img" "$img"
+    done < <(find "$WALL_DIR" -maxdepth 2 -type f \
+        \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+        -print0 | sort -z)
+}
+
+chosen=$(menu | rofi -dmenu \
+    -p "Wallpaper" \
+    -theme "$THEME" \
+    -no-custom \
+    -format i)
+
+[[ -z "$chosen" ]] && exit 0
+
+# Get path from index — re-run menu, pick nth line
+chosen_path=$(menu | grep -v '^$' | awk -v idx="$chosen" 'NR==idx+1{print}' \
+    | sed 's/\x00.*//')
+
+# Extract full path from info via ROFI_INFO alternative — re-derive from index
+chosen_path=$(find "$WALL_DIR" -maxdepth 2 -type f \
+    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+    | sort | awk -v idx="$chosen" 'NR==idx+1{print}')
+
+[[ -z "$chosen_path" ]] && exit 0
+
+# Set wallpaper — swww preferred, fallback to hyprpaper
+if command -v swww >/dev/null 2>&1; then
+    swww img "$chosen_path" --transition-type grow --transition-pos 0.5,0.5
+elif command -v hyprpaper >/dev/null 2>&1; then
+    hyprctl hyprpaper wallpaper ",$chosen_path"
+else
+    notify-send "rofi-wallpaper" "No wallpaper setter found (swww / hyprpaper)"
+    exit 1
+fi
+
+notify-send "Wallpaper set" "$(basename "$chosen_path")"

@@ -1,0 +1,89 @@
+@import "vantablack.rasi"
+
+configuration {
+    show-icons: true;
+}
+
+window {
+    width:            750px;
+    border-radius:    10px;
+    border:           1px solid;
+    border-color:     @border-color;
+    background-color: @background;
+    location:         north;
+    y-offset:         200;
+    padding:          0;
+}
+
+mainbox {
+    padding:  12px;
+    spacing:  10px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    padding:    10px 14px;
+    spacing:    8px;
+    text-color: @foreground;
+    children:   [ prompt, entry, case-indicator ];
+}
+
+prompt {
+    text-color:     @dim-foreground;
+    vertical-align: 0.5;
+}
+
+entry {
+    spacing:        0;
+    text-color:     @foreground;
+    vertical-align: 0.5;
+    placeholder:    "Search clipboard…";
+    placeholder-color: @dim-foreground;
+}
+
+case-indicator {
+    spacing:    0;
+    text-color: @dim-foreground;
+}
+
+listview {
+    lines:        10;
+    spacing:      4px;
+    scrollbar:    true;
+    fixed-height: false;
+}
+
+scrollbar {
+    width:        2px;
+    border:       0;
+    handle-color: @dim-foreground;
+    handle-width: 2px;
+    padding:      0;
+}
+
+element {
+    orientation:      horizontal;
+    children:         [ element-icon, element-text ];
+    padding:          6px 10px;
+    border-radius:    6px;
+    spacing:          10px;
+    background-color: transparent;
+}
+
+element selected {
+    background-color: @selected-normal-background;
+    text-color:       @selected-normal-foreground;
+}
+
+element-icon {
+    /* large enough to see image thumbnails; text rows show nothing */
+    size:             72px;
+    vertical-align:   0.5;
+    background-color: transparent;
+}
+
+element-text {
+    vertical-align:   0.5;
+    background-color: transparent;
+    text-color:       inherit;
+}

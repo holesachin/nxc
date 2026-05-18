@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# install: cp this ~/.config/rofi/scripts/rofi-cliphist && chmod +x ~/.config/rofi/scripts/rofi-cliphist
+# Deps: cliphist, wl-copy
+#
+# Script mode clipboard picker with image thumbnail support.
+# Run: rofi -modi "clip:~/.config/rofi/scripts/rofi-cliphist" -show clip -theme ~/.config/rofi/themes/cliphist.rasi
+
+CACHE_DIR="/tmp/rofi-cliphist"
+mkdir -p "$CACHE_DIR"
+
+case "$ROFI_RETV" in
+    0)  # initial — build entry list
+        echo -en "\0prompt\x1fClipboard\n"
+
+        while IFS=$'\t' read -r id preview; do
+            [[ -z "$id" ]] && continue
+
+            # cliphist decode needs the full "id<TAB>preview" line — store it in info
+            fullline="${id}	${preview}"
+
+            if [[ "$preview" == *"[[ binary"*"image/"* ]]; then
+                ext=$(echo "$preview" | grep -oP '(?<=image/)\w+' | head -1)
+                ext="${ext:-png}"
+                img="$CACHE_DIR/${id}.${ext}"
+
+                # decode only if cache missing or empty
+                if [[ ! -s "$img" ]]; then
+                    printf '%s' "$fullline" | cliphist decode > "$img" 2>/dev/null
+                fi
+
+                bytes=$(echo "$preview" | grep -oP '\d+(?= bytes)')
+                printf '[img %sB]\0icon\x1f%s\x1finfo\x1f%s\n' "$bytes" "$img" "$fullline"
+            else
+                printf '%s\0info\x1f%s\n' "$preview" "$fullline"
+            fi
+        done < <(cliphist list)
+        ;;
+
+    1)  # entry selected — ROFI_INFO holds full cliphist line
+        [[ -z "$ROFI_INFO" ]] && exit 0
+        printf '%s' "$ROFI_INFO" | cliphist decode | wl-copy
+        exit 0
+        ;;
+esac
