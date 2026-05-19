@@ -1,5 +1,4 @@
 local api = vim.api
-local uv = vim.uv
 
 local augroup = api.nvim_create_augroup("UserConfig", {})
 local bufcheck = api.nvim_create_augroup('bufcheck', { clear = true })
@@ -16,25 +15,6 @@ api.nvim_create_autocmd('BufWritePost', {
 	group = bufcheck,
 	pattern = vim.env.MYVIMRC,
 	command = 'silent source %'
-})
-
--- AutoSave
-vim.api.nvim_create_autocmd({"BufLeave", "FocusLost", "InsertLeave"}, {
-	group = bufcheck,
-	pattern = {
-		"*.lua", "*.ts", "*.tsx", "*.js", "*.jsx",
-		"*.go", "*.rs", "*.nix",
-		"*.html", "*.css", "*.json", "*.toml", "*.yaml", "*.yml",
-		"*.vue", "*.svelte", "*.sql", "*.md",
-	},
-	callback = function()
-		if vim.bo.modified then
-			vim.cmd("silent! write")
-			local name = vim.fn.expand("%:t")
-			api.nvim_echo({ { "Saved " .. name .. " (" .. os.date("%I:%M %p") .. ")", "LazyProgressDone" } }, false, {})
-			vim.defer_fn(function() vim.api.nvim_echo({}, false, {}) end, 1000)
-		end
-	end,
 })
 
 -- Restore cursor position

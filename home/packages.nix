@@ -101,6 +101,7 @@
 		unstable.picoclaw
 		unstable.claude-code
 		unstable.codex
+		unstable.cliamp
 		uv
 		viu
 		vscodium

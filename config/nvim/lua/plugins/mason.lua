@@ -9,7 +9,6 @@ return {
 
 	config = function()
 		require('mason').setup()
-
 		require('mason-lspconfig').setup({
 			ensure_installed = {
 				"lua_ls",
@@ -39,7 +38,6 @@ return {
 				"yamllint",
 				"jsonlint",
 				"delve",               -- Debuggers
-				"js-debug-adapter",
 			}
 		})
 	end

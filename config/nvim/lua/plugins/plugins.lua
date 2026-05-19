@@ -4,18 +4,6 @@ return {
 		'mbbill/undotree'
 	},
 
-	-- Smart file history per directory
-	{
-		"otavioschwanck/fzf-lua-enchanted-files",
-		dependencies = { "ibhagwan/fzf-lua" },
-		config = function()
-			vim.g.fzf_lua_enchanted_files = {
-				max_history_per_cwd = 50,
-				history_file = vim.fn.stdpath("data") .. "/fzf-lua-enchanted-files-history.json",
-			}
-		end
-	},
-
 	-- Navigating form vim to tmux panes
 	{
 		"christoomey/vim-tmux-navigator",
