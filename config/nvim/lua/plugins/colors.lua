@@ -7,9 +7,9 @@ return {
 		config = function() 
 			require('monoglow').setup({
 				transparent = not vim.g.neovide,
-				-- on_colors = function(colors)
-				-- 	colors.glow = "#fd1b7c"
-				-- end
+				on_colors = function(colors)
+					colors.glow = "#e06c75"
+				end
 			})
 			vim.cmd[[colorscheme monoglow]]
 		end

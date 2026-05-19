@@ -12,7 +12,6 @@ return { -- Adds git related signs to the gutter, as well as utilities for manag
 				untracked    = { text = '▎' },
 			},
 			numhl           = true,
-			word_diff       = true,
 			current_line_blame = true,
 			current_line_blame_opts = {
 				delay = 300,

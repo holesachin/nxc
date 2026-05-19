@@ -47,6 +47,9 @@ if ok and vim.fn.has('nvim-0.11') == 1 and vim.lsp.config then
 end
 
 local function on_attach(client, bufnr)
+	-- Semantic tokens fight treesitter. Pick one.
+	client.server_capabilities.semanticTokensProvider = nil
+
 	vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { buffer = bufnr, desc = '[G]oto [D]efinition' })
 	vim.keymap.set('n', 'gr', vim.lsp.buf.references, { buffer = bufnr, desc = '[G]oto [R]eferences' })
 	vim.keymap.set('n', 'gI', vim.lsp.buf.implementation, { buffer = bufnr, desc = '[G]oto [I]mplementation' })

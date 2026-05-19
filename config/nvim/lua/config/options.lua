@@ -81,16 +81,6 @@ vim.opt.diffopt:append("linematch:60")
 vim.opt.redrawtime = 10000
 vim.opt.maxmempattern = 20000
 
--- Transparent backgrounds
-local transparent_highlights = {
-  "Normal", "StatusLine", "VertSplit", "TabLine",
-  "LineNr", "SignColumn", "Pmenu", "Search"
-}
-
-for _, hl in ipairs(transparent_highlights) do
-  vim.cmd("hi " .. hl .. " guibg=NONE ctermbg=NONE")
-end
-
 -- Neovide configuration
 if vim.g.neovide then
   vim.o.guifont = "ShureTechMono Nerd Font Propo:h11"
