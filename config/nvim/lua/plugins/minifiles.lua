@@ -97,7 +97,7 @@ return {
 					require('fzf-lua').files({ cwd = dir })
 				end, { buffer = true, noremap = true, silent = true, desc = "Find files in current dir." })
 
-				-- preview image in sxiv
+				-- image preview in sxiv
 				vim.keymap.set("n", "<space>pi", function()
 					local curr_entry = MiniFiles.get_fs_entry()
 					if curr_entry then
@@ -108,16 +108,7 @@ return {
 						})
 					end
 				end, { buffer = true, noremap = true, silent = true, desc = "Preview image with sxiv." })
-			end
+			end,
 		})
-
-		-- Customize highlights for transparency
-		vim.api.nvim_set_hl(0, 'MiniFiles', { bg = 'none' })
-		vim.api.nvim_set_hl(0, 'MiniFilesNormal', { bg = 'NONE', fg = '#dbceba' })       -- Adjust fg color as needed
-		vim.api.nvim_set_hl(0, 'MiniFilesBorder', { bg = 'NONE', fg = '#57544d' })       -- For borders, if applicable
-		vim.api.nvim_set_hl(0, 'MiniFilesDirectory', { bg = 'NONE', fg = '#87D7FF' })    -- Directory names
-		vim.api.nvim_set_hl(0, 'MiniFilesTitle', { bg = 'none' })                        -- Ensures MiniFiles title bar is transparent
-		vim.api.nvim_set_hl(0, 'MiniFilesTitleFocused', { bg = 'none', fg = "#D99FF7" }) -- Ensures focused title bar is transparent
-		vim.api.nvim_set_hl(0, 'MiniFilesStatus', { bg = 'none' })                       -- Ensures status line is transparent
-	end
+	end,
 }

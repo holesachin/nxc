@@ -9,6 +9,36 @@ return {
 				transparent = not vim.g.neovide,
 				on_colors = function(colors)
 					colors.glow = "#e06c75"
+				end,
+				on_highlights = function(highlights, colors)
+					-- Global UI
+					highlights.NormalFloat = { bg = 'NONE' }
+					highlights.FloatBorder = { fg = colors.glow, bg = 'NONE' }
+
+					-- blink.cmp
+					highlights.BlinkCmpSignatureHelpBorder = { link = 'FloatBorder' }
+					highlights.BlinkCmpDocBorder           = { link = 'FloatBorder' }
+					highlights.BlinkCmpMenuBorder          = { link = 'FloatBorder' }
+
+					-- MiniFiles
+					highlights.MiniFilesNormal    = { bg = 'NONE' }
+					highlights.MiniFilesBorder    = { link = 'FloatBorder' }
+					highlights.MiniFilesDirectory = { link = 'Directory' }
+					highlights.MiniFilesTitle     = { bg = 'NONE', link = 'Title' }
+					highlights.MiniFilesStatus    = { bg = 'NONE', link = 'StatusLine' }
+					highlights.MiniFilesTitleFocused = { fg = colors.glow, bold = true }
+					highlights.MiniFilesCursorLine = { bg = colors.glow, fg = colors.bg, bold = true }
+
+					-- MiniPick
+					highlights.MiniPickPrompt       = { link = 'Keyword' }
+					highlights.MiniPickPromptCursor = { link = 'Cursor' }
+					highlights.MiniPickNormal       = { bg = 'NONE' }
+					highlights.MiniPickBorder       = { link = 'FloatBorder' }
+
+					-- MiniStatusline
+					highlights.StatusLine           = { bg = 'NONE' }
+					highlights.StatusLineNC         = { bg = 'NONE' }
+					highlights.MiniStatuslineFilename = { bg = 'NONE' }
 				end
 			})
 			vim.cmd[[colorscheme monoglow]]

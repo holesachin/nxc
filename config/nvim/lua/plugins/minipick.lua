@@ -26,11 +26,6 @@ return {
 			},
 		})
 
-		-- Highlight groups
-		vim.api.nvim_set_hl(0, 'MiniPickPrompt', { fg = '#ff9e64' })       -- orange
-		vim.api.nvim_set_hl(0, 'MiniPickPromptCursor', { fg = '#ff9e64' }) -- orange
-		vim.api.nvim_set_hl(0, 'MiniPickNormal', { bg = 'NONE' })
-
 		-- Helper: Open files search in specific directory
 		local function search_files(path, desc)
 			MiniPick.builtin.files({ tool = 'rg' }, { source = { cwd = path } })

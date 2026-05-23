@@ -21,22 +21,6 @@ vim.diagnostic.config({
 	},
 })
 
--- Define border highlight groups for blink.cmp popups
-local function setup_border_highlights()
-	vim.api.nvim_set_hl(0, 'FloatBorder', { fg = '#6272a4', bg = 'none' })
-	vim.api.nvim_set_hl(0, 'BlinkCmpSignatureHelpBorder', { fg = '#6272a4', bg = 'none' })
-	vim.api.nvim_set_hl(0, 'BlinkCmpDocBorder', { fg = '#6272a4', bg = 'none' })
-	vim.api.nvim_set_hl(0, 'BlinkCmpMenuBorder', { fg = '#6272a4', bg = 'none' })
-end
-
--- Setup borders after colorscheme is loaded
-vim.api.nvim_create_autocmd('ColorScheme', {
-	callback = setup_border_highlights,
-})
-
--- Also setup immediately in case colorscheme already loaded
-vim.defer_fn(setup_border_highlights, 100)
-
 -- Set blink.cmp capabilities globally for all LSPs (Neovim 0.11+)
 -- This must happen BEFORE LSPs start for auto-import to work
 local ok, blink_cmp = pcall(require, 'blink.cmp')
