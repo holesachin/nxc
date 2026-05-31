@@ -9,6 +9,9 @@ end
 
 vim.opt.rtp:prepend(lazypath)
 
+-- Enable built-in Neovim 0.12 plugins
+vim.cmd('packadd nvim.undotree')
+
 local default_icons = {
   cmd = '',
   config = '',

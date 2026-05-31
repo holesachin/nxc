@@ -31,8 +31,19 @@ vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper win
 -- Toggle between the two most recent buffers
 vim.keymap.set('n', '<leader>b', '<C-^>', { noremap = true, silent = true })
 
--- Toggle UndoTree
-vim.keymap.set('n', '<leader>u', '<cmd>UndotreeToggle<CR>', { desc = "Toggle UndoTree" })
+-- Toggle UndoTree (built-in in Nvim 0.12)
+vim.keymap.set('n', '<leader>u', '<cmd>Undotree<CR>', { desc = "Toggle UndoTree" })
+
+-- Open URL under cursor with system handler (Nvim 0.12+)
+vim.keymap.set({ 'n', 'x' }, '<leader>go', function()
+	local url = vim.fn.expand('<cfile>')
+	if url ~= '' then vim.ui.open(url) end
+end, { desc = '[G]o to [O]pen URL' })
+
+-- Open current file in system file manager
+vim.keymap.set('n', '<leader>of', function()
+	vim.ui.open(vim.fn.expand('%:p:h'))
+end, { desc = '[O]pen parent [F]older' })
 
 -- Smart Context Switch: Find all related code (Def/Ref/Impl)
 vim.keymap.set('n', '<leader>s', function()

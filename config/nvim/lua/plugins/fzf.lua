@@ -1,6 +1,6 @@
-local function git_root()
-	local root = vim.fn.systemlist('git rev-parse --show-toplevel')[1]
-	return vim.v.shell_error == 0 and root or vim.fn.getcwd()
+-- Project root via vim.fs.root() (Nvim 0.12+) — respects root_markers, no shell out.
+local function project_root()
+	return vim.fs.root(0, { '.git', 'package.json', 'go.mod', '.luarc.json', 'Cargo.toml', 'pyproject.toml', 'deno.json' }) or vim.fn.getcwd()
 end
 
 return {
@@ -12,8 +12,8 @@ return {
 
 	keys = {
 		{ "<leader><leader>", function() require('fzf-lua').buffers() end, desc = "Buffers" },
-		{ "<leader>ff", function() require('fzf-lua').files({ cwd = git_root() }) end, desc = "Find Files" },
-		{ "<leader>fg", function() require('fzf-lua').live_grep({ cwd = git_root()}) end, desc = "Live Grep" },
+		{ "<leader>ff", function() require('fzf-lua').files({ cwd = project_root() }) end, desc = "Find Files" },
+		{ "<leader>fg", function() require('fzf-lua').live_grep({ cwd = project_root() }) end, desc = "Live Grep" },
 		{ "<leader>f.", function() require('fzf-lua').oldfiles() end, desc = "Old Files" },
 		{ "<leader>fI", function() require('fzf-lua').lsp_implementations() end, desc = "Implementations" },
 		{ "<leader>fr", function() require('fzf-lua').resume() end, desc = "Resume" },

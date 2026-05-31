@@ -9,14 +9,16 @@ return {
 		lsp = {
 			override = {
 				['vim.lsp.util.convert_input_to_markdown_lines'] = true,
-				-- Neovim 0.12 deprecates stylize_markdown; let Noice handle markdown formatting.
 				['cmp.entry.get_documentation'] = true,
 			},
 		},
 
+		-- Let Nvim 0.12 ui2 handle cmdline; Noice handles messages/routing
+		cmdline = { enabled = false },
+
 		-- Presets for cmdline behavior
 		presets = {
-			bottom_search = true,         -- classic bottom cmdline for search
+			bottom_search = false,        -- use popup for search too
 			command_palette = true,       -- position cmdline and popupmenu together
 			long_message_to_split = true, -- long messages → split
 			inc_rename = false,           -- disable input dialog for inc-rename
@@ -46,4 +48,10 @@ return {
 			},
 		},
 	},
+
+	config = function(_, opts)
+		require('noice').setup(opts)
+		-- Force cmdheight after Noice sets up to suppress native cmdline flash
+		vim.opt.cmdheight = 0
+	end,
 }

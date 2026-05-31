@@ -39,6 +39,9 @@ return {
 					highlights.StatusLine           = { bg = 'NONE' }
 					highlights.StatusLineNC         = { bg = 'NONE' }
 					highlights.MiniStatuslineFilename = { bg = 'NONE' }
+
+					-- LSP rename highlight (Nvim 0.12)
+					highlights.LspReferenceTarget = { fg = colors.glow, bold = true }
 				end
 			})
 			vim.cmd[[colorscheme monoglow]]

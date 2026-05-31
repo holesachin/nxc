@@ -1,10 +1,5 @@
 return {
-	-- UndoTree
-	{
-		'mbbill/undotree'
-	},
-
-	-- Navigating form vim to tmux panes
+	-- Navigating from vim to tmux panes
 	{
 		"christoomey/vim-tmux-navigator",
 		cmd = {

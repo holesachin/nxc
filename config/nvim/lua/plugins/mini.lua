@@ -56,9 +56,7 @@ return {
 		'nvim-mini/mini.statusline',
 		event = 'VeryLazy',
 		config = function()
-			local MiniStatusline = require('mini.statusline')
-
-			MiniStatusline.setup({
+			require('mini.statusline').setup({
 				use_icons = vim.g.have_nerd_font,
 				set_vim_settings = false,
 			})
