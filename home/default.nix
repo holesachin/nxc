@@ -32,7 +32,7 @@ in
 
 	home.username = "sachin";
 	home.homeDirectory = "/home/sachin";
-	home.stateVersion = "25.11";
+	home.stateVersion = "26.05";
 	programs.home-manager.enable = true;
 
 	home.pointerCursor = {

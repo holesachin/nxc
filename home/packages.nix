@@ -25,7 +25,6 @@
 		glow
 		gnome-disk-utility
 		go
-		google-chrome-stable
 		goose
 		gopls
 		gparted
@@ -49,7 +48,7 @@
 		lua
 		lua-language-server
 		lua53Packages.luarocks
-		mate.caja
+		caja
 		mpc
 		mpd
 		mpv
