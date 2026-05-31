@@ -5,6 +5,7 @@
 		acpi
 		alacritty
 		android-tools
+		android-studio
 		ani-cli
 		ani-skip
 		antigravity
@@ -15,11 +16,13 @@
 		brightnessctl
 		bun
 		cameractrls-gtk4
+		chromium
 		cliphist
 		cobra-cli
 		dash
 		discord
 		fastfetch
+		fd
 		fluxcd
 		gh
 		glow
@@ -56,10 +59,7 @@
 		natscli
 		nb
 		ncmpcpp
-		neovide
 		networkmanagerapplet
-		newsboat
-		newsflash
 		nil
 		nixpkgs-fmt
 		nodejs
@@ -71,7 +71,6 @@
 		pcmanfm
 		pgcli
 		pgweb
-		piper-tts
 		pnpm
 		postgresql
 		pulsemixer
@@ -103,8 +102,6 @@
 		unstable.codex
 		unstable.cliamp
 		uv
-		viu
-		vscodium
 		waybar
 		wf-recorder
 		wiremix

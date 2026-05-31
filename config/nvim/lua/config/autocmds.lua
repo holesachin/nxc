@@ -70,7 +70,7 @@ api.nvim_create_autocmd('BufWritePre', {
 
 		for _, client in ipairs(clients) do
 			if client.name == 'eslint' then
-				vim.cmd('EslintFixAll')
+				vim.lsp.buf.format({ bufnr = args.buf, id = client.id })
 				break
 			elseif client.name == 'biome' then
 				vim.lsp.buf.format({ bufnr = args.buf, id = client.id })

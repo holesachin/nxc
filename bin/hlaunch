@@ -32,7 +32,7 @@ CLIENTS=$(hyprctl clients -j)
 ADDRESS=$(echo "$CLIENTS" | jq -r ".[] | select($MATCH_EXPR) | .address" | head -n1)
 
 if [ -n "$ADDRESS" ]; then
-	hyprctl dispatch focuswindow address:$ADDRESS
+	hyprctl dispatch "hl.dsp.focus({window='address:$ADDRESS'})"
 	exit 0
 fi
 
@@ -45,7 +45,7 @@ BEFORE=$(echo "$CLIENTS" | jq -r '.[].address')
 # Launch new instance
 # -----------------------------
 if [ -n "$WORKSPACE" ]; then
-	hyprctl dispatch exec "[workspace $WORKSPACE silent] $LAUNCH_CMD"
+	hyprctl dispatch "hl.dsp.exec_cmd([=[$LAUNCH_CMD]=], {workspace='$WORKSPACE silent'})"
 else
 	$LAUNCH_CMD &
 fi
@@ -63,7 +63,7 @@ for i in {1..25}; do
 		<(echo "$AFTER" | sort) | head -n1)
 
 	if [ -n "$NEW_ADDRESS" ]; then
-		hyprctl dispatch focuswindow address:$NEW_ADDRESS
+		hyprctl dispatch "hl.dsp.focus({window='address:$NEW_ADDRESS'})"
 		break
 	fi
 done

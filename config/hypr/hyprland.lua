@@ -2,7 +2,6 @@
 local MODZ = "SUPER"
 
 -- Shell-side vars (lua substitutes at bind time; sh sees literal path).
-local HYPRLAUNCH = "~/.local/xbin/hlaunch"
 local VOLUME     = "~/.local/scripts/volume"
 
 -- MONITORS --
@@ -22,6 +21,7 @@ hl.workspace_rule({ workspace = "3", monitor = MON2, default = true })
 hl.workspace_rule({ workspace = "4", monitor = MON2 })
 hl.workspace_rule({ workspace = "5", monitor = MON2 })
 hl.workspace_rule({ workspace = "special:special", border_size = 3, on_created_empty = "scrcpy --render-driver=opengles2" })
+hl.workspace_rule({ workspace = "special:scratchpad", border_size = 0, on_created_empty = "ghostty" })
 
 -- ENVIRONMENT VARIABLES
 
@@ -110,27 +110,28 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("~/.local/scripts/rofi-polkit -theme ~/.config/rofi/config.rasi")
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
-	hl.exec_cmd("pkill swaybg; swaybg --output eDP-1 --mode fit -i ~/.config/bg.png --output HDMI-A-1 --mode fit -i ~/.config/bg2.png")
+end)
+
+hl.on("config.reloaded", function ()
+	hl.exec_cmd("pkill swaybg; swaybg --output " .. MON1 .. " --mode fit -i ~/.config/bg.png --output " .. MON2 .. " --mode fit -i ~/.config/bg2.png")
 end)
 
 -- KEYBINDINGS --
 
 -- Window management
-hl.bind(MODZ .. " + Q",         hl.dsp.window.close())
-hl.bind(MODZ .. " + SHIFT + Q", hl.dsp.window.kill())
+hl.bind(MODZ .. " + SHIFT + Q", hl.dsp.window.close())
+hl.bind(MODZ .. " + SHIFT + X", hl.dsp.window.kill())
 hl.bind(MODZ .. " + SPACE",     hl.dsp.window.float({ action = "toggle" }))
-hl.bind(MODZ .. " + P",         hl.dsp.window.pseudo())
 hl.bind(MODZ .. " + F",         hl.dsp.window.fullscreen())
-hl.bind(MODZ .. " + T",         hl.dsp.layout("togglesplit")) -- moved off J (vim focus down)
 
 -- Reload
 hl.bind(MODZ .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 
 -- Applications
-hl.bind(MODZ .. " + RETURN",    hl.dsp.exec_cmd(HYPRLAUNCH .. " alacritty 1 \"alacritty --title ATx -e tmux new -As nixos\""))
-hl.bind(MODZ .. " + SHIFT + W", hl.dsp.exec_cmd(HYPRLAUNCH .. " zen 2"))
-hl.bind(MODZ .. " + W",         hl.dsp.exec_cmd(HYPRLAUNCH .. " qutebrowser 3"))
-hl.bind(MODZ .. " + SHIFT + F", hl.dsp.exec_cmd(HYPRLAUNCH .. " caja"))
+hl.bind(MODZ .. " + RETURN",    hl.dsp.exec_cmd("alacritty --title ATx -e tmux new -As nixos"))
+hl.bind(MODZ .. " + SHIFT + W", hl.dsp.exec_cmd("zen"))
+hl.bind(MODZ .. " + W",         hl.dsp.exec_cmd("qutebrowser"))
+hl.bind(MODZ .. " + SHIFT + F", hl.dsp.exec_cmd("caja"))
 hl.bind(MODZ .. " + C",         hl.dsp.exec_cmd("~/.local/scripts/zinput &"))
 
 -- Color picker
@@ -144,10 +145,9 @@ hl.bind(MODZ .. " + B",             hl.dsp.exec_cmd("pkill rofi || rofi-bluetoot
 hl.bind(MODZ .. " + SHIFT + ALT + B", hl.dsp.exec_cmd("pkill waybar || waybar &"),   { release = true }) -- waybar moved (B taken)
 
 -- Terminal apps
-hl.bind(MODZ .. " + SHIFT + C", hl.dsp.exec_cmd("pkill ncmpcpp   || alacritty -t ' Music Player - ncmpcpp ' --class float    -e ncmpcpp"))
-hl.bind(MODZ .. " + SHIFT + A", hl.dsp.exec_cmd("pkill pulsemixer || alacritty -t ' Audio Mixer - pulsemixer ' --class float    -e pulsemixer"))
-hl.bind(MODZ .. " + SHIFT + N", hl.dsp.exec_cmd("pkill blt        || alacritty -t ' Bluetooth ' --class portrait -e ~/.local/xbin/blt"))
-hl.bind(MODZ .. " + SHIFT + G", hl.dsp.exec_cmd("pkill glances    || alacritty -t ' Glances ' -e glances"))
+hl.bind(MODZ .. " + SHIFT + C", hl.dsp.exec_cmd("pkill ncmpcpp   || alacritty -t ' Music Player - ncmpcpp ' --class float -e ncmpcpp"))
+hl.bind(MODZ .. " + SHIFT + A", hl.dsp.exec_cmd("pkill wiremix   || alacritty -t ' Audio Mixer - wiremix ' --class float -e wiremix"))
+hl.bind(MODZ .. " + SHIFT + G", hl.dsp.exec_cmd("pkill glances   || alacritty -t ' Glances ' -e glances"))
 
 -- Wallpaper
 hl.bind(MODZ .. " + SHIFT + B", hl.dsp.exec_cmd("pkill swayimg || swayimg -rgw 1047x570 $HOME/pix/walls"))

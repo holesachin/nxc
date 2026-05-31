@@ -144,7 +144,7 @@ in
       };
       initial_session = {
         # command = "${pkgs.mangowc}/bin/mango -c /home/${user}/.config/mango/config.conf";
-        command = "${pkgs.hyprland}/bin/Hyprland";
+        command = "${pkgs.hyprland}/bin/start-hyprland";
         # command = "${pkgs.dwl}/bin/dwl-session";
         user = "${user}";
       };
@@ -248,8 +248,6 @@ in
         obs-backgroundremoval
         obs-pipewire-audio-capture
         obs-vaapi
-        obs-gstreamer
-        obs-vkcapture
         waveform
         droidcam-obs
       ];

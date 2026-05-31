@@ -11,6 +11,7 @@ let
 		ghostty = "ghostty";
 		helix = "helix";
 		hypr = "hypr";
+		jjui = "jjui";
 		kitty = "kitty";
 		mango = "mango";
 		mpv = "mpv";

@@ -1,7 +1,7 @@
 @import "themes/vantablack.rasi"
 
 window {
-	background-color: @background;
+	background-color: rgba ( 0, 0, 0, 90% );
 	border:           1;
 	border-color:     @border-color;
 	padding:          5;
@@ -43,12 +43,10 @@ element {
 
 element-icon {
 	size:             1.5em;
-	background-color: inherit;
 	padding:          0 6px 0 0;
 }
 
 element-text {
-	background-color: inherit;
 	text-color:       inherit;
 	vertical-align:   0.5;
 }

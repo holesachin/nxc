@@ -4,7 +4,7 @@
 
 WALLPAPER_DIR="${HOME}/pix/walls"
 WALLPAPER_FILES=$(find "$WALLPAPER_DIR" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \))
-CURRENT_WALLPAPER_FILE=$(basename "$(swww query | awk '{print $NF}')")
+CURRENT_WALLPAPER_FILE=$(basename "$(ls ~/.config/bg2.png)")
 ROFI_MENU=""
 
 while IFS= read -r WALLPAPER_PATH; do
@@ -23,6 +23,5 @@ SELECTED_WALLPAPER=$(echo -e "$ROFI_MENU" | rofi -dmenu \
 SELECTED_WALLPAPER_NAME=$(echo "$SELECTED_WALLPAPER" | sed 's/ (current)//')
 
 if [[ -n "$SELECTED_WALLPAPER_NAME" ]]; then
-	echo $SELECTED_WALLPAPER_NAME
-  # swww img "$WALLPAPER_DIR/$SELECTED_WALLPAPER_NAME" --transition-type any --transition-duration 1
+  cp -f "$WALLPAPER_DIR/$SELECTED_WALLPAPER_NAME" ~/.config/bg.png && hyprctl reload
 fi
