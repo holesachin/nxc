@@ -1,89 +1,108 @@
--- Hyprland Configuration (Lua) - v0.55+ syntax
 
-local mainMod = "SUPER"
+local MODZ = "SUPER"
 
--- MONITORS
-hl.monitor("eDP-1", "1920x1080@144.0", "1841x1093", "1.0")
-hl.monitor("HDMI-A-1", "1920x1080@74.97", "1841x13", "1.0", { bitdepth = "10" })
-hl.monitor("eDp-1", "disable")
-hl.monitor("HDMI-1-A", "disable")
+-- Shell-side vars (lua substitutes at bind time; sh sees literal path).
+local HYPRLAUNCH = "~/.local/xbin/hlaunch"
+local VOLUME     = "~/.local/scripts/volume"
 
--- WORKSPACES
-hl.workspace_rule({ workspace = "1", monitor = "eDP-1", default = true })
-hl.workspace_rule({ workspace = "2", monitor = "HDMI-A-1" })
-hl.workspace_rule({ workspace = "3", monitor = "eDP-1", default = true })
-hl.workspace_rule({ workspace = "special:special", bordersize = 1, on_created_empty = "scrcpy --render-driver=opengles2" })
-hl.workspace_rule({ workspace = "special:scratchpad", on_created_empty = "foot" })
+-- MONITORS --
 
--- ENVIRONMENT
-hl.env {
-	["WLR_NO_HARDWARE_CURSORS"] = "1",
-	["NIXOS_OZONE_WL"] = "1",
-	["XDG_CURRENT_DESKTOP"] = "Hyprland",
-	["XDG_SESSION_TYPE"] = "wayland",
-	["XDG_SESSION_DESKTOP"] = "Hyprland",
-	["QT_QPA_PLATFORM"] = "wayland",
-	["QT_QPA_PLATFORMTHEME"] = "qt5ct",
-	["QT_WAYLAND_DISABLE_WINDOWDECORATION"] = "1",
-	["QT_AUTO_SCREEN_SCALE_FACTOR"] = "1",
-	["MOZ_ENABLE_WAYLAND"] = "1",
-}
+local MON1 = "eDP-1"
+local MON2 = "HDMI-A-1"
+
+hl.monitor({ output = MON1, mode = "1920x1080@144.0",  position = "1841x1093", scale = 1.0 })
+hl.monitor({ output = MON2, mode = "1920x1080@74.97", position = "3761x1093",   scale = 1.0, bitdepth = 10 })
+
+-- WORKSPACES --
+
+-- Match .conf: ws1/2 eDP, ws3-5 HDMI.
+hl.workspace_rule({ workspace = "1", monitor = MON1, default = true })
+hl.workspace_rule({ workspace = "2", monitor = MON1 })
+hl.workspace_rule({ workspace = "3", monitor = MON2, default = true })
+hl.workspace_rule({ workspace = "4", monitor = MON2 })
+hl.workspace_rule({ workspace = "5", monitor = MON2 })
+hl.workspace_rule({ workspace = "special:special", border_size = 3, on_created_empty = "scrcpy --render-driver=opengles2" })
+
+-- ENVIRONMENT VARIABLES
+
+hl.env("WLR_NO_HARDWARE_CURSORS",         "1")
+hl.env("NIXOS_OZONE_WL",                  "1")
+hl.env("XDG_CURRENT_DESKTOP",             "Hyprland")
+hl.env("XDG_SESSION_TYPE",                "wayland")
+hl.env("XDG_SESSION_DESKTOP",             "Hyprland")
+hl.env("QT_QPA_PLATFORM",                 "wayland")
+hl.env("QT_QPA_PLATFORMTHEME",            "qt5ct")
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+hl.env("QT_AUTO_SCREEN_SCALE_FACTOR",     "1")
+hl.env("MOZ_ENABLE_WAYLAND",              "1")
 
 -- LOOK AND FEEL
-hl.config {
+
+hl.config({
 	general = {
-		gaps_in = 0,
-		gaps_out = 0,
-		border_size = 2,
+		gaps_in     = 0,
+		gaps_out    = 0,
+		border_size = 1,
 		col = {
-			active_border = "rgba(AE88E3DF)",
+			active_border   = { colors = {"rgb(C0C0C0)", "rgb(D3D3D3)", "rgb(E5E5E5)", "rgb(B0B0B0)"} },
 			inactive_border = "rgba(5D5D6BDF)",
 		},
 		layout = "master",
 	},
+})
 
+hl.config({
 	decoration = {
-		rounding = 0,
-		active_opacity = 1,
-		inactive_opacity = 1,
+		rounding         = 0,
+		active_opacity   = 1.0,
+		inactive_opacity = 1.0,
 		blur = {
-			enabled = false,
-			size = 1,
-			passes = 3,
-			ignore_opacity = true,
-			xray = false,
+			enabled           = false,
+			size              = 1,
+			passes            = 3,
+			ignore_opacity    = true,
+			xray              = false,
 			new_optimizations = true,
 		},
 	},
+})
 
+hl.config({
+	animations = { enabled = false },
+})
+
+hl.config({
 	misc = {
-		disable_hyprland_logo = true,
-		force_default_wallpaper = 0,
+		disable_hyprland_logo   = true,
+		force_default_wallpaper = -1,
 	},
+})
 
+hl.config({
 	input = {
-		kb_layout = "us",
+		kb_layout    = "us",
 		follow_mouse = 1,
-		sensitivity = 0,
+		sensitivity  = 0,
 		touchpad = {
 			natural_scroll = false,
 		},
 	},
+})
 
+hl.config({
 	dwindle = {
-		pseudotile = true,
+		preserve_split = true,
 	},
-}
+})
 
--- ANIMATIONS
-hl.animation({ leaf = "windows",    enabled = false, speed = 7, bezier = "default" })
-hl.animation({ leaf = "windowsOut", enabled = false, speed = 7, bezier = "default", style = "popin 80%" })
-hl.animation({ leaf = "border",     enabled = false, speed = 10, bezier = "default" })
-hl.animation({ leaf = "borderangle",enabled = false, speed = 8, bezier = "default" })
-hl.animation({ leaf = "fade",       enabled = false, speed = 7, bezier = "default" })
-hl.animation({ leaf = "workspaces",  enabled = false, speed = 6, bezier = "default" })
+hl.config({
+	master = {
+		new_status = "master",
+	},
+})
 
--- AUTOSTART
+-- AUTOSTART --
+
 hl.on("hyprland.start", function()
 	hl.exec_cmd("blueman-applet")
 	hl.exec_cmd("mpd")
@@ -94,133 +113,170 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("pkill swaybg; swaybg --output eDP-1 --mode fit -i ~/.config/bg.png --output HDMI-A-1 --mode fit -i ~/.config/bg2.png")
 end)
 
--- KEYBINDINGS
--- Window Management
-hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-hl.bind(mainMod .. " + SPACE", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
-hl.bind(mainMod .. " + F", hl.dsp.fullscreen())
+-- KEYBINDINGS --
+
+-- Window management
+hl.bind(MODZ .. " + Q",         hl.dsp.window.close())
+hl.bind(MODZ .. " + SHIFT + Q", hl.dsp.window.kill())
+hl.bind(MODZ .. " + SPACE",     hl.dsp.window.float({ action = "toggle" }))
+hl.bind(MODZ .. " + P",         hl.dsp.window.pseudo())
+hl.bind(MODZ .. " + F",         hl.dsp.window.fullscreen())
+hl.bind(MODZ .. " + T",         hl.dsp.layout("togglesplit")) -- moved off J (vim focus down)
 
 -- Reload
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
+hl.bind(MODZ .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 
 -- Applications
-hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd("$HYPRLAUNCH alacritty 1 \"alacritty --title ATx -e tmux new -As nixos\""))
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("$HYPRLAUNCH zen 2"))
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("$HYPRLAUNCH qutebrowser 3"))
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd("$HYPRLAUNCH caja"))
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("~/.local/scripts/zinput &"))
+hl.bind(MODZ .. " + RETURN",    hl.dsp.exec_cmd(HYPRLAUNCH .. " alacritty 1 \"alacritty --title ATx -e tmux new -As nixos\""))
+hl.bind(MODZ .. " + SHIFT + W", hl.dsp.exec_cmd(HYPRLAUNCH .. " zen 2"))
+hl.bind(MODZ .. " + W",         hl.dsp.exec_cmd(HYPRLAUNCH .. " qutebrowser 3"))
+hl.bind(MODZ .. " + SHIFT + F", hl.dsp.exec_cmd(HYPRLAUNCH .. " caja"))
+hl.bind(MODZ .. " + C",         hl.dsp.exec_cmd("~/.local/scripts/zinput &"))
 
--- Color Picker
-hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd("pkill hyprpicker || hyprpicker | wl-copy"), { release = true })
+-- Color picker
+hl.bind(MODZ .. " + ALT + P", hl.dsp.exec_cmd("pkill hyprpicker || hyprpicker | wl-copy"), { release = true })
 
--- Launcher
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("pkill rofi || rofi -show drun"), { release = true })
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("pkill rofi || cliphist list | rofi -dmenu -theme ~/.config/rofi/config.rasi -display-columns 2 | cliphist decode | wl-copy"), { release = true })
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("$HOME/.local/xbin/zinput"), { release = true })
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("pkill waybar || waybar &"), { release = true })
+-- Launcher (rofi)
+hl.bind(MODZ .. " + D",         hl.dsp.exec_cmd("pkill rofi || rofi -show drun"), { release = true })
+hl.bind(MODZ .. " + R",         hl.dsp.exec_cmd("pkill rofi || rofi -show run"),  { release = true })
+hl.bind(MODZ .. " + V",         hl.dsp.exec_cmd("pkill rofi || cliphist list | rofi -dmenu -theme ~/.config/rofi/config.rasi -display-columns 2 | cliphist decode | wl-copy"), { release = true })
+hl.bind(MODZ .. " + B",             hl.dsp.exec_cmd("pkill rofi || rofi-bluetooth"), { release = true })
+hl.bind(MODZ .. " + SHIFT + ALT + B", hl.dsp.exec_cmd("pkill waybar || waybar &"),   { release = true }) -- waybar moved (B taken)
 
--- Terminal Applications
-hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("pkill ncmpcpp || alacritty -t ' Music Player - ncmpcpp ' --class float -e ncmpcpp"))
-hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("pkill pulsemixer || alacritty -t ' Audio Mixer - pulsemixer ' --class float -e pulsemixer"))
-hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("pkill blt || alacritty -t ' Bluetooth ' --class portrait -e ~/.local/xbin/blt"))
-hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd("pkill glances || alacritty -t ' Glances ' -e glances"))
+-- Terminal apps
+hl.bind(MODZ .. " + SHIFT + C", hl.dsp.exec_cmd("pkill ncmpcpp   || alacritty -t ' Music Player - ncmpcpp ' --class float    -e ncmpcpp"))
+hl.bind(MODZ .. " + SHIFT + A", hl.dsp.exec_cmd("pkill pulsemixer || alacritty -t ' Audio Mixer - pulsemixer ' --class float    -e pulsemixer"))
+hl.bind(MODZ .. " + SHIFT + N", hl.dsp.exec_cmd("pkill blt        || alacritty -t ' Bluetooth ' --class portrait -e ~/.local/xbin/blt"))
+hl.bind(MODZ .. " + SHIFT + G", hl.dsp.exec_cmd("pkill glances    || alacritty -t ' Glances ' -e glances"))
 
 -- Wallpaper
-hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("pkill swayimg || swayimg -rgw 1047x570 $HOME/pix/walls"))
+hl.bind(MODZ .. " + SHIFT + B", hl.dsp.exec_cmd("pkill swayimg || swayimg -rgw 1047x570 $HOME/pix/walls"))
 
 -- Scratchpad
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:scratchpad" }))
-hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("scratchpad"))
+hl.bind(MODZ .. " + S",             hl.dsp.workspace.toggle_special("scratchpad"))
+hl.bind(MODZ .. " + SHIFT + S",     hl.dsp.window.move({ workspace = "special:scratchpad" }))
+hl.bind(MODZ .. " + SHIFT + RETURN", hl.dsp.workspace.toggle_special("special"))
 
 -- Screenshot
-hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output -o $HOME/pix/shots -f shot:$(date +%I%N%d%m%Y).png"))
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hyprshot -m region -o $HOME/pix/shots -f shot:$(date +%I%N%d%m%Y).png"))
-hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m window -o $HOME/pix/shots -f shot:$(date +%I%N%d%m%Y).png"))
+hl.bind("Print",                     hl.dsp.exec_cmd("hyprshot -m output -o $HOME/pix/shots -f shot:$(date +%I%N%d%m%Y).png"))
+hl.bind(MODZ .. " + Print",        hl.dsp.exec_cmd("hyprshot -m region -o $HOME/pix/shots -f shot:$(date +%I%N%d%m%Y).png"))
+hl.bind(MODZ .. " + SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m window -o $HOME/pix/shots -f shot:$(date +%I%N%d%m%Y).png"))
 
--- Media Keys - Audio
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("$VOLUME inc"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("$VOLUME dec"), { locked = true, repeating = true })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("$VOLUME mute"), { locked = true, repeating = true })
+-- Media: audio
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(VOLUME .. " inc"),  { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(VOLUME .. " dec"),  { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(VOLUME .. " mute"), { locked = true })
 
--- Media Keys - Music
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd("mpc next"), { locked = true })
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("mpc prev"), { locked = true })
+-- Media: music
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("mpc next"),   { locked = true })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("mpc prev"),   { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("mpc toggle"), { locked = true })
-hl.bind("XF86AudioStop", hl.dsp.exec_cmd("mpc stop"), { locked = true })
+hl.bind("XF86AudioStop", hl.dsp.exec_cmd("mpc stop"),   { locked = true })
 
--- Media Keys - Brightness
+-- Media: brightness
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 1%-"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 1%+"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl set 1%+"), { locked = true, repeating = true })
 
--- Window Focus
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
-hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
+-- Focus: arrows
+hl.bind(MODZ .. " + left",  hl.dsp.focus({ direction = "left"  }))
+hl.bind(MODZ .. " + right", hl.dsp.focus({ direction = "right" }))
+hl.bind(MODZ .. " + up",    hl.dsp.focus({ direction = "up"    }))
+hl.bind(MODZ .. " + down",  hl.dsp.focus({ direction = "down"  }))
+
+-- Focus: vim
+hl.bind(MODZ .. " + H", hl.dsp.focus({ direction = "left"  }))
+hl.bind(MODZ .. " + L", hl.dsp.focus({ direction = "right" }))
+hl.bind(MODZ .. " + K", hl.dsp.focus({ direction = "up"    }))
+hl.bind(MODZ .. " + J", hl.dsp.focus({ direction = "down"  }))
+
+-- Window move (Shift + dir)
+hl.bind(MODZ .. " + SHIFT + left",  hl.dsp.window.move({ direction = "left"  }))
+hl.bind(MODZ .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" }))
+hl.bind(MODZ .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up"    }))
+hl.bind(MODZ .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down"  }))
+hl.bind(MODZ .. " + SHIFT + H",     hl.dsp.window.move({ direction = "left"  }))
+hl.bind(MODZ .. " + SHIFT + L",     hl.dsp.window.move({ direction = "right" }))
+hl.bind(MODZ .. " + SHIFT + K",     hl.dsp.window.move({ direction = "up"    }))
+hl.bind(MODZ .. " + SHIFT + J",     hl.dsp.window.move({ direction = "down"  }))
+
+-- Window resize (Ctrl + dir)  | x,y in px, relative
+hl.bind(MODZ .. " + CTRL + left",  hl.dsp.window.resize({ x = -5, y = 0,  relative = true }), { repeating = true })
+hl.bind(MODZ .. " + CTRL + right", hl.dsp.window.resize({ x =  5, y = 0,  relative = true }), { repeating = true })
+hl.bind(MODZ .. " + CTRL + up",    hl.dsp.window.resize({ x =  0, y = -5, relative = true }), { repeating = true })
+hl.bind(MODZ .. " + CTRL + down",  hl.dsp.window.resize({ x =  0, y =  5, relative = true }), { repeating = true })
+hl.bind(MODZ .. " + CTRL + H",     hl.dsp.window.resize({ x = -1, y = 0,  relative = true }), { repeating = true })
+hl.bind(MODZ .. " + CTRL + L",     hl.dsp.window.resize({ x =  1, y = 0,  relative = true }), { repeating = true })
+hl.bind(MODZ .. " + CTRL + K",     hl.dsp.window.resize({ x =  0, y = -1, relative = true }), { repeating = true })
+hl.bind(MODZ .. " + CTRL + J",     hl.dsp.window.resize({ x =  0, y =  1, relative = true }), { repeating = true })
 
 -- Switch workspaces
-hl.bind(mainMod .. " + TAB", hl.dsp.focus({ workspace = "previous" }))
+hl.bind(MODZ .. " + TAB", hl.dsp.focus({ workspace = "previous" }))
 for i = 1, 9 do
-	hl.bind(mainMod .. " + " .. i, hl.dsp.focus({ workspace = i }))
-	hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
+	hl.bind(MODZ .. " + " .. i,         hl.dsp.focus({ workspace = i }))
+	hl.bind(MODZ .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
 end
 
--- Mouse Keybinds
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+-- U/I/O/P → workspaces 3-6 (focus)
+local uiop = { U = 3, I = 4, O = 5, P = 6 }
+for k, ws in pairs(uiop) do
+	hl.bind(MODZ .. " + " .. k,         hl.dsp.focus({ workspace = ws }))
+	hl.bind(MODZ .. " + SHIFT + " .. k, hl.dsp.window.move({ workspace = ws }))
+end
 
--- WINDOW RULES
-hl.window_rule({ name = "float", match = { class = "file_progress" } })
-hl.window_rule({ name = "float", match = { class = "confirm" } })
-hl.window_rule({ name = "float", match = { class = "dialog" } })
-hl.window_rule({ name = "float", match = { class = "download" } })
-hl.window_rule({ name = "float", match = { class = "notification" } })
-hl.window_rule({ name = "float", match = { class = "error" } })
-hl.window_rule({ name = "float", match = { class = "splash" } })
-hl.window_rule({ name = "float", match = { class = "confirmreset" } })
-hl.window_rule({ name = "float", match = { title = "Open File" } })
-hl.window_rule({ name = "float", match = { title = "branchdialog" } })
-hl.window_rule({ name = "float", match = { class = "Lxappearance" } })
-hl.window_rule({ name = "float", match = { class = "Viewnior" } })
-hl.window_rule({ name = "float", match = { class = "feh" } })
-hl.window_rule({ name = "float", match = { class = "float" } })
-hl.window_rule({ name = "float", match = { class = "portrait" } })
-hl.window_rule({ name = "float", match = { class = "pavucontrol-qt" } })
-hl.window_rule({ name = "float", match = { class = "pavucontrol" } })
-hl.window_rule({ name = "float", match = { class = "file-roller" } })
+-- Mouse
+hl.bind(MODZ .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind(MODZ .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(MODZ .. " + mouse:272",  hl.dsp.window.drag(),   { mouse = true })
+hl.bind(MODZ .. " + mouse:273",  hl.dsp.window.resize(), { mouse = true })
 
-hl.window_rule({ name = "tile", match = { class = "^(kitty)$" } })
-hl.window_rule({ name = "center", match = { class = "feh" } })
+-- WINDOW RULES --
 
-hl.window_rule({ name = "float", match = { class = "float" }, size = { 1115, 600 } })
-hl.window_rule({ name = "float", match = { class = "portrait" }, size = { 450, 600 } })
-hl.window_rule({ name = "float", match = { class = "^(.blueman-manager-wrapped)$" }, size = { 1110, 600 } })
-hl.window_rule({ name = "float", match = { title = "^(Amberol)$" }, size = { 400, 650 } })
-hl.window_rule({ name = "float", match = { title = "^(Volume Control)$" }, size = { 800, 600 } })
-hl.window_rule({ name = "float", match = { title = "^(Volume Control)$" }, move = { 75, 44 } })
+-- Float by class
+for _, cls in ipairs({
+	"file_progress", "confirm", "dialog", "download", "notification", "error",
+	"splash", "confirmreset", "Lxappearance", "Viewnior", "feh", "float",
+	"portrait", "pavucontrol-qt", "pavucontrol", "file-roller",
+}) do
+	hl.window_rule({ name = "float-class-" .. cls, match = { class = cls }, float = true })
+end
 
-hl.window_rule({ name = "fullscreen", match = { class = "wlogout" } })
-hl.window_rule({ name = "fullscreen", match = { title = "wlogout" } })
-hl.window_rule({ name = "idleinhibit", match = { class = "mpv" } })
+-- Float by title
+hl.window_rule({ name = "float-open-file",    match = { title = "Open File"    }, float = true })
+hl.window_rule({ name = "float-branchdialog", match = { title = "branchdialog" }, float = true })
 
-hl.window_rule({ name = "float", match = { title = "^(Media viewer)$" } })
-hl.window_rule({ name = "float", match = { title = "^(Picture-in-Picture)$" } })
-hl.window_rule({ name = "float", match = { title = "^(Blueman Manager)$" } })
-hl.window_rule({ name = "float", match = { title = "^(nwg-displays)$" } })
-hl.window_rule({ name = "float", match = { title = "^(Amberol)$" } })
-hl.window_rule({ name = "float", match = { title = "^(Extension:)$" } })
+-- Tile kitty
+hl.window_rule({ name = "tile-kitty", match = { class = "^(kitty)$" }, tile = true })
 
-hl.window_rule({ name = "opacity", match = { class = "^(xwaylandvideobridge)$" }, opacity = { 0, 0 } })
-hl.window_rule({ name = "noanim", match = { class = "^(xwaylandvideobridge)$" } })
-hl.window_rule({ name = "noinitialfocus", match = { class = "^(xwaylandvideobridge)$" } })
-hl.window_rule({ name = "maxsize", match = { class = "^(xwaylandvideobridge)$" }, size = { 1, 1 } })
-hl.window_rule({ name = "noblur", match = { class = "^(xwaylandvideobridge)$" } })
-hl.window_rule({ name = "nofocus", match = { class = "^(xwaylandvideobridge)$" } })
+-- Center feh
+hl.window_rule({ name = "center-feh", match = { class = "feh" }, center = true })
+
+-- Sized floats
+hl.window_rule({ name = "size-float",            match = { class = "float"                              }, float = true, size = { 1115, 600 } })
+hl.window_rule({ name = "size-portrait",         match = { class = "portrait"                           }, float = true, size = { 450,  600 } })
+hl.window_rule({ name = "size-blueman",          match = { class = "^(.blueman-manager-wrapped)$"       }, float = true, size = { 1110, 600 } })
+hl.window_rule({ name = "size-amberol-title",    match = { title = "^(Amberol)$"                        }, float = true, size = { 400,  650 } })
+hl.window_rule({ name = "size-vol-ctrl",         match = { title = "^(Volume Control)$"                 }, float = true, size = { 800,  600 }, move = "75 44" })
+
+-- Fullscreen
+hl.window_rule({ name = "fs-wlogout-class", match = { class = "wlogout" }, fullscreen = true })
+hl.window_rule({ name = "fs-wlogout-title", match = { title = "wlogout" }, fullscreen = true })
+
+-- mpv: inhibit idle
+hl.window_rule({ name = "mpv-idleinhibit", match = { class = "mpv" }, idle_inhibit = "focus" })
+
+-- Float misc titles
+hl.window_rule({ name = "float-media-viewer", match = { title = "^(Media viewer)$"        }, float = true })
+hl.window_rule({ name = "float-pip",          match = { title = "^(Picture-in-Picture)$" }, float = true })
+hl.window_rule({ name = "float-blueman-mgr",  match = { title = "^(Blueman Manager)$"    }, float = true })
+hl.window_rule({ name = "float-nwg",          match = { title = "^(nwg-displays)$"       }, float = true })
+hl.window_rule({ name = "float-amberol",      match = { title = "^(Amberol)$"            }, float = true })
+hl.window_rule({ name = "float-ext",          match = { title = "^(Extension:)$"         }, float = true })
+
+-- xwaylandvideobridge: hide
+local xwvb = { class = "^(xwaylandvideobridge)$" }
+hl.window_rule({ name = "xwvb-opacity",   match = xwvb, opacity = 0 })
+hl.window_rule({ name = "xwvb-noanim",    match = xwvb, no_anim = true })
+hl.window_rule({ name = "xwvb-nofocusin", match = xwvb, no_initial_focus = true })
+hl.window_rule({ name = "xwvb-maxsize",   match = xwvb, max_size = { 1, 1 } })
+hl.window_rule({ name = "xwvb-noblur",    match = xwvb, no_blur = true })
+hl.window_rule({ name = "xwvb-nofocus",   match = xwvb, no_focus = true })
