@@ -278,7 +278,7 @@ cmd_interactive() {
 		--delimiter='\t' \
 		--with-nth=1,2 \
 		--style=full \
-		--tmux='center,65%,border-native' \
+		--tmux='center,65%' \
 		--info='inline-right' \
 		--header="$header" \
 		--preview="$SCRIPT_PATH preview {3} {4}" \

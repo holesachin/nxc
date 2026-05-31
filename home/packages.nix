@@ -7,14 +7,13 @@
 		android-tools
 		ani-cli
 		ani-skip
+		antigravity
 		aria2
 		bat
 		bootdev-cli
 		brave
 		brightnessctl
 		bun
-		chromium
-		unstable.rtk
 		cameractrls-gtk4
 		cliphist
 		cobra-cli
@@ -26,8 +25,9 @@
 		glow
 		gnome-disk-utility
 		go
-		gopls
+		google-chrome-stable
 		goose
+		gopls
 		gparted
 		gum
 		helix
@@ -35,6 +35,7 @@
 		hyprshot
 		imagemagick
 		impala  
+		unstable.rtk
 		jujutsu
 		jjui
 		k9s

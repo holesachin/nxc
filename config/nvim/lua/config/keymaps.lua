@@ -34,6 +34,23 @@ vim.keymap.set('n', '<leader>b', '<C-^>', { noremap = true, silent = true })
 -- Toggle UndoTree
 vim.keymap.set('n', '<leader>u', '<cmd>UndotreeToggle<CR>', { desc = "Toggle UndoTree" })
 
+-- Smart Context Switch: Find all related code (Def/Ref/Impl)
+vim.keymap.set('n', '<leader>s', function()
+	-- Try LSP first (Semantic context)
+	local clients = vim.lsp.get_clients({ bufnr = 0 })
+	if #clients > 0 then
+		require('fzf-lua').lsp_finder()
+	else
+		-- Fallback to Treesitter (Structural context)
+		require('fzf-lua').btags() -- Browser buffer symbols/tags
+	end
+end, { desc = "Smart Context Switch (LSP + Treesitter)" })
+
+-- Quick Structural Jump (Treesitter)
+vim.keymap.set('n', '<leader>j', function()
+	require('fzf-lua').lsp_document_symbols()
+end, { desc = "Jump to Symbol (Treesitter/LSP)" })
+
 -- Alternate file: toggle between impl and test
 vim.keymap.set('n', '<leader>at', function()
 	local file = vim.fn.expand('%:p')

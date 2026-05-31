@@ -1,6 +1,7 @@
 [general]
 import = [
   "/home/sachin/.config/alacritty/themes/vantablack.toml",
+  # "/home/sachin/.config/alacritty/themes/deep_space.toml",
   "/home/sachin/.config/alacritty/fonts.toml"
 ]
 live_config_reload = true
@@ -19,7 +20,7 @@ WINIT_X11_SCALE_FACTOR = "1.0"
 [window]
 decorations = "full"
 dynamic_title = true
-opacity = 1
+opacity = 0.93
 startup_mode = "Windowed"
 
 [window.dimensions]

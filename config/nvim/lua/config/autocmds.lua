@@ -79,3 +79,44 @@ api.nvim_create_autocmd('BufWritePre', {
 		end
 	end,
 })
+
+-- Optimized Buffer Janitor (Max 11, 20min cleanup)
+local last_access = {}
+api.nvim_create_autocmd("BufEnter", {
+	group = augroup,
+	callback = function(args)
+		local bufnr = args.buf
+		if vim.bo[bufnr].buftype ~= "" then return end
+		last_access[bufnr] = os.time()
+
+		local buffers = vim.fn.getbufinfo({ buflisted = 1 })
+		if #buffers <= 11 then return end
+
+		-- Find oldest unedited buffer to close
+		local oldest_buf, oldest_time = nil, os.time()
+		for _, b in ipairs(buffers) do
+			local b_time = last_access[b.bufnr] or 0
+			if b.bufnr ~= bufnr and not b.changed and b_time < oldest_time then
+				oldest_buf = b.bufnr
+				oldest_time = b_time
+			end
+		end
+
+		if oldest_buf then api.nvim_buf_delete(oldest_buf, { unload = false }) end
+	end,
+})
+
+-- 20min Cleanup (Check every 3min)
+vim.fn.timer_start(180000, function()
+	local now = os.time()
+	for bufnr, last in pairs(last_access) do
+		if (now - last) > 1200 and api.nvim_buf_is_valid(bufnr) then
+			local binfo = vim.fn.getbufinfo(bufnr)[1]
+			if binfo and not binfo.changed and api.nvim_get_current_buf() ~= bufnr then
+				api.nvim_buf_delete(bufnr, { unload = false })
+				last_access[bufnr] = nil
+			end
+		end
+	end
+end, { ["repeat"] = -1 })
+
