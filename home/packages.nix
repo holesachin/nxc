@@ -17,6 +17,7 @@
 		bun
 		cameractrls-gtk4
 		chromium
+		google-chrome
 		cliphist
 		cobra-cli
 		dash

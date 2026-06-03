@@ -60,22 +60,50 @@ api.nvim_create_autocmd('FileType', {
 	command = 'wincmd o',
 })
 
--- Auto-fix ESLint/Biome on save for JS/TS files
+-- Format on save for JS/TS/Solid files
+-- Tries LSP formatters (biome, eslint), falls back to prettier CLI.
 api.nvim_create_autocmd('BufWritePre', {
 	group = bufcheck,
 	pattern = { '*.js', '*.jsx', '*.ts', '*.tsx', '*.mjs', '*.cjs' },
 	callback = function(args)
-		local get_clients = vim.lsp.get_clients or vim.lsp.get_active_clients
-		local clients = get_clients({ bufnr = args.buf })
+		local clients = vim.lsp.get_clients({ bufnr = args.buf })
+		local formatted = false
 
+		-- Prioritise biome over eslint if both are attached
 		for _, client in ipairs(clients) do
-			if client.name == 'eslint' then
+			if client.name == 'biome' or client.name == 'eslint' then
 				vim.lsp.buf.format({ bufnr = args.buf, id = client.id })
-				break
-			elseif client.name == 'biome' then
-				vim.lsp.buf.format({ bufnr = args.buf, id = client.id })
+				formatted = true
 				break
 			end
+		end
+
+		-- Fallback: any LSP that supports formatting (e.g. null-ls replacements)
+		if not formatted then
+			for _, client in ipairs(clients) do
+				if client.supports_method and client:supports_method('textDocument/formatting') then
+					vim.lsp.buf.format({ bufnr = args.buf, id = client.id })
+					formatted = true
+					break
+				end
+			end
+		end
+
+		-- Last resort: prettier CLI (installed via mason)
+		if not formatted and vim.fn.executable('prettier') == 1 then
+			local bufnr = args.buf
+			local view = vim.fn.winsaveview()
+			local filepath = vim.api.nvim_buf_get_name(bufnr)
+			local full = table.concat(vim.api.nvim_buf_get_lines(bufnr, 0, -1, false), '\n')
+			local result = vim.fn.system('prettier --stdin-filepath ' .. vim.fn.shellescape(filepath), full)
+			if vim.v.shell_error == 0 and result ~= full then
+				local lines = vim.split(result, '\n', { plain = true })
+				if #lines > 0 and lines[#lines] == '' then
+					table.remove(lines)
+				end
+				vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
+			end
+			vim.fn.winrestview(view)
 		end
 	end,
 })
