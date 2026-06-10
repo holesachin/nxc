@@ -23,5 +23,5 @@ SELECTED_WALLPAPER=$(echo -e "$ROFI_MENU" | rofi -dmenu \
 SELECTED_WALLPAPER_NAME=$(echo "$SELECTED_WALLPAPER" | sed 's/ (current)//')
 
 if [[ -n "$SELECTED_WALLPAPER_NAME" ]]; then
-  cp -f "$WALLPAPER_DIR/$SELECTED_WALLPAPER_NAME" ~/.config/bg.png && hyprctl reload
+  cp -f "$WALLPAPER_DIR/$SELECTED_WALLPAPER_NAME" ~/.config/bg2.png && hyprctl reload
 fi

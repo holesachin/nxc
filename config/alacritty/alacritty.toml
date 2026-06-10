@@ -1,8 +1,6 @@
 [general]
 import = [
-  "/home/sachin/.config/alacritty/themes/vantablack.toml",
-  # "/home/sachin/.config/alacritty/themes/deep_space.toml",
-  "/home/sachin/.config/alacritty/fonts.toml"
+  "/home/sachin/.config/alacritty/themes/void.toml",
 ]
 live_config_reload = true
 
@@ -20,7 +18,7 @@ WINIT_X11_SCALE_FACTOR = "1.0"
 [window]
 decorations = "full"
 dynamic_title = true
-opacity = 0.7
+opacity = 0.93
 startup_mode = "Windowed"
 
 [window.dimensions]
@@ -30,3 +28,23 @@ lines = 21
 [window.padding]
 x = 10
 y = 10
+
+[font]
+size = 11
+
+[font.bold]
+family = "ShureTechMono Nerd Font Propo"
+style = "Bold"
+
+[font.bold_italic]
+family = "ShureTechMono Nerd Font Propo"
+style = "Bold Italic"
+
+[font.italic]
+family = "ShureTechMono Nerd Font Propo"
+style = "Italic"
+
+[font.normal]
+family = "ShureTechMono Nerd Font"
+style = "Regular"
+

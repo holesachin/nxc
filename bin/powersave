@@ -1,14 +1,12 @@
-#!/bin/sh
-
-export XAUTHORITY=/home/sachin/.Xauthority
-export DISPLAY=:0
-export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/1000/bus"
-
-# Check if the computer is running on AC power or on battery
-if [ $(cat /sys/class/power_supply/ACAD/online) -eq 1 ]; then
-	# If AC power is detected, increase the screen brightness
-	brightnessctl -q s 70%
-else
-	# If running on battery, decrease the screen brightness
-	brightnessctl -q s 21%
-fi
+#!/usr/bin/env bash
+# Set power profile. Called by udev on AC/battery switch.
+case "$1" in
+	battery)
+		brightnessctl s 21%
+		hyprctl keyword monitor eDP-1,1920x1080@60
+		;;
+	ac)
+		brightnessctl s 75%
+		hyprctl keyword monitor eDP-1,1920x1080@144
+		;;
+esac

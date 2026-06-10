@@ -8,7 +8,7 @@ return {
 			require('monoglow').setup({
 				transparent = not vim.g.neovide,
 				on_colors = function(colors)
-					colors.glow = "#e06c75"
+					colors.glow = "#BD93F9"
 				end,
 				on_highlights = function(highlights, colors)
 					-- Global UI

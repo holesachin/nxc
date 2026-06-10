@@ -10,7 +10,7 @@ local MON1 = "eDP-1"
 local MON2 = "HDMI-A-1"
 
 hl.monitor({ output = MON1, mode = "1920x1080@144.0",  position = "1841x1093", scale = 1.0 })
-hl.monitor({ output = MON2, mode = "1920x1080@74.97", position = "3761x1093",   scale = 1.0, bitdepth = 10 })
+hl.monitor({ output = MON2, mode = "1920x1080@74.97", position = "3761x1093", scale = 1.0, bitdepth = 10, transform = 3 })
 
 -- WORKSPACES --
 
@@ -20,12 +20,14 @@ hl.workspace_rule({ workspace = "2", monitor = MON1 })
 hl.workspace_rule({ workspace = "3", monitor = MON2, default = true })
 hl.workspace_rule({ workspace = "4", monitor = MON2 })
 hl.workspace_rule({ workspace = "5", monitor = MON2 })
-hl.workspace_rule({ workspace = "special:special", border_size = 3, on_created_empty = "scrcpy --render-driver=opengles2" })
-hl.workspace_rule({ workspace = "special:scratchpad", border_size = 0, on_created_empty = "ghostty" })
+hl.workspace_rule({ workspace = "special:special", on_created_empty = "" })
+-- hl.workspace_rule({ workspace = "special:special", on_created_empty = "scrcpy --render-driver=opengles2" })
+hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "99", on_created_empty = "" })
 
 -- ENVIRONMENT VARIABLES
 
 hl.env("WLR_NO_HARDWARE_CURSORS",         "1")
+hl.env("AQ_DRM_DEVICES",                 "/dev/dri/card1:/dev/dri/card0")
 hl.env("NIXOS_OZONE_WL",                  "1")
 hl.env("XDG_CURRENT_DESKTOP",             "Hyprland")
 hl.env("XDG_SESSION_TYPE",                "wayland")
@@ -44,7 +46,7 @@ hl.config({
 		gaps_out    = 0,
 		border_size = 1,
 		col = {
-			active_border   = { colors = {"rgb(C0C0C0)", "rgb(D3D3D3)", "rgb(E5E5E5)", "rgb(B0B0B0)"} },
+			active_border   =  "#CAA9FA",
 			inactive_border = "rgba(5D5D6BDF)",
 		},
 		layout = "master",

@@ -3,9 +3,10 @@
 {
   home.packages = with pkgs; [
 		acpi
+		agent-browser
 		alacritty
-		android-tools
 		android-studio
+		android-tools
 		ani-cli
 		ani-skip
 		antigravity
