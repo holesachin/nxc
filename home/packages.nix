@@ -35,6 +35,7 @@
 		gparted
 		gum
 		helix
+		unstable.herdr
 		hyprpicker
 		hyprshot
 		imagemagick
@@ -88,6 +89,7 @@
 		slides
 		slurp
 		sqlc
+		steam
 		swaybg
 		swayimg
 		sxiv
@@ -97,12 +99,14 @@
 		typescript-language-server
 		unstable.ghostty
 		unstable.lmstudio
-		unstable.mangowc
+		unstable.mango
 		unstable.opencode
-		unstable.picoclaw
 		unstable.claude-code
 		unstable.codex
 		unstable.cliamp
+		unstable.antigravity-cli
+		unstable.herdr
+		unstable.crush
 		uv
 		waybar
 		wf-recorder

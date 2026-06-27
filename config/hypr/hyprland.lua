@@ -22,7 +22,7 @@ hl.workspace_rule({ workspace = "4", monitor = MON2 })
 hl.workspace_rule({ workspace = "5", monitor = MON2 })
 hl.workspace_rule({ workspace = "special:special", on_created_empty = "" })
 -- hl.workspace_rule({ workspace = "special:special", on_created_empty = "scrcpy --render-driver=opengles2" })
-hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "99", on_created_empty = "" })
+hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "21", on_created_empty = "" })
 
 -- ENVIRONMENT VARIABLES
 
@@ -112,6 +112,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("~/.local/scripts/rofi-polkit -theme ~/.config/rofi/config.rasi")
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
+	hl.exec_cmd("pkill swaybg; swaybg --output " .. MON1 .. " --mode fit -i ~/.config/bg.png --output " .. MON2 .. " --mode fit -i ~/.config/bg2.png")
 end)
 
 hl.on("config.reloaded", function ()
