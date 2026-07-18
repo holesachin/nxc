@@ -16,6 +16,7 @@
 		brave
 		brightnessctl
 		bun
+		bind
 		cameractrls-gtk4
 		chromium
 		google-chrome
