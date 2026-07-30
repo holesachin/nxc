@@ -163,8 +163,13 @@ in
   environment.shellAliases = {
     vim = "nvim";
     vi = "nvim";
-    nixup = "sudo nixos-rebuild switch --impure --flake ~/nxc#nixos";
+		nixup = "
+		sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +3
+		sudo nix-collect-garbage
+		sudo nixos-rebuild switch --impure --flake ~/nxc#nixos
+		";
     hmup = "home-manager switch --flake ~/nxc#sachin";
+		arch = "distrobox enter arch -- ";
   };
 
   ## AUDIO
