@@ -5,7 +5,7 @@
 		acpi
 		agent-browser
 		alacritty
-		android-studio
+		# android-studio
 		android-tools
 		ani-cli
 		ani-skip
@@ -18,12 +18,11 @@
 		bun
 		bind
 		cameractrls-gtk4
-		chromium
 		google-chrome
 		cliphist
 		cobra-cli
 		dash
-		discord
+		# discord
 		fastfetch
 		fd
 		fluxcd
@@ -102,9 +101,7 @@
 		unstable.lmstudio
 		unstable.mango
 		unstable.opencode
-		unstable.claude-code
 		unstable.codex
-		unstable.cliamp
 		unstable.antigravity-cli
 		unstable.herdr
 		unstable.crush
