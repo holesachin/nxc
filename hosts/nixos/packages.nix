@@ -35,7 +35,6 @@
 		upower
 		usbutils
 		wget
-		whisper-cpp
 		tree
 		zip
 	];

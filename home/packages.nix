@@ -3,21 +3,15 @@
 {
   home.packages = with pkgs; [
 		acpi
-		agent-browser
 		alacritty
 		# android-studio
 		android-tools
-		ani-cli
-		ani-skip
-		antigravity
 		aria2
 		bat
-		bootdev-cli
 		brave
 		brightnessctl
 		bun
 		bind
-		cameractrls-gtk4
 		google-chrome
 		cliphist
 		cobra-cli
@@ -30,7 +24,6 @@
 		glow
 		gnome-disk-utility
 		go
-		goose
 		gopls
 		gparted
 		gum
@@ -48,7 +41,6 @@
 		kubectl
 		lazygit
 		lf
-		litecli
 		libsForQt5.qt5ct
 		libsForQt5.qtstyleplugin-kvantum
 		lua
@@ -60,9 +52,9 @@
 		mpv
 		nats-server
 		natscli
-		nb
 		ncmpcpp
 		networkmanagerapplet
+		newsboat
 		nil
 		nixpkgs-fmt
 		nodejs
@@ -75,10 +67,8 @@
 		pgcli
 		pgweb
 		pnpm
-		postgresql
 		pulsemixer
 		python314
-		qutebrowser
 		ripgrep
 		rofi
 		rofi-bluetooth
@@ -89,10 +79,8 @@
 		slides
 		slurp
 		sqlc
-		steam
 		swaybg
 		swayimg
-		sxiv
 		static-web-server
 		tmux
 		trash-cli
@@ -102,9 +90,6 @@
 		unstable.mango
 		unstable.opencode
 		unstable.codex
-		unstable.antigravity-cli
-		unstable.herdr
-		unstable.crush
 		uv
 		waybar
 		wf-recorder
@@ -116,8 +101,6 @@
 		yarn
 		yt-dlp
 		zathura
-		sox
-		motion
 		zathuraPkgs.zathura_pdf_poppler
 		zed-editor
 		zoxide

@@ -18,7 +18,6 @@ let
 		nbfc = "nbfc";
 		newsboat = "newsboat";
 		nvim = "nvim";
-		qutebrowser = "qutebrowser";
 		rofi = "rofi";
 		swayimg = "swayimg";
 		tmux = "tmux";
