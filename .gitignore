@@ -48,6 +48,9 @@ Thumbs.db
 .cache/
 .pnpm-store/
 
+# Local root-owned staging/trash
+/deleted/
+
 # Tmux
 config/tmux/plugins/
 

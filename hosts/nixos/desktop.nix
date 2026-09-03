@@ -280,6 +280,7 @@ in
     enable = true;
     enableOnBoot = false;
     package = pkgs.unstable.docker;
+		daemon.settings.data-root = "/home/docker";
   };
 
   virtualisation.libvirtd = {
