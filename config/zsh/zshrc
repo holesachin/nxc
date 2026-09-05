@@ -90,5 +90,12 @@ if [[ -f ~/.config/secrets/.secrets.env ]]; then
   source ~/.config/secrets/.secrets.env
 fi
 
+# agentmemory: expose only client connection settings to agent processes.
+# Do not source the full file: it contains the dummy OpenAI key used by llama.cpp embeddings.
+if [[ -r "$HOME/.agentmemory/.env" ]]; then
+  export AGENTMEMORY_URL="$(awk -F= '$1 == "AGENTMEMORY_URL" {sub(/^[^=]*=/, ""); print; exit}' "$HOME/.agentmemory/.env")"
+  export AGENTMEMORY_SECRET="$(awk -F= '$1 == "AGENTMEMORY_SECRET" {sub(/^[^=]*=/, ""); print; exit}' "$HOME/.agentmemory/.env")"
+fi
+
 # Added by codebase-memory-mcp install
 export PATH="/home/sachin/.local/bin:$PATH"

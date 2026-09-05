@@ -8,8 +8,8 @@ window-padding-y = 5
 
 window-decoration = false
 
-theme = Black Metal (Marduk)
 
 quick-terminal-position = top
 quick-terminal-autohide = true
 keybind = ctrl+a>t=toggle_quick_terminal
+theme = noctalia

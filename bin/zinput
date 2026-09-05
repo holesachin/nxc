@@ -84,7 +84,8 @@ main() {
 	case "$first" in
 		"gp")  [[ -n "$rest" ]] && private_search "$rest" ;;
 		"qt")  [[ -n "$rest" ]] && launch "$BROWSER_QB_CLASS" "$BROWSER_QB" ":open $rest" ;;
-		*)  	 open_smart "$query" ;;
+		"w")   open_smart "$query" ;;
+		*)		 echo "$query"
 	esac
 }
 
@@ -102,4 +103,3 @@ query="$(rofi -dmenu -theme "$ROFI_THEME" \
 
 [[ -z "$query" ]] && exit 0
 main "$query"
-log_history "$query"

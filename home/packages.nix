@@ -8,7 +8,6 @@
 		android-tools
 		aria2
 		bat
-		brave
 		brightnessctl
 		bun
 		bind
@@ -16,7 +15,6 @@
 		cliphist
 		cobra-cli
 		dash
-		# discord
 		fastfetch
 		fd
 		fluxcd
@@ -56,6 +54,7 @@
 		networkmanagerapplet
 		newsboat
 		nil
+		noctalia
 		nixpkgs-fmt
 		nodejs
 		nsc
@@ -69,6 +68,7 @@
 		pnpm
 		pulsemixer
 		python314
+		quickshell
 		ripgrep
 		rofi
 		rofi-bluetooth
@@ -90,6 +90,10 @@
 		unstable.mango
 		unstable.opencode
 		unstable.codex
+		unstable.claude-code
+		unstable.antigravity-cli
+		unstable.brave-origin
+		# unstable.hyprwhspr-rs
 		uv
 		waybar
 		wf-recorder
@@ -104,7 +108,7 @@
 		zathuraPkgs.zathura_pdf_poppler
 		zed-editor
 		zoxide
-		(whisper-cpp.override { cudaSupport = true; })
+		(unstable.whisper-cpp.override { cudaSupport = true; })
   ] ++ [
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];

@@ -319,6 +319,9 @@ in
     qemuGuest.enable = true;
     spice-vdagentd.enable = true;
 
+		hyprwhspr-rs.enable = true;
+		hyprwhspr-rs.package = pkgs.unstable.hyprwhspr-rs;
+
     # System Maintenance
     fstrim.enable = true;
 

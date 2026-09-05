@@ -109,6 +109,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("blueman-applet")
 	hl.exec_cmd("mpd")
 	hl.exec_cmd("dunst")
+	hl.exec_cmd("noctalia")
 	hl.exec_cmd("~/.local/scripts/rofi-polkit -theme ~/.config/rofi/config.rasi")
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
@@ -283,3 +284,7 @@ hl.window_rule({ name = "xwvb-nofocusin", match = xwvb, no_initial_focus = true 
 hl.window_rule({ name = "xwvb-maxsize",   match = xwvb, max_size = { 1, 1 } })
 hl.window_rule({ name = "xwvb-noblur",    match = xwvb, no_blur = true })
 hl.window_rule({ name = "xwvb-nofocus",   match = xwvb, no_focus = true })
+
+
+-- For Noctalia Color templates
+require("noctalia").apply_theme()
