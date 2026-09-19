@@ -62,10 +62,15 @@ in
     networkmanager = {
       enable = true;
       wifi.powersave = true;
+			dns = "dnsmasq";
     };
     firewall.enable = false;
     firewall.allowedTCPPorts = [ 6443 2379 2380 ];
   };
+
+	environment.etc."NetworkManager/dnsmasq.d/dev.conf".text = ''
+  	address=/snailsec.com/172.16.10.21
+  '';
 
   ## LOCALIZATION
   time.timeZone = "Asia/Kolkata";
@@ -196,7 +201,7 @@ in
   };
 
   ## POWER MANAGEMENT
-  services.thermald.enable = true;
+  services.thermald.enable = false;
   services.auto-cpufreq.enable = true;
   services.power-profiles-daemon.enable = false;
 

@@ -10,7 +10,7 @@
 	## BOOT CONFIGURATION
 	boot = {
 		kernelParams = [
-			"amdgpu.gttsize=10240"
+			"amdgpu.gttsize=3072"
 			"nvidia.NVreg_TemporaryFilePath=/var/tmp"
 			"btusb.enable_autosuspend=n"
 		];		loader = {
