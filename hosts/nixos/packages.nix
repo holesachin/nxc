@@ -2,7 +2,7 @@
 
 {
 	environment.systemPackages = with pkgs; [
-		(llama-cpp.override { cudaSupport = true; })
+		(unstable.llama-cpp.override { cudaSupport = true; })
 
 		brightnessctl
 		cmake
