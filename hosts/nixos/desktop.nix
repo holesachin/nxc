@@ -199,7 +199,23 @@ in
 
   ## POWER MANAGEMENT
   services.thermald.enable = false;
-  services.auto-cpufreq.enable = true;
+  services.auto-cpufreq = {
+    enable = true;
+    settings = {
+      battery = {
+        governor = "powersave";
+        energy_performance_preference = "power";
+        platform_profile = "low-power";
+        turbo = "never";
+      };
+      charger = {
+        governor = "powersave";
+        energy_performance_preference = "balance_performance";
+        platform_profile = "balanced";
+        turbo = "auto";
+      };
+    };
+  };
   services.power-profiles-daemon.enable = false;
 
   # zRAM - Compressed swap in RAM
@@ -297,14 +313,19 @@ in
   services.gnome.gnome-keyring.enable = true;
 
   # NBFC Config
+  environment.etc."nbfc/victus-reactive.json".source = ../../config/nbfc/victus-reactive.json;
   environment.etc."nbfc/nbfc.json".text = builtins.toJSON {
-    SelectedConfigId = "HP Victus 15-fb0xxx";
+    SelectedConfigId = "/etc/nbfc/victus-reactive.json";
   };
 
   # Enable NBFC
   systemd.services.nbfc_service = {
     enable = true;
     description = "Fan Controll HP Victus 15-fb0xxx";
+    restartTriggers = [
+      config.environment.etc."nbfc/nbfc.json".source
+      config.environment.etc."nbfc/victus-reactive.json".source
+    ];
     serviceConfig.Type = "simple";
     path = [pkgs.kmod];
     script = "${pkgs.nbfc-linux}/bin/nbfc_service --config-file /etc/nbfc/nbfc.json";
@@ -332,8 +353,8 @@ in
       enable = true;
       # Brightness control on AC/Battery
       extraRules = ''
-        SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_ONLINE}=="0", RUN+="${pkgs.sudo}/bin/sudo -u sachin /home/sachin/.local/xbin/powersave battery"
-        SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_ONLINE}=="1", RUN+="${pkgs.sudo}/bin/sudo -u sachin /home/sachin/.local/xbin/powersave ac"
+        SUBSYSTEM=="power_supply", KERNEL=="ACAD", ENV{POWER_SUPPLY_ONLINE}=="0", RUN+="${pkgs.sudo}/bin/sudo -u sachin /home/sachin/.local/xbin/powersave battery"
+        SUBSYSTEM=="power_supply", KERNEL=="ACAD", ENV{POWER_SUPPLY_ONLINE}=="1", RUN+="${pkgs.sudo}/bin/sudo -u sachin /home/sachin/.local/xbin/powersave ac"
 
         # Stable GPU paths for Hyprland (exclude connectors and simpledrm).
         SUBSYSTEM=="drm", KERNEL=="card[0-9]", KERNELS=="0000:06:00.0", DRIVERS=="amdgpu", SYMLINK+="dri/amd-igpu"

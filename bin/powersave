@@ -2,11 +2,11 @@
 # Set power profile. Called by udev on AC/battery switch.
 case "$1" in
 	battery)
-		brightnessctl s 21%
+		brightnessctl s 15%
 		hyprctl keyword monitor eDP-1,1920x1080@60
 		;;
 	ac)
-		brightnessctl s 75%
-		hyprctl keyword monitor eDP-1,1920x1080@144
+		brightnessctl s 60%
+		hyprctl keyword monitor eDP-1,1920x1080@120
 		;;
 esac
