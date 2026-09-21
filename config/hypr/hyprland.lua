@@ -27,7 +27,7 @@ hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "21", on_create
 -- ENVIRONMENT VARIABLES
 
 hl.env("WLR_NO_HARDWARE_CURSORS",         "1")
-hl.env("AQ_DRM_DEVICES",                 "/dev/dri/card1:/dev/dri/card0")
+-- AQ_DRM_DEVICES is set before startup by NixOS environment.sessionVariables.
 hl.env("NIXOS_OZONE_WL",                  "1")
 hl.env("XDG_CURRENT_DESKTOP",             "Hyprland")
 hl.env("XDG_SESSION_TYPE",                "wayland")
@@ -113,12 +113,12 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("~/.local/scripts/rofi-polkit -theme ~/.config/rofi/config.rasi")
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
-	hl.exec_cmd("pkill swaybg; swaybg --output " .. MON1 .. " --mode fit -i ~/.config/bg.png --output " .. MON2 .. " --mode fit -i ~/.config/bg2.png")
+	-- hl.exec_cmd("pkill swaybg; swaybg --output " .. MON1 .. " --mode fit -i ~/.config/bg.png --output " .. MON2 .. " --mode fit -i ~/.config/bg2.png")
 end)
 
-hl.on("config.reloaded", function ()
-	hl.exec_cmd("pkill swaybg; swaybg --output " .. MON1 .. " --mode fit -i ~/.config/bg.png --output " .. MON2 .. " --mode fit -i ~/.config/bg2.png")
-end)
+-- hl.on("config.reloaded", function ()
+-- 	hl.exec_cmd("pkill swaybg; swaybg --output " .. MON1 .. " --mode fit -i ~/.config/bg.png --output " .. MON2 .. " --mode fit -i ~/.config/bg2.png")
+-- end)
 
 -- KEYBINDINGS --
 

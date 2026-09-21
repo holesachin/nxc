@@ -37,6 +37,7 @@ in
     nvidia-container-toolkit.enable = true;
     nvidia = {
       open = false;
+      modesetting.enable = true;
       package = config.boot.kernelPackages.nvidiaPackages.stable;
 
       # Power Management
@@ -156,13 +157,9 @@ in
   environment.sessionVariables = {
     # Wayland
     NIXOS_OZONE_WL = "1";
-		AQ_DRM_DEVICES = "/dev/dri/card1:/dev/dri/card0";
-    # NVIDIA
-    __NV_PRIME_RENDER_OFFLOAD = "1";
-    __NV_PRIME_RENDER_OFFLOAD_PROVIDER = "NVIDIA-G0";
-    __GLX_VENDOR_LIBRARY_NAME = "nvidia";
-    __VK_LAYER_NV_optimus = "NVIDIA_only";
-    DRI_PRIME = "1";
+    # AMD renders the desktop; keep NVIDIA available for its display outputs.
+    # Use nvidia-offload for applications that should render on NVIDIA.
+    AQ_DRM_DEVICES = "/dev/dri/amd-igpu:/dev/dri/nvidia-dgpu";
   };
 
   environment.shellAliases = {
@@ -338,10 +335,9 @@ in
         SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_ONLINE}=="0", RUN+="${pkgs.sudo}/bin/sudo -u sachin /home/sachin/.local/xbin/powersave battery"
         SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_ONLINE}=="1", RUN+="${pkgs.sudo}/bin/sudo -u sachin /home/sachin/.local/xbin/powersave ac"
 
-        # NVIDIA power management
-        ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x0c0330", ATTR{power/control}="auto", ATTR{remove}="1"
-        ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x0c8000", ATTR{power/control}="auto", ATTR{remove}="1"
-        ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x040300", ATTR{power/control}="auto", ATTR{remove}="1"
+        # Stable GPU paths for Hyprland (exclude connectors and simpledrm).
+        SUBSYSTEM=="drm", KERNEL=="card[0-9]", KERNELS=="0000:06:00.0", DRIVERS=="amdgpu", SYMLINK+="dri/amd-igpu"
+        SUBSYSTEM=="drm", KERNEL=="card[0-9]", KERNELS=="0000:01:00.0", DRIVERS=="nvidia", SYMLINK+="dri/nvidia-dgpu"
       '';
     };
   };
