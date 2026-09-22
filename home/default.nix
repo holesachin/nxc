@@ -16,12 +16,10 @@ let
 		mango = "mango";
 		mpv = "mpv";
 		nbfc = "nbfc";
-		newsboat = "newsboat";
 		nvim = "nvim";
 		rofi = "rofi";
 		swayimg = "swayimg";
 		tmux = "tmux";
-		waybar = "waybar";
 	};
 in
 	{

@@ -129,10 +129,10 @@ in
   # XDG Portal
   xdg.portal = {
     enable = true;
-    # config.common.default = "hyprland";
-    config.common.default = "gtk";
+    config.common.default = "hyprland";
+    # config.common.default = "gtk";
     extraPortals = with pkgs; [
-      xdg-desktop-portal-gtk
+			xdg-desktop-portal-hyprland
     ];
   };
 
@@ -145,8 +145,8 @@ in
         user = "${user}";
       };
       initial_session = {
+				command = "${pkgs.hyprland}/bin/start-hyprland";
         # command = "${pkgs.mangowc}/bin/mango -c /home/${user}/.config/mango/config.conf";
-        command = "${pkgs.hyprland}/bin/start-hyprland";
         # command = "${pkgs.dwl}/bin/dwl-session";
         user = "${user}";
       };
@@ -170,7 +170,7 @@ in
 		sudo nix-collect-garbage
 		sudo nixos-rebuild switch --impure --flake ~/nxc#nixos
 		";
-    hmup = "home-manager switch --flake ~/nxc#sachin";
+    hmup = "home-manager switch --impure --flake ~/nxc#sachin";
 		arch = "distrobox enter arch -- ";
   };
 
@@ -199,6 +199,7 @@ in
 
   ## POWER MANAGEMENT
   services.thermald.enable = false;
+  services.power-profiles-daemon.enable = false;
   services.auto-cpufreq = {
     enable = true;
     settings = {
@@ -216,12 +217,11 @@ in
       };
     };
   };
-  services.power-profiles-daemon.enable = false;
 
   # zRAM - Compressed swap in RAM
   zramSwap = {
     enable = true;
-    memoryPercent = 50; # Use up to 50% of RAM for zram
+    memoryPercent = 30; # Use up to 50% of RAM for zram
   };
 
   ## FONTS
@@ -254,7 +254,7 @@ in
     };
 
     # Applications
-    firefox.enable = true;
+    # firefox.enable = true;
     mtr.enable = true;
 
     obs-studio = {

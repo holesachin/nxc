@@ -11,13 +11,11 @@
 		brightnessctl
 		bun
 		bind
-		google-chrome
 		cliphist
 		cobra-cli
 		dash
 		fastfetch
 		fd
-		fluxcd
 		gh
 		glow
 		gnome-disk-utility
@@ -25,8 +23,6 @@
 		gopls
 		gparted
 		gum
-		helix
-		unstable.herdr
 		hyprpicker
 		hyprshot
 		imagemagick
@@ -45,14 +41,9 @@
 		lua-language-server
 		lua53Packages.luarocks
 		caja
-		mpc
-		mpd
 		mpv
 		nats-server
 		natscli
-		ncmpcpp
-		networkmanagerapplet
-		newsboat
 		nil
 		noctalia
 		nixpkgs-fmt
@@ -71,15 +62,9 @@
 		quickshell
 		ripgrep
 		rofi
-		rofi-bluetooth
-		rofi-network-manager
-		rofi-power-menu
-		rofi-pulse-select
 		scrcpy
-		slides
 		slurp
 		sqlc
-		swaybg
 		swayimg
 		static-web-server
 		tmux
@@ -90,12 +75,10 @@
 		unstable.mango
 		unstable.opencode
 		unstable.codex
-		unstable.claude-code
 		unstable.antigravity-cli
 		unstable.brave-origin
-		# unstable.hyprwhspr-rs
+		unstable.zeroclaw
 		uv
-		waybar
 		wf-recorder
 		wiremix
 		wl-clipboard
