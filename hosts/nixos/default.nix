@@ -60,6 +60,13 @@
 
 	nixpkgs.config.allowUnfree = true;
 
+	environment.sessionVariables.LD_LIBRARY_PATH =
+		lib.makeLibraryPath [
+			pkgs.cudaPackages.cuda_cudart
+			pkgs.cudaPackages.libcublas.lib
+			pkgs.stdenv.cc.cc.lib
+		] + ":/run/opengl-driver/lib";
+
 	## SYSTEM VERSION
 	system.stateVersion = "25.11";
 }
