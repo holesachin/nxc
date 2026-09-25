@@ -78,6 +78,7 @@
 		unstable.antigravity-cli
 		unstable.brave-origin
 		unstable.zeroclaw
+		unstable.voxtype
 		uv
 		wf-recorder
 		wiremix

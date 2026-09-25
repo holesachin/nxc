@@ -22,7 +22,7 @@ hl.workspace_rule({ workspace = "4", monitor = MON2 })
 hl.workspace_rule({ workspace = "5", monitor = MON2 })
 hl.workspace_rule({ workspace = "special:special", on_created_empty = "" })
 -- hl.workspace_rule({ workspace = "special:special", on_created_empty = "scrcpy --render-driver=opengles2" })
-hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "21", on_created_empty = "" })
+hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "21", on_created_empty = "", border_size = 0 })
 
 -- ENVIRONMENT VARIABLES
 

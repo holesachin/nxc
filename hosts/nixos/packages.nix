@@ -23,7 +23,6 @@
 		libsForQt5.qt5.qtgraphicaleffects
 		libsForQt5.qt5.qtquickcontrols
 		lsof
-		minimal-grub-theme
 		nbfc-linux 
 		ncdu
 		neovim

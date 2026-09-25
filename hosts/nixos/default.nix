@@ -17,13 +17,10 @@
 			efi.canTouchEfiVariables = true;
 			efi.efiSysMountPoint = "/boot/efi";
 			timeout = 5;
-			grub = {
-				efiSupport = true;
-				device = "nodev";
-				useOSProber = false;
-				theme = "${pkgs.minimal-grub-theme}";
-				gfxmodeEfi = "auto";
-				default = "saved";
+			grub.enable = false;
+			systemd-boot = {
+				enable = true;
+				configurationLimit = 10;
 			};
 		};
 	};
