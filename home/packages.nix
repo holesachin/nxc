@@ -78,7 +78,8 @@
 		unstable.antigravity-cli
 		unstable.brave-origin
 		unstable.zeroclaw
-		unstable.voxtype
+		(inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.vulkan)
+		(inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.osd-gtk4)
 		uv
 		wf-recorder
 		wiremix

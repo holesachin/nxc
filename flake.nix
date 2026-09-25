@@ -11,6 +11,10 @@
 		# Zen Browser
 		zen-browser.url = "github:youwen5/zen-browser-flake";
 		zen-browser.inputs.nixpkgs.follows = "nixpkgs";
+
+		# Voxtype: Vulkan Whisper build and GTK4 OSD
+		voxtype.url = "github:peteonrails/voxtype/v1.0.1";
+		voxtype.inputs.nixpkgs.follows = "nixpkgs-unstable";
 		
 		# Home Manager
 		home-manager = {

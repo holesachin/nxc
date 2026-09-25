@@ -138,6 +138,10 @@ hl.bind(MODZ .. " + W",         hl.dsp.exec_cmd("qutebrowser"))
 hl.bind(MODZ .. " + SHIFT + F", hl.dsp.exec_cmd("caja"))
 hl.bind(MODZ .. " + C",         hl.dsp.exec_cmd("~/.local/scripts/zinput &"))
 
+-- Voxtype push-to-talk (hold SUPER+ALT+V)
+hl.bind(MODZ .. " + ALT + V", hl.dsp.exec_cmd("voxtype record start"))
+hl.bind(MODZ .. " + ALT + V", hl.dsp.exec_cmd("voxtype record stop"), { release = true })
+
 -- Color picker
 hl.bind(MODZ .. " + ALT + P", hl.dsp.exec_cmd("pkill hyprpicker || hyprpicker | wl-copy"), { release = true })
 
