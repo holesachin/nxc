@@ -50,8 +50,10 @@ in
       prime = {
         offload.enable = true;
         offload.enableOffloadCmd = true;
-        amdgpuBusId = "PCI:06:00:0";
-        nvidiaBusId = "PCI:01:00:0";
+        # lspci 0000:06:00.0 / 0000:01:00.0, expressed in NixOS's
+        # decimal PRIME format (PCI:<bus>@<domain>:<device>:<function>).
+        amdgpuBusId = "PCI:6@0:0:0";
+        nvidiaBusId = "PCI:1@0:0:0";
       };
     };
   };

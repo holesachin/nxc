@@ -78,6 +78,7 @@
 		unstable.antigravity-cli
 		unstable.brave-origin
 		unstable.zeroclaw
+		unstable.vis
 		(inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.vulkan)
 		(inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.osd-gtk4)
 		uv
