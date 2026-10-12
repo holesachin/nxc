@@ -9,8 +9,8 @@ local VOLUME     = "~/.local/scripts/volume"
 local MON1 = "eDP-1"
 local MON2 = "HDMI-A-1"
 
-hl.monitor({ output = MON1, mode = "1920x1080@144.0",  position = "1841x1093", scale = 1.0 })
-hl.monitor({ output = MON2, mode = "1920x1080@74.97", position = "3761x1093", scale = 1.0, bitdepth = 10 })
+hl.monitor({ output = MON1, mode = "1920x1080@144.0",  position = "1920x1080", scale = 1.0 })
+hl.monitor({ output = MON2, mode = "1920x1080@74.97", position = "1920x0",    scale = 1.0, bitdepth = 10 })
 
 -- WORKSPACES --
 
