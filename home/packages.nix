@@ -51,8 +51,6 @@
 		nsc
 		nwg-displays
 		nwg-look
-		obsidian
-		pass-wayland
 		pcmanfm
 		pgcli
 		pgweb
@@ -77,10 +75,8 @@
 		unstable.codex
 		unstable.antigravity-cli
 		unstable.brave-origin
-		unstable.zeroclaw
-		unstable.vis
-		(inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.vulkan)
-		(inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.osd-gtk4)
+		# (inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.vulkan)
+		# (inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.osd-gtk4)
 		uv
 		wf-recorder
 		wiremix
@@ -94,7 +90,7 @@
 		zathuraPkgs.zathura_pdf_poppler
 		zed-editor
 		zoxide
-		(unstable.whisper-cpp.override { cudaSupport = true; })
+		# (unstable.whisper-cpp.override { cudaSupport = true; })
   ] ++ [
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];

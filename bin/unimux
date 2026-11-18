@@ -274,12 +274,10 @@ cmd_interactive() {
 	local selected type payload
 
 	selected="$(cmd_items | fzf \
-		--ansi \
+		--ansi --no-scrollbar --info=inline-right \
 		--delimiter='\t' \
 		--with-nth=1,2 \
-		--style=full \
-		--tmux='center,90%,50%' \
-		--info='inline-right' \
+		--tmux='center,70%,50%' \
 		--header="$header" \
 		--preview="$SCRIPT_PATH preview {3} {4}" \
 		--preview-window='right,65%' \
