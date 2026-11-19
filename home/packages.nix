@@ -78,6 +78,7 @@
 		# (inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.vulkan)
 		# (inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.osd-gtk4)
 		uv
+		waydroid-helper
 		wf-recorder
 		wiremix
 		wl-clipboard
