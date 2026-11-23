@@ -75,6 +75,7 @@
 		unstable.codex
 		unstable.antigravity-cli
 		unstable.brave-origin
+		unstable.handy
 		# (inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.vulkan)
 		# (inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.osd-gtk4)
 		uv

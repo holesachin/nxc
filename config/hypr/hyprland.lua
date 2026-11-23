@@ -138,6 +138,10 @@ hl.bind(MODZ .. " + W",         hl.dsp.exec_cmd("qutebrowser"))
 hl.bind(MODZ .. " + SHIFT + F", hl.dsp.exec_cmd("caja"))
 hl.bind(MODZ .. " + C",         hl.dsp.exec_cmd("~/.local/scripts/zinput &"))
 
+-- Handy push-to-talk (hold ALT + X)
+-- hl.bind("ALT + X", hl.dsp.exec_cmd("handy --toggle-transcription"))
+hl.bind("ALT + X", hl.dsp.exec_cmd("handy --toggle-transcription"), { release = true })
+
 -- Voxtype push-to-talk (hold SUPER+ALT+V)
 hl.bind(MODZ .. " + ALT + V", hl.dsp.exec_cmd("voxtype record start"))
 hl.bind(MODZ .. " + ALT + V", hl.dsp.exec_cmd("voxtype record stop"), { release = true })
