@@ -114,6 +114,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
 	-- hl.exec_cmd("pkill swaybg; swaybg --output " .. MON1 .. " --mode fit -i ~/.config/bg.png --output " .. MON2 .. " --mode fit -i ~/.config/bg2.png")
+	hl.exec_cmd("handy --start-hidden")
 end)
 
 -- hl.on("config.reloaded", function ()
@@ -138,9 +139,15 @@ hl.bind(MODZ .. " + W",         hl.dsp.exec_cmd("qutebrowser"))
 hl.bind(MODZ .. " + SHIFT + F", hl.dsp.exec_cmd("caja"))
 hl.bind(MODZ .. " + C",         hl.dsp.exec_cmd("~/.local/scripts/zinput &"))
 
--- Handy push-to-talk (hold ALT + X)
--- hl.bind("ALT + X", hl.dsp.exec_cmd("handy --toggle-transcription"))
-hl.bind("ALT + X", hl.dsp.exec_cmd("handy --toggle-transcription"), { release = true })
+-- Handy push-to-talk
+local function bind_press_hold(key, cmd)
+	hl.bind(key, hl.dsp.exec_cmd(cmd))
+	hl.bind(key, hl.dsp.exec_cmd(cmd), { release = true })
+end
+
+-- Handy push-to-talk
+bind_press_hold("Pause", "handy --toggle-transcription --toggle-post-process")
+hl.bind("SHIFT + Pause", hl.dsp.exec_cmd("handy --cancel")) -- Emergency cancel
 
 -- Voxtype push-to-talk (hold SUPER+ALT+V)
 hl.bind(MODZ .. " + ALT + V", hl.dsp.exec_cmd("voxtype record start"))

@@ -10,11 +10,11 @@
 		bat
 		brightnessctl
 		bun
-		bind
 		cliphist
 		cobra-cli
 		dash
 		fastfetch
+		firefox
 		fd
 		gh
 		glow
@@ -76,8 +76,7 @@
 		unstable.antigravity-cli
 		unstable.brave-origin
 		unstable.handy
-		# (inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.vulkan)
-		# (inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.osd-gtk4)
+		sherpa-onnx
 		uv
 		waydroid-helper
 		wf-recorder
@@ -92,7 +91,6 @@
 		zathuraPkgs.zathura_pdf_poppler
 		zed-editor
 		zoxide
-		# (unstable.whisper-cpp.override { cudaSupport = true; })
   ] ++ [
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];

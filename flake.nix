@@ -67,6 +67,29 @@
 				];
 			};
 
+			# Alternate desktop profile for the same machine, to slim down separately.
+			nixosConfigurations.zspace = nixpkgs.lib.nixosSystem {
+				inherit system;
+				specialArgs = { inherit inputs; };
+				modules = [
+					({ config, pkgs, ... }: {
+						nixpkgs.overlays = [ overlay-unstable ];
+					})
+
+					./hosts/zspace/default.nix
+
+					home-manager.nixosModules.home-manager {
+						home-manager.useGlobalPkgs = true;
+						home-manager.useUserPackages = true;
+						home-manager.users.sachin = import ./home/zspace.nix;
+						home-manager.backupFileExtension = "bak";
+						home-manager.extraSpecialArgs = {
+							inherit inputs;
+						};
+					}
+				];
+			};
+
 			# NixOS system configuration (hxpine - headless server)
 			nixosConfigurations.hxpine = nixpkgs.lib.nixosSystem {
 				inherit system;
