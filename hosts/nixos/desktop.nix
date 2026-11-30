@@ -71,8 +71,6 @@ in
 		firewall.allowedTCPPorts = [ 6443 2379 2380 ];
 	};
 
-	virtualisation.waydroid.enable = true;
-
 	environment.etc."NetworkManager/dnsmasq.d/dev.conf".text = ''
 		address=/snailsec.com/172.16.10.21
 	'';

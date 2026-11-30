@@ -15,13 +15,13 @@ hl.monitor({ output = MON2, mode = "1920x1080@74.97", position = "1920x0",    sc
 -- WORKSPACES --
 
 -- Match .conf: ws1/2 eDP, ws3-5 HDMI.
-hl.workspace_rule({ workspace = "1", monitor = MON1, default = true })
-hl.workspace_rule({ workspace = "2", monitor = MON1 })
-hl.workspace_rule({ workspace = "3", monitor = MON2, default = true })
-hl.workspace_rule({ workspace = "4", monitor = MON2 })
-hl.workspace_rule({ workspace = "5", monitor = MON2 })
-hl.workspace_rule({ workspace = "special:special", on_created_empty = "" })
--- hl.workspace_rule({ workspace = "special:special", on_created_empty = "scrcpy --render-driver=opengles2" })
+-- hl.workspace_rule({ workspace = "1", monitor = MON1, default = true })
+-- hl.workspace_rule({ workspace = "2", monitor = MON1 })
+-- hl.workspace_rule({ workspace = "3", monitor = MON2, default = true })
+-- hl.workspace_rule({ workspace = "4", monitor = MON2 })
+-- hl.workspace_rule({ workspace = "5", monitor = MON2 })
+-- hl.workspace_rule({ workspace = "special:special", on_created_empty = "" })
+hl.workspace_rule({ workspace = "special:special", on_created_empty = "scrcpy --render-driver=opengles2" })
 hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "21", on_created_empty = "", border_size = 0 })
 
 -- ENVIRONMENT VARIABLES

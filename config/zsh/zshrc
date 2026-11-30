@@ -39,7 +39,7 @@ preexec() { echo }
 
 # zsh promp
 # PS1="%F{green}%B%m%b%f %1~ - "
-PS1="%K{magenta}%F{black}%B %1~ %b%f%K{black} %k "
+PS1="%K{magenta}%F{black}%B %1~ %b%f%K{gray} %k "
 # PS1="%K{magenta}%F{black}%B $(grep '^ID=' /etc/os-release | cut -d'=' -f2):%1~ %b%f%K{black} %k "
 
 # load and initialise completion system

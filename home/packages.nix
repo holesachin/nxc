@@ -78,7 +78,6 @@
 		unstable.handy
 		sherpa-onnx
 		uv
-		waydroid-helper
 		wf-recorder
 		wiremix
 		wl-clipboard
