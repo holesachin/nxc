@@ -23,9 +23,6 @@
 		let
 			system = "x86_64-linux";
 
-			home = "${config.home.homeDirectory}";
-			nxc = "${home}/nxc";
-			
 			# Stable packages
 			pkgs = import nixpkgs {
 				inherit system;
@@ -51,13 +48,13 @@
 						nixpkgs.overlays = [ overlay-unstable ];
 					})
 					
-					"${nxc}"/hosts/nixos/default.nix
+					./hosts/nixos/default.nix
 					
 					# Home Manager integration
 					home-manager.nixosModules.home-manager {
 						home-manager.useGlobalPkgs = true;
 						home-manager.useUserPackages = true;
-						home-manager.users.sachin = import "${nxc}"/hosts/nixos/home/default.nix;
+						home-manager.users.sachin = import ./hosts/nixos/home/default.nix;
 						home-manager.backupFileExtension = "bak";
 						home-manager.extraSpecialArgs = { 
 							inherit inputs;
@@ -71,7 +68,7 @@
 				inherit system;
 				specialArgs = { inherit inputs; };
 				modules = [ 
-					"${nxc}"/hosts/hxpine/default.nix
+					./hosts/hxpine/default.nix
 				];
 			};
 
@@ -84,7 +81,7 @@
 					({ config, pkgs, ... }: { 
 						nixpkgs.overlays = [ overlay-unstable ];
 					})
-					"${nxc}"/hosts/nixos/home/default.nix
+					./hosts/nixos/home/default.nix
 				];
 			};
 
