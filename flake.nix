@@ -12,10 +12,6 @@
 		zen-browser.url = "github:youwen5/zen-browser-flake";
 		zen-browser.inputs.nixpkgs.follows = "nixpkgs";
 
-		# Voxtype: Vulkan Whisper build and GTK4 OSD
-		voxtype.url = "github:peteonrails/voxtype/v1.0.1";
-		voxtype.inputs.nixpkgs.follows = "nixpkgs-unstable";
-		
 		# Home Manager
 		home-manager = {
 			url = "github:nix-community/home-manager/release-26.05";
@@ -26,6 +22,9 @@
 	outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, zen-browser, ... } @ inputs:
 		let
 			system = "x86_64-linux";
+
+			home = "${config.home.homeDirectory}";
+			nxc = "${home}/nxc";
 			
 			# Stable packages
 			pkgs = import nixpkgs {
@@ -52,38 +51,15 @@
 						nixpkgs.overlays = [ overlay-unstable ];
 					})
 					
-					/home/sachin/nxc/hosts/nixos/default.nix
+					"${nxc}"/hosts/nixos/default.nix
 					
 					# Home Manager integration
 					home-manager.nixosModules.home-manager {
 						home-manager.useGlobalPkgs = true;
 						home-manager.useUserPackages = true;
-						home-manager.users.sachin = import /home/sachin/nxc/home/default.nix;
+						home-manager.users.sachin = import "${nxc}"/hosts/nixos/home/default.nix;
 						home-manager.backupFileExtension = "bak";
 						home-manager.extraSpecialArgs = { 
-							inherit inputs;
-						};
-					}
-				];
-			};
-
-			# Alternate desktop profile for the same machine, to slim down separately.
-			nixosConfigurations.zspace = nixpkgs.lib.nixosSystem {
-				inherit system;
-				specialArgs = { inherit inputs; };
-				modules = [
-					({ config, pkgs, ... }: {
-						nixpkgs.overlays = [ overlay-unstable ];
-					})
-
-					./hosts/zspace/default.nix
-
-					home-manager.nixosModules.home-manager {
-						home-manager.useGlobalPkgs = true;
-						home-manager.useUserPackages = true;
-						home-manager.users.sachin = import ./home/zspace.nix;
-						home-manager.backupFileExtension = "bak";
-						home-manager.extraSpecialArgs = {
 							inherit inputs;
 						};
 					}
@@ -95,7 +71,7 @@
 				inherit system;
 				specialArgs = { inherit inputs; };
 				modules = [ 
-					/home/sachin/nxc/hosts/hxpine/default.nix
+					"${nxc}"/hosts/hxpine/default.nix
 				];
 			};
 
@@ -108,7 +84,7 @@
 					({ config, pkgs, ... }: { 
 						nixpkgs.overlays = [ overlay-unstable ];
 					})
-					/home/sachin/nxc/home/default.nix
+					"${nxc}"/hosts/nixos/home/default.nix
 				];
 			};
 

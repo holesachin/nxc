@@ -3,7 +3,7 @@
 let 
 	home = "${config.home.homeDirectory}";
 	nxc = "${home}/nxc";
-	dotfiles = "${nxc}/config";
+	dotfiles = "${nxc}/hosts/nixos/config";
 	scripts = "${nxc}/bin";
 	create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
 	configs = {
