@@ -103,30 +103,8 @@ in
 
 	programs.nix-ld.enable = true;
 
-	# DWL
-	# programs.dwl = {
-	# 	enable = true;
-	# 	package = pkgs.dwl.overrideAttrs (oldAttrs: {
-	# 		src = ../../config/dwl;
-	#
-	# 		buildInputs = with pkgs; [
-	# 			wlroots_0_19
-	# 			wayland
-	# 			wayland-protocols
-	# 			libinput
-	# 			libxkbcommon
-	# 			pixman
-	# 			libglvnd
-	# 		] ++ (oldAttrs.buildInputs or []);
-	# 	});
-	# };
-
-	# Xorg (Fallback)
-	services.xserver = {
-		enable = true;
-		autorun = false;
-		videoDrivers = [ "amdgpu" "nvidia" ];
-	};
+	# NVIDIA driver for Wayland (Xorg itself stays disabled)
+	services.xserver.videoDrivers = [ "amdgpu" "nvidia" ];
 
 	# XDG Portal
 	xdg.portal = {
@@ -283,7 +261,6 @@ in
 		};
 
 		# Applications
-		# firefox.enable = true;
 		mtr.enable = true;
 
 		obs-studio = {

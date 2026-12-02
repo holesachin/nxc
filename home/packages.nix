@@ -69,7 +69,7 @@
 		trash-cli
 		typescript-language-server
 		unstable.ghostty
-		unstable.lmstudio
+		# unstable.lmstudio
 		unstable.mango
 		unstable.opencode
 		unstable.codex
