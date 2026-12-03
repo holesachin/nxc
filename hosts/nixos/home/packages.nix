@@ -4,7 +4,7 @@
   home.packages = with pkgs; [
 		acpi
 		alacritty
-		# android-studio
+		android-studio
 		android-tools
 		aria2
 		bat
