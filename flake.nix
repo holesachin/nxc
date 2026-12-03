@@ -63,17 +63,7 @@
 				];
 			};
 
-			# NixOS system configuration (hxpine - headless server)
-			nixosConfigurations.hxpine = nixpkgs.lib.nixosSystem {
-				inherit system;
-				specialArgs = { inherit inputs; };
-				modules = [ 
-					./hosts/hxpine/default.nix
-				];
-			};
-
-			# Standalone Home Manager configuration (optional)
-			# Useful for non-NixOS systems or testing
+			# Standalone Home Manager configuration (hosts:nixos)
 			homeConfigurations.sachin = home-manager.lib.homeManagerConfiguration {
 				pkgs = pkgs;
 				extraSpecialArgs = { inherit inputs; };
@@ -82,6 +72,15 @@
 						nixpkgs.overlays = [ overlay-unstable ];
 					})
 					./hosts/nixos/home/default.nix
+				];
+			};
+
+			# NixOS system configuration (hxpine - headless server)
+			nixosConfigurations.hxome = nixpkgs.lib.nixosSystem {
+				inherit system;
+				specialArgs = { inherit inputs; };
+				modules = [ 
+					./hosts/hxome/default.nix
 				];
 			};
 
