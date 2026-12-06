@@ -56,16 +56,11 @@ return {
 			require("tokyonight").setup({
 				style = "night",
 				transparent = true,
-				terminal_colors = true,
 				styles = {
-					comments = { italic = true },
-					keywords = { italic = true },
-					functions = {},
-					variables = {},
-					sidebars = "dark",
-					floats = "dark",
-				},
-			})
+					sidebars = "transparent",
+					floats = "transparent",
+				}
+		  })
 
 			on_highlights = function(highlights, colors)
 				-- Global UI

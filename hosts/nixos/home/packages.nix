@@ -4,35 +4,32 @@
   home.packages = with pkgs; [
 		acpi
 		alacritty
-		android-studio
+		# android-studio
 		android-tools
-		aria2
+		# aria2
 		bat
 		brightnessctl
-		bun
-		cliphist
-		cobra-cli
+		# bun
+		# cliphist
+		# cobra-cli
 		dash
 		fastfetch
-		firefox
+		# firefox
 		fd
-		gh
-		glow
-		gnome-disk-utility
+		# gh
+		# gnome-disk-utility
 		go
 		gopls
-		gparted
-		gum
+		# gparted
+		# gum
 		hyprpicker
 		hyprshot
 		imagemagick
 		impala  
-		unstable.rtk
 		jujutsu
 		jjui
 		k9s
 		kitty
-		kubectl
 		lazygit
 		lf
 		libsForQt5.qt5ct
@@ -42,13 +39,10 @@
 		lua53Packages.luarocks
 		caja
 		mpv
-		nats-server
-		natscli
 		nil
 		noctalia
 		nixpkgs-fmt
 		nodejs
-		nsc
 		nwg-displays
 		nwg-look
 		pcmanfm
@@ -57,26 +51,23 @@
 		pnpm
 		pulsemixer
 		python314
-		quickshell
 		ripgrep
 		rofi
 		scrcpy
-		slurp
 		sqlc
 		swayimg
 		static-web-server
 		tmux
 		trash-cli
 		typescript-language-server
-		unstable.ghostty
+		# unstable.ghostty
 		# unstable.lmstudio
-		unstable.mango
+		# unstable.mango
 		unstable.opencode
 		unstable.codex
 		unstable.antigravity-cli
 		unstable.brave-origin
 		unstable.handy
-		sherpa-onnx
 		uv
 		waypipe
 		wf-recorder
@@ -85,7 +76,6 @@
 		wlr-randr
 		wireguard-tools
 		xmlstarlet
-		yarn
 		yt-dlp
 		zathura
 		zathuraPkgs.zathura_pdf_poppler

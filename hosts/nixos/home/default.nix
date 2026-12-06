@@ -30,10 +30,11 @@ in
 
 	home.username = "sachin";
 	home.homeDirectory = "/home/sachin";
-	home.stateVersion = "26.05";
+	home.stateVersion = "26.11";
 	programs.home-manager.enable = true;
 
 	home.pointerCursor = {
+		enable = true;
 		gtk.enable = true;
 		x11.enable = true;
 		package = pkgs.bibata-cursors;

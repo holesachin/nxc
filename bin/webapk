@@ -5,7 +5,7 @@ APP_DIR_SYSTEM="$HOME/.local/share/applications"
 
 mkdir -p "$WEBAPP_DIR"
 
-BROWSER="google-chrome"
+BROWSER="brave-origin"
 PROFILE=""
 
 usage() {

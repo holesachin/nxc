@@ -2,7 +2,7 @@
 
 {
 	environment.systemPackages = with pkgs; [
-		(unstable.llama-cpp.override { cudaSupport = true; })
+		# (unstable.llama-cpp.override { cudaSupport = true; })
 
 		brightnessctl
 		cmake
@@ -20,8 +20,8 @@
 		inotify-info
 		inotify-tools
 		jq
-		libsForQt5.qt5.qtgraphicaleffects
-		libsForQt5.qt5.qtquickcontrols
+		qt5.qtgraphicaleffects
+		qt5.qtquickcontrols
 		lsof
 		nbfc-linux 
 		ncdu

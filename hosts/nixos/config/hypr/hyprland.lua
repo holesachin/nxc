@@ -3,6 +3,7 @@ local MODZ = "SUPER"
 
 -- Shell-side vars (lua substitutes at bind time; sh sees literal path).
 local VOLUME     = "~/.local/scripts/volume"
+local ARCHVM     = "waypipe -n ssh sachin@192.168.122.78"
 
 -- MONITORS --
 
@@ -162,6 +163,8 @@ hl.bind(MODZ .. " + R",         hl.dsp.exec_cmd("pkill rofi || rofi -show run"),
 hl.bind(MODZ .. " + V",         hl.dsp.exec_cmd("pkill rofi || cliphist list | rofi -dmenu -theme ~/.config/rofi/config.rasi -display-columns 2 | cliphist decode | wl-copy"), { release = true })
 hl.bind(MODZ .. " + B",             hl.dsp.exec_cmd("pkill rofi || rofi-bluetooth"), { release = true })
 hl.bind(MODZ .. " + SHIFT + ALT + B", hl.dsp.exec_cmd("pkill waybar || waybar &"),   { release = true }) -- waybar moved (B taken)
+
+hl.bind("ALT + D", hl.dsp.exec_cmd(ARCHVM .. " rofi -show drun"), { release = true })
 
 -- Terminal apps
 hl.bind(MODZ .. " + SHIFT + C", hl.dsp.exec_cmd("pkill ncmpcpp   || alacritty -t ' Music Player - ncmpcpp ' --class float -e ncmpcpp"))

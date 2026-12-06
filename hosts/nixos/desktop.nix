@@ -46,6 +46,9 @@ in
 				finegrained = true;
 			};
 
+			# Kernel module parameters (written to /etc/modprobe.d).
+			moduleParams.nvidia.NVreg_TemporaryFilePath = "/var/tmp";
+
 			# Hybrid GPU (PRIME)
 			prime = {
 				offload.enable = true;
@@ -201,7 +204,7 @@ in
 	# zRAM - Compressed swap in RAM
 	zramSwap = {
 		enable = true;
-		memoryPercent = 30; # Use up to 50% of RAM for zram
+		memoryPercent = 30; # Use up to 30% of RAM for zram
 	};
 
 	## PROCESS / RESOURCE GUARDRAILS
@@ -220,9 +223,8 @@ in
 		};
 
 		# RLIMIT_NPROC for services started by the user manager.
-		user.extraConfig = ''
-			DefaultLimitNPROC=4096
-		'';
+		# systemd.user.extraConfig was removed in 26.11; use structured settings.
+		# user.settings.Manager.DefaultLimitNPROC = 4096;
 	};
 
 	# Applies to the graphical session started by greetd (pam_limits).
@@ -246,7 +248,7 @@ in
 	## USER CONFIGURATION
 	users.users.sachin = {
 		isNormalUser = true;
-		extraGroups = [ "networkmanager" "wheel" "docker" "video" "audio" "docker" ];
+		extraGroups = [ "networkmanager" "wheel" "docker" "video" "audio" ];
 		shell = pkgs.zsh;
 	};
 
@@ -315,7 +317,12 @@ in
 	users.groups.libvirtd.members = [ "${user}" ];
 
 	## SECURITY
-	security.polkit.enable = true;
+	security.polkit = {
+		enable = true;
+		# 26.11 made the setuid pkexec wrapper opt-in. Restore it so GUI
+		# tools that call pkexec (e.g. gparted) keep working.
+		enablePkexecWrapper = true;
+	};
 	services.gnome.gnome-keyring.enable = true;
 
 	# NBFC Config
@@ -350,13 +357,11 @@ in
 
 		# Latency-aware CPU scheduler (sched-ext). Keeps the desktop responsive
 		# when a heavy task is runnable; falls back to EEVDF if it exits.
-		scx = {
-			enable = true;
-			scheduler = "scx_lavd";
-		};
-
-		hyprwhspr-rs.enable = true;
-		hyprwhspr-rs.package = pkgs.unstable.hyprwhspr-rs;
+		# The old services.scx module was removed in 26.11.
+		# scx-loader = {
+		# 	enable = true;
+		# 	config.default_sched = "scx_lavd";
+		# };
 
 		# System Maintenance
 		fstrim.enable = true;

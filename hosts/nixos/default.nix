@@ -11,11 +11,12 @@
 	boot = {
 		kernelParams = [
 			"amdgpu.gttsize=3072"
-			"nvidia.NVreg_TemporaryFilePath=/var/tmp"
 			"btusb.enable_autosuspend=n"
-		];		loader = {
+		];
+		loader = {
 			efi.canTouchEfiVariables = true;
-			efi.efiSysMountPoint = "/boot/efi";
+			# ESP is mounted at /boot (see hardware-configuration.nix).
+			efi.efiSysMountPoint = "/boot";
 			timeout = 5;
 			grub.enable = false;
 			systemd-boot = {
@@ -26,33 +27,31 @@
 	};
 
 	## NIX CONFIGURATION
-	nix = {
-		optimise = {
-			automatic = true;
-			dates = [ "weekly" ];
-		};
-		gc = {
-			automatic = true;
-			dates = "weekly";
-			options = "--delete-older-than 30d";
-		};
-		settings = {
-			experimental-features = [ "nix-command" "flakes" ];
-			auto-optimise-store = true;
+	nix.optimise = {
+		automatic = true;
+		dates = [ "weekly" ];
+	};
+	nix.gc = {
+		automatic = true;
+		dates = "weekly";
+		options = "--delete-older-than 30d";
+	};
+	nix.settings = {
+		experimental-features = [ "nix-command" "flakes" ];
+		auto-optimise-store = true;
 
-			# Automatic cleanup when disk space is low
-			max-free = 20 * 1024 * 1024 * 1024; # Keep 5GB free
-			min-free = 10 * 1024 * 1024 * 1024; # Trigger cleanup at 1GB
+		# Automatic cleanup when disk space is low
+		max-free = 20 * 1024 * 1024 * 1024; # Keep 20 GiB free
+		min-free = 10 * 1024 * 1024 * 1024; # Trigger cleanup at 10 GiB free
 
-				substituters = [
-				"https://cache.nixos.org"
-				"https://nix-community.cachix.org"
-				];
-			trusted-public-keys = [
-				"cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-				"nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-			];
-		};
+		substituters = [
+			"https://cache.nixos.org"
+			"https://nix-community.cachix.org"
+		];
+		trusted-public-keys = [
+			"cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+			"nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+		];
 	};
 
 	nixpkgs.config.allowUnfree = true;
@@ -65,5 +64,5 @@
 		] + ":/run/opengl-driver/lib";
 
 	## SYSTEM VERSION
-	system.stateVersion = "25.11";
+	system.stateVersion = "26.11";
 }
