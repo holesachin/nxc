@@ -78,6 +78,7 @@
 		unstable.handy
 		sherpa-onnx
 		uv
+		waypipe
 		wf-recorder
 		wiremix
 		wl-clipboard
