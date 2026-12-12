@@ -22,8 +22,14 @@ hl.monitor({ output = MON2, mode = "1920x1080@74.97", position = "1920x0",    sc
 -- hl.workspace_rule({ workspace = "4", monitor = MON2 })
 -- hl.workspace_rule({ workspace = "5", monitor = MON2 })
 -- hl.workspace_rule({ workspace = "special:special", on_created_empty = "" })
-hl.workspace_rule({ workspace = "special:special", on_created_empty = "scrcpy --render-driver=opengles2" })
-hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "21", on_created_empty = "", border_size = 0 })
+hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "21", border_size = 0 })
+
+-- Launch scrcpy the first time the empty special:special workspace is created.
+hl.on("workspace.created", function(ws)
+	if ws.name == "special:special" and ws.is_empty then
+		hl.exec_cmd("scrcpy --render-driver=opengles2")
+	end
+end)
 
 -- ENVIRONMENT VARIABLES
 
