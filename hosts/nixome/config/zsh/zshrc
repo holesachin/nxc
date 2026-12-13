@@ -1,0 +1,101 @@
+#
+#
+
+# path
+export PATH="${PATH}:${HOME}/go/bin:${HOME}/.local/xbin"
+export FZF_DEFAULT_OPTS="--style=full --algo=v2 --no-scrollbar --no-border --info=hidden --gutter=' ' --preview-window='top,20%,wrap'"
+
+# zinit
+ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
+[ ! -d $ZINIT_HOME ] && mkdir -p "$(dirname $ZINIT_HOME)"
+[ ! -d $ZINIT_HOME/.git ] && git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
+source "${ZINIT_HOME}/zinit.zsh"
+
+# plugins
+zinit light zsh-users/zsh-autosuggestions
+zinit light zdharma-continuum/fast-syntax-highlighting
+zinit light MichaelAquilina/zsh-you-should-use
+
+# android studio
+export ANDROID_HOME=$HOME/Android/Sdk
+export PATH=$PATH:$ANDROID_HOME/emulator
+export PATH=$PATH:$ANDROID_HOME/platform-tools
+export PATH=$PATH:/opt/android-studio/bin
+export CAPACITOR_ANDROID_STUDIO_PATH=/etc/profiles/per-user/sachin/bin/android-studio
+
+# general alias
+alias t="tmux new -As ${HOST}"
+alias jj='jj --no-pager'
+
+export CLAUDE_BIN="$HOME/.claude/bin"
+csend() { tmux send-keys -t "#{@pane_name=$1}" "${*:2}" Enter; }
+
+precmd() {
+  printf "\033[%d;1H" "$LINES"
+	echo
+}
+
+preexec() { echo }
+
+# zsh promp
+# PS1="%F{green}%B%m%b%f %1~ - "
+PS1="%K{magenta}%F{black}%B %1~ %b%f%K{gray} %k "
+# PS1="%K{magenta}%F{black}%B $(grep '^ID=' /etc/os-release | cut -d'=' -f2):%1~ %b%f%K{black} %k "
+
+# load and initialise completion system
+autoload -Uz compinit
+compinit -d ~/.cache/zcompdump
+
+# fzf completion
+if [[ -o interactive ]]; then
+  source <(fzf --zsh)
+fi
+
+# zinit
+autoload -Uz _zinit
+(( ${+_comps} )) && _comps[zinit]=_zinit
+
+# exercism completion
+# source <( exercism completion zsh)
+
+# tailscale completion
+source <(tailscale completion zsh)
+
+# set zsh key
+bindkey -v
+
+# zoxide
+eval "$(zoxide init zsh)"
+
+# bun completions
+[ -s "/home/sachin/.bun/_bun" ] && source "/home/sachin/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+# pnpm
+export PNPM_HOME="/home/sachin/.local/share/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
+
+
+# opencode
+export PATH=/home/sachin/.opencode/bin:$PATH
+# Load secrets from .secrets.env if it exists
+if [[ -f ~/.config/secrets/.secrets.env ]]; then
+  source ~/.config/secrets/.secrets.env
+fi
+
+# agentmemory: expose only client connection settings to agent processes.
+# Do not source the full file: it contains the dummy OpenAI key used by llama.cpp embeddings.
+if [[ -r "$HOME/.agentmemory/.env" ]]; then
+  export AGENTMEMORY_URL="$(awk -F= '$1 == "AGENTMEMORY_URL" {sub(/^[^=]*=/, ""); print; exit}' "$HOME/.agentmemory/.env")"
+  export AGENTMEMORY_SECRET="$(awk -F= '$1 == "AGENTMEMORY_SECRET" {sub(/^[^=]*=/, ""); print; exit}' "$HOME/.agentmemory/.env")"
+fi
+
+# Added by codebase-memory-mcp install
+export PATH="/home/sachin/.local/bin:$PATH"

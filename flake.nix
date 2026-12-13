@@ -75,12 +75,23 @@
 				];
 			};
 
-			# NixOS system configuration (hxpine - headless server)
-			nixosConfigurations.hxome = nixpkgs.lib.nixosSystem {
+			# NixOS system configuration (nixome - laptop)
+			nixosConfigurations.nixome = nixpkgs.lib.nixosSystem {
 				inherit system;
 				specialArgs = { inherit inputs; };
 				modules = [ 
-					./hosts/hxome/default.nix
+					./hosts/nixome/default.nix
+
+					# Home Manager integration
+					home-manager.nixosModules.home-manager {
+						home-manager.useGlobalPkgs = true;
+						home-manager.useUserPackages = true;
+						home-manager.users.sachin = import ./hosts/nixome/home/default.nix;
+						home-manager.backupFileExtension = "bak";
+						home-manager.extraSpecialArgs = { 
+							inherit inputs;
+						};
+					}
 				];
 			};
 

@@ -40,6 +40,9 @@
 		experimental-features = [ "nix-command" "flakes" ];
 		auto-optimise-store = true;
 
+		# Allow wheel users to deploy locally-built (unsigned) paths here
+		trusted-users = [ "root" "@wheel" ];
+
 		# Automatic cleanup when disk space is low
 		max-free = 20 * 1024 * 1024 * 1024; # Keep 20 GiB free
 		min-free = 10 * 1024 * 1024 * 1024; # Trigger cleanup at 10 GiB free

@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This repository is a NixOS/Home Manager flake. Machine-specific system modules live in `hosts/nixos/` (desktop) and `hosts/hxpine/` (headless server), with hardware and package modules alongside each host. User-level packages and Home Manager settings are in `home/`. Application dotfiles are grouped under `config/`, and executable shell utilities are in `bin/`. Investigations and operational notes belong in `docs/`; `flake.nix` and `flake.lock` define the available configurations and pinned inputs.
+This repository is a NixOS/Home Manager flake. Machine-specific system modules live in `hosts/nixos/` (desktop) and `hosts/nixome/` (laptop), with hardware and package modules alongside each host. User-level packages and Home Manager settings are in `home/`. Application dotfiles are grouped under `config/`, and executable shell utilities are in `bin/`. Investigations and operational notes belong in `docs/`; `flake.nix` and `flake.lock` define the available configurations and pinned inputs.
 
 ## Build, Test, and Development Commands
 
@@ -11,7 +11,7 @@ Run commands from the repository root:
 - `nix flake check` evaluates the flake outputs and catches Nix errors.
 - `nix fmt` formats Nix files with the flake’s `nixpkgs-fmt` formatter.
 - `sudo nixos-rebuild switch --impure --flake .#nixos` builds and activates the desktop system.
-- `sudo nixos-rebuild switch --impure --flake .#hxpine` builds and activates the headless profile.
+- `sudo nixos-rebuild switch --impure --flake .#nixome` builds and activates the laptop profile.
 - `nixos-rebuild list-generations` lists installed system generations before rollback or cleanup.
 
 Prefer `nix build .#nixosConfigurations.<name>.config.system.build.toplevel` when you need a build-only validation without switching the running system.

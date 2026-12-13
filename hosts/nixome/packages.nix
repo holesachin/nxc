@@ -5,12 +5,13 @@
 	environment.systemPackages = with pkgs; [
 		neovim
 		git
-		htop
+		# htop
 		tmux
 		wget
 		waypipe
 		alacritty
 		rsync
+		home-manager
 	];
 
 }
