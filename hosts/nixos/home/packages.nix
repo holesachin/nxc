@@ -6,22 +6,16 @@
 		alacritty
 		# android-studio
 		android-tools
-		# aria2
+		aria2
 		bat
 		brightnessctl
-		# bun
-		# cliphist
-		# cobra-cli
+		bun
+		cobra-cli
 		dash
 		fastfetch
-		# firefox
 		fd
-		# gh
-		# gnome-disk-utility
 		go
 		gopls
-		# gparted
-		# gum
 		hyprpicker
 		hyprshot
 		imagemagick
@@ -39,6 +33,7 @@
 		lua53Packages.luarocks
 		caja
 		mpv
+		neovide
 		nil
 		noctalia
 		nixpkgs-fmt
@@ -60,9 +55,6 @@
 		tmux
 		trash-cli
 		typescript-language-server
-		# unstable.ghostty
-		# unstable.lmstudio
-		# unstable.mango
 		unstable.opencode
 		unstable.codex
 		unstable.antigravity-cli

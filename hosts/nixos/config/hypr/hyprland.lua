@@ -142,7 +142,7 @@ hl.bind(MODZ .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 -- Applications
 hl.bind(MODZ .. " + RETURN",    hl.dsp.exec_cmd("alacritty --title ATx -e tmux new -As nixos"))
 hl.bind(MODZ .. " + SHIFT + W", hl.dsp.exec_cmd("zen"))
-hl.bind(MODZ .. " + W",         hl.dsp.exec_cmd("qutebrowser"))
+hl.bind(MODZ .. " + W",         hl.dsp.exec_cmd("brave-origin"))
 hl.bind(MODZ .. " + SHIFT + F", hl.dsp.exec_cmd("caja"))
 hl.bind(MODZ .. " + C",         hl.dsp.exec_cmd("~/.local/scripts/zinput &"))
 
@@ -186,9 +186,10 @@ hl.bind(MODZ .. " + SHIFT + S",     hl.dsp.window.move({ workspace = "special:sc
 hl.bind(MODZ .. " + SHIFT + RETURN", hl.dsp.workspace.toggle_special("special"))
 
 -- Screenshot
-hl.bind("Print",                     hl.dsp.exec_cmd("hyprshot -m output -o $HOME/pix/shots -f shot:$(date +%I%N%d%m%Y).png"))
-hl.bind(MODZ .. " + Print",        hl.dsp.exec_cmd("hyprshot -m region -o $HOME/pix/shots -f shot:$(date +%I%N%d%m%Y).png"))
-hl.bind(MODZ .. " + SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m window -o $HOME/pix/shots -f shot:$(date +%I%N%d%m%Y).png"))
+hl.bind("Print",                    hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen"))
+hl.bind(MODZ .. " + Print",         hl.dsp.exec_cmd("noctalia msg screenshot-region"))
+hl.bind(MODZ .. " + SHIFT + Print", hl.dsp.exec_cmd("noctalia msg screenshot-window"))
+hl.bind(MODZ .. " + ALT + Print",   hl.dsp.exec_cmd("noctalia msg screenshot-annotate"))
 
 -- Media: audio
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(VOLUME .. " inc"),  { locked = true, repeating = true })
