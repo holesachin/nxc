@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BROWSER_ZEN="zen"
-BROWSER_ZEN_CLASS="zen"
-BROWSER_QB="qutebrowser"
-BROWSER_QB_CLASS="org.qutebrowser.qutebrowser"
+BROWSER="brave-origin"
 
 ROFI_THEME="${ROFI_THEME:-$HOME/.config/rofi/zinput.rasi}"
 
@@ -28,27 +25,26 @@ urlencode() {
 }
 
 launch() {
-	local class="$1"; shift
-	"$@" &>/dev/null &
+	"$BROWSER" --app="$@" &>/dev/null &
 	disown
 	sleep 0.1
-	hyprctl dispatch focuswindow "class:$class" &>/dev/null || true
+	hyprctl dispatch focuswindow "class:$BROWSER" &>/dev/null || true
 }
 
 search() {
 	local q; q="$(urlencode "$1")"
-	launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --new-tab "https://www.google.com/search?q=${q}"
+	launch "https://www.google.com/search?q=${q}"
 }
 
 provider() {
 	local q; q="$(urlencode "$2")"
-	launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --new-tab "${PROVIDERS[$1]//%s/$q}"
+	launch "${PROVIDERS[$1]//%s/$q}"
 }
 
 open_smart() {
 	case "$1" in
-		http://*|https://*) launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --new-tab "$1" ;;
-		www.*)              launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --new-tab "https://$1" ;;
+		http://*|https://*) launch "$1" ;;
+		www.*)              launch "https://$1" ;;
 		*)
 			if [[ -e "$1" ]]; then
 				xdg-open "$1" &>/dev/null & disown
@@ -62,9 +58,9 @@ open_smart() {
 private_search() {
 	local q="$1"
 	case "$q" in
-		http://*|https://*) launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --private-window "$q" ;;
-		www.*)              launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --private-window "https://$q" ;;
-		*)                  launch "$BROWSER_ZEN_CLASS" "$BROWSER_ZEN" --private-window "https://www.google.com/search?q=$(urlencode "$q")" ;;
+		http://*|https://*) launch --incognito "$q" ;;
+		www.*)              launch --incognito "https://$q" ;;
+		*)                  launch --incognito "https://www.google.com/search?q=$(urlencode "$q")" ;;
 	esac
 }
 
@@ -83,7 +79,6 @@ main() {
 
 	case "$first" in
 		"gp")  [[ -n "$rest" ]] && private_search "$rest" ;;
-		"qt")  [[ -n "$rest" ]] && launch "$BROWSER_QB_CLASS" "$BROWSER_QB" ":open $rest" ;;
 		"w")   open_smart "$query" ;;
 		*)		 echo "$query"
 	esac
@@ -98,7 +93,7 @@ elif command -v xclip &>/dev/null; then
 fi
 
 query="$(rofi -dmenu -theme "$ROFI_THEME" \
-	-mesg "gg Google  yt YouTube  nx NixPkgs  qt Qutebrowser  chat ChatGPT  gp Private"
+	-mesg "gg Google  yt YouTube  nx NixPkgs  chat ChatGPT  gp Private"
 )"
 
 [[ -z "$query" ]] && exit 0

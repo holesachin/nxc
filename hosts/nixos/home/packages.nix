@@ -61,7 +61,10 @@
 		unstable.brave-origin
 		unstable.handy
 		uv
+		webkitgtk_6_0 
+		gtk4
 		waypipe
+		wails3
 		wf-recorder
 		wiremix
 		wl-clipboard

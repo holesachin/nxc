@@ -36,5 +36,6 @@
 		wget
 		tree
 		zip
+		pkg-config
 	];
 }
