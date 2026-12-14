@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This repository is a NixOS/Home Manager flake. Machine-specific system modules live in `hosts/nixos/` (desktop) and `hosts/nixome/` (laptop), with hardware and package modules alongside each host. User-level packages and Home Manager settings are in `home/`. Application dotfiles are grouped under `config/`, and executable shell utilities are in `bin/`. Investigations and operational notes belong in `docs/`; `flake.nix` and `flake.lock` define the available configurations and pinned inputs.
+This repository is a single-host NixOS/Home Manager flake. System modules live in `system/`, user packages and Home Manager settings live in `home/`, and application dotfiles are grouped under `home/config/`. Executable shell utilities are in `bin/`. Investigations and operational notes belong in `docs/`; `flake.nix` and `flake.lock` define the available configuration and pinned inputs.
 
 ## Build, Test, and Development Commands
 
@@ -10,15 +10,14 @@ Run commands from the repository root:
 
 - `nix flake check` evaluates the flake outputs and catches Nix errors.
 - `nix fmt` formats Nix files with the flake’s `nixpkgs-fmt` formatter.
-- `sudo nixos-rebuild switch --impure --flake .#nixos` builds and activates the desktop system.
-- `sudo nixos-rebuild switch --impure --flake .#nixome` builds and activates the laptop profile.
+- `sudo nixos-rebuild switch --impure --flake .#nixos` builds and activates the system.
 - `nixos-rebuild list-generations` lists installed system generations before rollback or cleanup.
 
 Prefer `nix build .#nixosConfigurations.<name>.config.system.build.toplevel` when you need a build-only validation without switching the running system.
 
 ## Coding Style & Naming Conventions
 
-Use two-space indentation for new Nix and Lua code, keep shell scripts POSIX-compatible unless Bash features are required, and preserve each file’s existing style when editing legacy sections. Use lowercase, descriptive filenames; host modules use names such as `hardware.nix`, `packages.nix`, and `default.nix`. Keep reusable settings in modules rather than duplicating them across host profiles.
+Use two-space indentation for new Nix and Lua code, keep shell scripts POSIX-compatible unless Bash features are required, and preserve each file’s existing style when editing legacy sections. Use lowercase, descriptive filenames; system modules use names such as `hardware.nix`, `packages.nix`, and `default.nix`.
 
 ## Testing Guidelines
 

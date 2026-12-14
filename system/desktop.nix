@@ -68,15 +68,10 @@ in
 		networkmanager = {
 			enable = true;
 			wifi.powersave = true;
-			dns = "dnsmasq";
 		};
 		firewall.enable = false;
 		firewall.allowedTCPPorts = [ 6443 2379 2380 ];
 	};
-
-	environment.etc."NetworkManager/dnsmasq.d/dev.conf".text = ''
-		address=/snailsec.com/172.16.10.21
-	'';
 
 	## LOCALIZATION
 	time.timeZone = "Asia/Kolkata";
@@ -148,11 +143,7 @@ in
 	environment.shellAliases = {
 		vim = "nvim";
 		vi = "nvim";
-		nixup = "
-		sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +3
-		sudo nix-collect-garbage
-		sudo nixos-rebuild switch --impure --flake ~/nxc#nixos
-			";
+		nixup = "sudo nixos-rebuild switch --impure --flake ~/nxc#nixos";
 		hmup = "home-manager switch --impure --flake ~/nxc#sachin";
 		arch = "distrobox enter arch -- ";
 	};
@@ -248,7 +239,7 @@ in
 	## USER CONFIGURATION
 	users.users.sachin = {
 		isNormalUser = true;
-		extraGroups = [ "networkmanager" "wheel" "docker" "video" "audio" ];
+		extraGroups = [ "networkmanager" "wheel" "podman" "video" "audio" ];
 		shell = pkgs.zsh;
 	};
 
@@ -302,11 +293,11 @@ in
 	};
 
 	## VIRTUALIZATION
-	virtualisation.docker = {
+	virtualisation.podman = {
 		enable = true;
-		enableOnBoot = false;
-		package = pkgs.unstable.docker;
-		daemon.settings.data-root = "/home/docker";
+		dockerCompat = true;
+		dockerSocket.enable = true;
+		defaultNetwork.settings.dns_enabled = true;
 	};
 
 	virtualisation.libvirtd = {
@@ -326,7 +317,7 @@ in
 	services.gnome.gnome-keyring.enable = true;
 
 	# NBFC Config
-	environment.etc."nbfc/victus-reactive.json".source = ./config/nbfc/victus-reactive.json;
+	environment.etc."nbfc/victus-reactive.json".source = ../home/config/nbfc/victus-reactive.json;
 	environment.etc."nbfc/nbfc.json".text = builtins.toJSON {
 		SelectedConfigId = "/etc/nbfc/victus-reactive.json";
 	};
@@ -365,6 +356,8 @@ in
 
 		# System Maintenance
 		fstrim.enable = true;
+
+		gvfs.enable = true;
 
 		# Device Management
 		udev = {

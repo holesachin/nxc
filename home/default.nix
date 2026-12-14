@@ -3,7 +3,7 @@
 let 
 	home = "${config.home.homeDirectory}";
 	nxc = "${home}/nxc";
-	dotfiles = "${nxc}/hosts/nixos/config";
+	dotfiles = "${nxc}/home/config";
 	scripts = "${nxc}/bin";
 	create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
 	configs = {
@@ -82,6 +82,7 @@ in
 	home.sessionVariables = {
 		EDITOR = "nvim";
 		BROWSER = "zen";
+		DBX_CONTAINER_MANAGER = "podman";
 	};
 }
 

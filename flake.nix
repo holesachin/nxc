@@ -48,13 +48,13 @@
 						nixpkgs.overlays = [ overlay-unstable ];
 					})
 					
-					./hosts/nixos/default.nix
+					./system/default.nix
 					
 					# Home Manager integration
 					home-manager.nixosModules.home-manager {
 						home-manager.useGlobalPkgs = true;
 						home-manager.useUserPackages = true;
-						home-manager.users.sachin = import ./hosts/nixos/home/default.nix;
+						home-manager.users.sachin = import ./home/default.nix;
 						home-manager.backupFileExtension = "bak";
 						home-manager.extraSpecialArgs = { 
 							inherit inputs;
@@ -63,7 +63,7 @@
 				];
 			};
 
-			# Standalone Home Manager configuration (hosts:nixos)
+			# Standalone Home Manager configuration
 			homeConfigurations.sachin = home-manager.lib.homeManagerConfiguration {
 				pkgs = pkgs;
 				extraSpecialArgs = { inherit inputs; };
@@ -71,27 +71,7 @@
 					({ config, pkgs, ... }: { 
 						nixpkgs.overlays = [ overlay-unstable ];
 					})
-					./hosts/nixos/home/default.nix
-				];
-			};
-
-			# NixOS system configuration (nixome - laptop)
-			nixosConfigurations.nixome = nixpkgs.lib.nixosSystem {
-				inherit system;
-				specialArgs = { inherit inputs; };
-				modules = [ 
-					./hosts/nixome/default.nix
-
-					# Home Manager integration
-					home-manager.nixosModules.home-manager {
-						home-manager.useGlobalPkgs = true;
-						home-manager.useUserPackages = true;
-						home-manager.users.sachin = import ./hosts/nixome/home/default.nix;
-						home-manager.backupFileExtension = "bak";
-						home-manager.extraSpecialArgs = { 
-							inherit inputs;
-						};
-					}
+					./home/default.nix
 				];
 			};
 

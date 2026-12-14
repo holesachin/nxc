@@ -37,5 +37,6 @@
 		tree
 		zip
 		pkg-config
+		sshfs
 	];
 }
