@@ -5,7 +5,7 @@ let
   interfaceArgs = lib.escapeShellArgs interfaces;
   multiWan = pkgs.writeShellApplication {
     name = "multi-wan";
-    runtimeInputs = with pkgs; [ coreutils glibc.bin iproute2 iputils jq networkmanager nftables ];
+    runtimeInputs = with pkgs; [ coreutils glibc.getent iproute2 iputils jq networkmanager nftables ];
     text = builtins.readFile ./multi-wan.sh;
   };
 in
