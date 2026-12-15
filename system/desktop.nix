@@ -359,6 +359,8 @@ in
 
 		gvfs.enable = true;
 
+		upower.enable = true;
+
 		# Device Management
 		udev = {
 			enable = true;
