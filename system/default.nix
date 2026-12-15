@@ -4,6 +4,7 @@
 	imports = [
 		./hardware.nix
 		./desktop.nix
+		./multi-wan.nix
 		./packages.nix
 	];
 

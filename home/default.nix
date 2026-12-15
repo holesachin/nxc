@@ -71,10 +71,6 @@ in
 		".zshrc".source = create_symlink "${dotfiles}/zsh/zshrc";
 		".xinitrc".source = create_symlink "${dotfiles}/xorg/xinitrc";
 		".config/user-dirs.dirs".source = create_symlink "${dotfiles}/xdg/user-dirs.dirs";
-		".config/systemd/user/voxtype.service.d/gpu.conf".text = ''
-			[Service]
-			Environment=VOXTYPE_VULKAN_DEVICE=nvidia
-		'';
 		".local/xbin".source = create_symlink "${scripts}";
 	};
 
