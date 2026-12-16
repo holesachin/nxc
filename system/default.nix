@@ -1,8 +1,9 @@
-{ config, lib, pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
 	imports = [
 		./hardware.nix
+		./hp-charge-limit.nix
 		./desktop.nix
 		./multi-wan.nix
 		./packages.nix
