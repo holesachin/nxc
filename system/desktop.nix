@@ -13,16 +13,11 @@ in
 
 		# Bluetooth
 		bluetooth = {
-			enable = true;
-			powerOnBoot = true;
+			enable = false;
 			settings = {
 				General = {
 					Experimental = true;
-					FastConnectable = true;
 					ControllerMode = "bredr";
-				};
-				Policy = {
-					AutoEnable = "true";
 				};
 			};
 		};
@@ -69,8 +64,8 @@ in
 			enable = true;
 			wifi.powersave = true;
 		};
-		firewall.enable = false;
-		firewall.allowedTCPPorts = [ 6443 2379 2380 ];
+		firewall.enable = true;
+		firewall.allowedTCPPorts = [ ];
 	};
 
 	## LOCALIZATION
@@ -339,26 +334,18 @@ in
 	## SERVICES
 	services = {
 		# Network Services
-		openssh.enable = true;
 		tailscale.enable = true;
-
-		# QEMU
-		qemuGuest.enable = true;
-		spice-vdagentd.enable = true;
 
 		# Latency-aware CPU scheduler (sched-ext). Keeps the desktop responsive
 		# when a heavy task is runnable; falls back to EEVDF if it exits.
-		# The old services.scx module was removed in 26.11.
-		# scx-loader = {
-		# 	enable = true;
-		# 	config.default_sched = "scx_lavd";
-		# };
+		scx-loader = {
+			enable = true;
+			config.default_sched = "scx_lavd";
+		};
 
 		# System Maintenance
 		fstrim.enable = true;
-
 		gvfs.enable = true;
-
 		upower.enable = true;
 
 		# Device Management

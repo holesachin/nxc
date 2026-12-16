@@ -13,7 +13,6 @@
 	boot = {
 		kernelParams = [
 			"amdgpu.gttsize=3072"
-			"btusb.enable_autosuspend=n"
 		];
 		loader = {
 			efi.canTouchEfiVariables = true;
@@ -40,7 +39,6 @@
 	};
 	nix.settings = {
 		experimental-features = [ "nix-command" "flakes" ];
-		auto-optimise-store = true;
 
 		# Allow wheel users to deploy locally-built (unsigned) paths here
 		trusted-users = [ "root" "@wheel" ];

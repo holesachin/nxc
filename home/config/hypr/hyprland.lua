@@ -11,7 +11,7 @@ local MON1 = "eDP-1"
 local MON2 = "HDMI-A-1"
 
 hl.monitor({ output = MON1, mode = "1920x1080@144.0",  position = "1920x1080", scale = 1.0 })
-hl.monitor({ output = MON2, mode = "1920x1080@74.97", position = "1920x0",    scale = 1.0, bitdepth = 10 })
+hl.monitor({ output = MON2, mode = "1920x1080@74.97", position = "1920x0",    scale = 1.0 })
 
 -- WORKSPACES --
 
@@ -33,7 +33,6 @@ end)
 
 -- ENVIRONMENT VARIABLES
 
-hl.env("WLR_NO_HARDWARE_CURSORS",         "1")
 -- AQ_DRM_DEVICES is set before startup by NixOS environment.sessionVariables.
 hl.env("NIXOS_OZONE_WL",                  "1")
 hl.env("XDG_CURRENT_DESKTOP",             "Hyprland")
@@ -65,14 +64,8 @@ hl.config({
 		rounding         = 0,
 		active_opacity   = 1.0,
 		inactive_opacity = 1.0,
-		blur = {
-			enabled           = false,
-			size              = 1,
-			passes            = 3,
-			ignore_opacity    = true,
-			xray              = false,
-			new_optimizations = true,
-		},
+		blur = { enabled = false },
+		shadow = { enabled = false },
 	},
 })
 
@@ -113,20 +106,9 @@ hl.config({
 -- AUTOSTART --
 
 hl.on("hyprland.start", function()
-	hl.exec_cmd("blueman-applet")
-	hl.exec_cmd("mpd")
-	hl.exec_cmd("dunst")
 	hl.exec_cmd("noctalia")
-	hl.exec_cmd("~/.local/scripts/rofi-polkit -theme ~/.config/rofi/config.rasi")
-	hl.exec_cmd("wl-paste --type text --watch cliphist store")
-	hl.exec_cmd("wl-paste --type image --watch cliphist store")
-	-- hl.exec_cmd("pkill swaybg; swaybg --output " .. MON1 .. " --mode fit -i ~/.config/bg.png --output " .. MON2 .. " --mode fit -i ~/.config/bg2.png")
 	hl.exec_cmd("handy --start-hidden")
 end)
-
--- hl.on("config.reloaded", function ()
--- 	hl.exec_cmd("pkill swaybg; swaybg --output " .. MON1 .. " --mode fit -i ~/.config/bg.png --output " .. MON2 .. " --mode fit -i ~/.config/bg2.png")
--- end)
 
 -- KEYBINDINGS --
 
