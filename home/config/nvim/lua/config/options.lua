@@ -83,28 +83,31 @@ vim.opt.maxmempattern = 20000
 
 -- Neovide configuration
 if vim.g.neovide then
-  vim.o.guifont = "ShureTechMono Nerd Font Propo:h11"
-  vim.g.neovide_theme = "background"
+	vim.o.guifont = "ShureTechMono Nerd Font Propo:h11"
+	vim.g.neovide_theme = "background"
+	vim.g.neovide_hide_mouse_when_typing = true
 
-  -- Padding
-  local padding = 10
-  vim.g.neovide_padding_top = padding
-  vim.g.neovide_padding_right = padding
-  vim.g.neovide_padding_bottom = padding
-  vim.g.neovide_padding_left = padding
+	-- Padding
+	local padding = 10
+	vim.g.neovide_padding_top = padding
+	vim.g.neovide_padding_right = padding
+	vim.g.neovide_padding_bottom = padding
+	vim.g.neovide_padding_left = padding
 
-  -- Performance
-  vim.g.neovide_refresh_rate = 90
-  vim.g.neovide_refresh_rate_idle = 1
-  vim.g.neovide_cursor_vfx_mode = "ripple"
-  vim.g.neovide_opacity = 0.90
-  vim.g.neovide_scroll_animation_length = 0.3
+	vim.g.neovide_cursor_animation_length = 0.12
 
-  -- Terminal
-  -- vim.o.laststatus = 0
-  -- vim.cmd([[
-  --   terminal tmux -u attach -t ${HOST} || tmux -u new -s ${HOST}
-  --   startinsert
-  --   autocmd BufLeave term://* quit
-  -- ]])
+	-- Performance
+	vim.g.neovide_refresh_rate = 90
+	vim.g.neovide_refresh_rate_idle = 1
+	vim.g.neovide_cursor_vfx_mode = "ripple"
+	vim.g.neovide_opacity = 0.90
+	vim.g.neovide_scroll_animation_length = 0.21
+
+	-- Terminal
+	-- vim.o.laststatus = 0
+	-- vim.cmd([[
+	--   terminal tmux -u attach -t ${HOST} || tmux -u new -s ${HOST}
+	--   startinsert
+	--   autocmd BufLeave term://* quit
+	-- ]])
 end

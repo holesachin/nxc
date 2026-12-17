@@ -67,6 +67,9 @@ hl.config({
 		blur = { enabled = false },
 		shadow = { enabled = false },
 	},
+	master = {
+		mfact = 0.40
+	},
 })
 
 hl.config({

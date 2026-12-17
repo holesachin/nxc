@@ -44,6 +44,7 @@ return {
 				["--layout"] = "reverse",
 				["--tmux"] = '60%',
 				["--no-scrollbar"] = true,
+				["--style"] = "full",
 			},
 			winopts = {
 				height = 0.5,

@@ -1,4 +1,5 @@
 return {
+
 	-- mini.extra
 	{
 		'nvim-mini/mini.extra',

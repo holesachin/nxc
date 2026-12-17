@@ -31,6 +31,7 @@
   "nvim-web-devicons": { "branch": "master", "commit": "dfbfaa967a6f7ec50789bead7ef87e336c1fa63c" },
   "opencode.nvim": { "branch": "main", "commit": "dcff90e3bc97b7a9e9070cc344bc964b007e166f" },
   "render-markdown.nvim": { "branch": "main", "commit": "5adf0895310c1904e5abfaad40a2baad7fe44a07" },
+  "tiny-cmdline.nvim": { "branch": "main", "commit": "7f5696b0478c1643db4a401fa78ccefb153645cd" },
   "tmuxstatus.nvim": { "branch": "main", "commit": "b0e59a28f107caa75e1aabac963acc6d36c3fb7c" },
   "tokyonight.nvim": { "branch": "main", "commit": "d8e9ca64c0b8e574051f14bf1486ecd12b81de89" },
   "vim-tmux-navigator": { "branch": "master", "commit": "e41c431a0c7b7388ae7ba341f01a0d217eb3a432" },

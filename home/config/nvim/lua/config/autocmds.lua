@@ -148,3 +148,15 @@ vim.fn.timer_start(180000, function()
 	end
 end, { ["repeat"] = -1 })
 
+-- Terminal focus behavior
+api.nvim_create_autocmd({ "BufEnter", "WinEnter", "TermOpen" }, {
+	group = augroup,
+	callback = function()
+		if vim.bo.buftype == "terminal" then
+			vim.opt.laststatus = 0
+			-- vim.cmd("startinsert")
+		else
+			vim.opt.laststatus = 3
+		end
+	end,
+})

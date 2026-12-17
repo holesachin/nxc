@@ -15,7 +15,6 @@ return {
 				"gopls",
 				"ts_ls",
 				"tailwindcss",
-				"biome",
 				"astro",
 				"html",
 				"cssls",
