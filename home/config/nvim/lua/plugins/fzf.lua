@@ -5,6 +5,7 @@ end
 
 return {
 	"ibhagwan/fzf-lua",
+	lazy = false,
 	dependencies = {
 		"otavioschwanck/fzf-lua-enchanted-files",
 		"nvim-tree/nvim-web-devicons",

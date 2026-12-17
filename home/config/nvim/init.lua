@@ -6,8 +6,11 @@ require('config.options')
 require('config.keymaps')
 require('config.autocmds')
 
-require('core.lazy')
-require('core.lsp')
+-- install ZPack with vim.pack directly
+vim.pack.add({ 'https://github.com/zuqini/zpack.nvim' })
+require('zpack').setup({
+  cmd_name = 'ZPack', -- name of the user command (default: 'ZPack'). Use as: :ZPack update, :ZPack clean, etc.
+})
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et

@@ -18,7 +18,6 @@ return {
 				"astro",
 				"html",
 				"cssls",
-				"hyprls",
 				"eslint",
 				"yamlls",
 				"markdown_oxide",
@@ -37,7 +36,6 @@ return {
 				"shellcheck",
 				"yamllint",
 				"jsonlint",
-				"delve",               -- Debuggers
 			}
 		})
 	end

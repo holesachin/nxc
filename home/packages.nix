@@ -13,6 +13,7 @@
 		cobra-cli
 		dash
 		fastfetch
+		firefox
 		fd
 		go
 		gopls

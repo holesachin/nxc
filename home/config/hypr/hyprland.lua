@@ -4,25 +4,55 @@ local MODZ = "SUPER"
 -- Shell-side vars (lua substitutes at bind time; sh sees literal path).
 local VOLUME     = "~/.local/scripts/volume"
 local ARCHVM     = "waypipe -n ssh sachin@192.168.122.78"
+local HLAUNCH    = "~/.local/xbin/hlaunch"
 
 -- MONITORS --
 
 local MON1 = "eDP-1"
 local MON2 = "HDMI-A-1"
 
-hl.monitor({ output = MON1, mode = "1920x1080@144.0",  position = "1920x1080", scale = 1.0 })
-hl.monitor({ output = MON2, mode = "1920x1080@74.97", position = "1920x0",    scale = 1.0 })
+hl.monitor({ output = MON1, mode = "1920x1080@144.0", position = "0x420", scale = 1.0 })
+hl.monitor({ output = MON2, mode = "1920x1080@74.97", position = "1920x0", scale = 1.0, transform = 3 })
 
 -- WORKSPACES --
 
 -- Match .conf: ws1/2 eDP, ws3-5 HDMI.
--- hl.workspace_rule({ workspace = "1", monitor = MON1, default = true })
--- hl.workspace_rule({ workspace = "2", monitor = MON1 })
--- hl.workspace_rule({ workspace = "3", monitor = MON2, default = true })
--- hl.workspace_rule({ workspace = "4", monitor = MON2 })
--- hl.workspace_rule({ workspace = "5", monitor = MON2 })
--- hl.workspace_rule({ workspace = "special:special", on_created_empty = "" })
+hl.workspace_rule({ workspace = "1", monitor = MON1, default = true })
+hl.workspace_rule({ workspace = "2", monitor = MON2 })
+hl.workspace_rule({ workspace = "3", monitor = MON2, default = true })
+hl.workspace_rule({ workspace = "4", monitor = MON2 })
+hl.workspace_rule({ workspace = "5", monitor = MON2 })
+hl.workspace_rule({ workspace = "special:special", on_created_empty = "" })
 hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "21", border_size = 0 })
+
+hl.layout.register("vertical", {
+	recalculate = function(ctx)
+		local n = #ctx.targets
+		local ratios = ({
+			[2] = { 0.3, 0.7 },
+			[3] = { 0.2, 0.5, 0.2/res },
+		})[n] or {}
+
+		local area, remaining = ctx.area, 1
+
+		for i, target in ipairs(ctx.targets) do
+			local weight = ratios[i] or 1 / n
+			local ratio = weight / remaining
+
+			if i == n then
+				target:place(area)
+			else
+				target:place(ctx:split(area, "top", ratio))
+				area = ctx:split(area, "bottom", 1 - ratio)
+			end
+
+			remaining = remaining - weight
+		end
+	end,
+})
+
+hl.workspace_rule({ workspace = "3", layout = "lua:vertical" })
+hl.workspace_rule({ workspace = "4", layout = "lua:vertical" })
 
 -- Launch scrcpy the first time the empty special:special workspace is created.
 hl.on("workspace.created", function(ws)
@@ -68,7 +98,7 @@ hl.config({
 		shadow = { enabled = false },
 	},
 	master = {
-		mfact = 0.40
+		mfact = 0.36
 	},
 })
 
@@ -125,10 +155,13 @@ hl.bind(MODZ .. " + F",         hl.dsp.window.fullscreen())
 hl.bind(MODZ .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 
 -- Applications
-hl.bind(MODZ .. " + RETURN",    hl.dsp.exec_cmd("alacritty --title ATx -e tmux new -As nixos"))
-hl.bind(MODZ .. " + SHIFT + W", hl.dsp.exec_cmd("zen"))
-hl.bind(MODZ .. " + W",         hl.dsp.exec_cmd("brave-origin"))
-hl.bind(MODZ .. " + SHIFT + F", hl.dsp.exec_cmd("caja"))
+hl.bind(MODZ .. " + RETURN", hl.dsp.exec_cmd(
+  HLAUNCH .. [[ '^(ATx|Alacritty)$' '' 'alacritty --class Alacritty --title ATx -e tmux new -As nixos']]
+))
+hl.bind(MODZ .. " + SHIFT + W", hl.dsp.exec_cmd(HLAUNCH .. " zen"))
+hl.bind(MODZ .. " + W",         hl.dsp.exec_cmd(HLAUNCH .. " brave-origin"))
+hl.bind(MODZ .. " + N",         hl.dsp.exec_cmd(HLAUNCH .. " neovide"))
+hl.bind(MODZ .. " + SHIFT + F", hl.dsp.exec_cmd(HLAUNCH .. " caja"))
 hl.bind(MODZ .. " + C",         hl.dsp.exec_cmd("~/.local/scripts/zinput &"))
 
 -- Handy push-to-talk
@@ -294,9 +327,6 @@ hl.window_rule({ name = "xwvb-nofocusin", match = xwvb, no_initial_focus = true 
 hl.window_rule({ name = "xwvb-maxsize",   match = xwvb, max_size = { 1, 1 } })
 hl.window_rule({ name = "xwvb-noblur",    match = xwvb, no_blur = true })
 hl.window_rule({ name = "xwvb-nofocus",   match = xwvb, no_focus = true })
-
-
-
 
 
 -- For Noctalia Color templates

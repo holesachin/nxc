@@ -102,7 +102,7 @@ if vim.g.neovide then
 	vim.g.neovide_cursor_vfx_mode = "ripple"
 	vim.g.neovide_opacity = 0.90
 	vim.g.neovide_scroll_animation_length = 0.21
-
+	
 	-- Terminal
 	-- vim.o.laststatus = 0
 	-- vim.cmd([[

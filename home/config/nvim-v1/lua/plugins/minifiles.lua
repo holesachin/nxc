@@ -1,0 +1,114 @@
+return {
+	"nvim-mini/mini.files", version = '*',
+
+	config = function()
+		require("mini.files").setup({
+			mappings = {
+				go_in      = 'L',
+				go_in_plus = 'l',
+			},
+
+			options = {
+				use_as_default_explorer = true,
+				-- Use trash instead of permanent delete for safety (prevents data loss)
+				permanent_delete = false,
+			},
+
+			windows = {
+				preview = true,
+				width_focus = 30,
+				width_preview = 70,
+			},
+		})
+
+		-- open&close minifiles
+		vim.keymap.set('n', '<leader>n', '<Cmd>lua MiniFiles.open()<CR>', { silent = true, desc = "Open MiniFiles in current working Directory." })
+		vim.keymap.set('n', '<Esc>', '<Cmd>lua MiniFiles.close()<CR>', { silent = true, desc = "Close MiniFiles." })
+		vim.keymap.set('n', '<leader>m', '<Cmd>lua MiniFiles.open(vim.api.nvim_buf_get_name(0))<CR>', { silent = true, desc = "Open MiniFiles in current 'FILEs' Directory." })
+
+		-- Custom Keymaps
+		vim.api.nvim_create_autocmd("FileType", {
+			pattern = "minifiles",
+			callback = function()
+				-- import minifiles module
+				local MiniFiles = require('mini.files')
+
+				-- copy current file fullpath to clipboard
+				vim.keymap.set("n", "<leader>yy", function()
+					local curr_entry = MiniFiles.get_fs_entry()
+					if curr_entry then
+						-- Copy the full path of the current file to the clipboard
+						vim.fn.setreg('+', curr_entry.path)
+						vim.notify("File path copied to clipboard", vim.log.levels.INFO)
+					else
+						-- Notify if no entry is selected
+						vim.notify("No entry selected", vim.log.levels.WARN)
+					end
+				end, { buffer = true, noremap = true, silent = true })
+
+				-- zip selected directory or file and copy to clipboard
+				vim.keymap.set("n", "<leader>yz", function()
+					local curr_entry = MiniFiles.get_fs_entry()
+					if curr_entry then
+						-- Zip the selected directory or file and copy the path to the clipboard
+						local zip_path = MiniFiles.zip(curr_entry.path)
+						vim.fn.setreg('+', zip_path)
+						vim.notify("Zip file path copied to clipboard", vim.log.levels.INFO)
+					else
+						-- Notify if no entry is selected
+						vim.notify("No entry selected", vim.log.levels.WARN)
+					end
+				end, { buffer = true, noremap = true, silent = true })
+
+				-- git status scoped to current minifiles directory
+				vim.keymap.set("n", "gs", function()
+					local entry = MiniFiles.get_fs_entry()
+					if not entry then return end
+					local dir = entry.fs_type == 'directory' and entry.path or vim.fs.dirname(entry.path)
+					MiniFiles.close()
+					require('fzf-lua').git_status({ cwd = dir })
+				end, { buffer = true, noremap = true, silent = true, desc = "Git status in current dir." })
+
+				-- LSP document symbols for hovered file
+				vim.keymap.set("n", "gd", function()
+					local entry = MiniFiles.get_fs_entry()
+					if not entry or entry.fs_type ~= 'file' then return end
+					local bufnr = vim.fn.bufadd(entry.path)
+					vim.fn.bufload(bufnr)
+					MiniFiles.close()
+					require('fzf-lua').lsp_document_symbols({ bufnr = bufnr })
+				end, { buffer = true, noremap = true, silent = true, desc = "LSP symbols for hovered file." })
+
+				-- grep in current minifiles directory
+				vim.keymap.set("n", "g/", function()
+					local entry = MiniFiles.get_fs_entry()
+					if not entry then return end
+					local dir = entry.fs_type == 'directory' and entry.path or vim.fs.dirname(entry.path)
+					MiniFiles.close()
+					require('fzf-lua').live_grep({ cwd = dir })
+				end, { buffer = true, noremap = true, silent = true, desc = "Grep in current dir." })
+
+				-- find files in current minifiles directory
+				vim.keymap.set("n", "gf", function()
+					local entry = MiniFiles.get_fs_entry()
+					if not entry then return end
+					local dir = entry.fs_type == 'directory' and entry.path or vim.fs.dirname(entry.path)
+					MiniFiles.close()
+					require('fzf-lua').files({ cwd = dir })
+				end, { buffer = true, noremap = true, silent = true, desc = "Find files in current dir." })
+
+				-- image preview in sxiv
+				vim.keymap.set("n", "<space>pi", function()
+					local curr_entry = MiniFiles.get_fs_entry()
+					if curr_entry then
+						-- Preview the file using Quick Look
+						vim.system({ "sxiv", "-b", curr_entry.path }, {
+							stdout = false,
+							stderr = false,
+						})
+					end
+				end, { buffer = true, noremap = true, silent = true, desc = "Preview image with sxiv." })
+			end,
+		})
+	end,
+}

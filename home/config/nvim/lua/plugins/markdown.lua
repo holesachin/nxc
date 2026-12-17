@@ -1,7 +1,7 @@
 return {
 	{
 		"MeanderingProgrammer/render-markdown.nvim",
-		enabled = true,
+		enabled = false,
 		opts = {
 			bullet = {
 				enabled = true,

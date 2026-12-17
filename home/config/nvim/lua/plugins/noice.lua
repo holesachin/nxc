@@ -1,7 +1,7 @@
 -- lazy.nvim
 return {
 	'folke/noice.nvim',
-	enabled = true,
+	enabled = false,
 	dependencies = { 'MunifTanjim/nui.nvim' },
 
 	opts = {

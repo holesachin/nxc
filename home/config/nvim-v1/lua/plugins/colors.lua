@@ -1,0 +1,54 @@
+return {
+	{
+		"folke/tokyonight.nvim",
+		lazy = false,
+		priority = 1000,
+		config = function()
+			local glow = "#BD93F9"
+
+			require("tokyonight").setup({
+				style = "night",
+				transparent = true,
+				styles = {
+					sidebars = "transparent",
+					floats = "transparent",
+				},
+				on_highlights = function(highlights, colors)
+					-- Global UI
+					highlights.NormalFloat = { bg = 'NONE' }
+					highlights.FloatBorder = { fg = glow, bg = 'NONE' }
+
+					-- blink.cmp
+					highlights.BlinkCmpSignatureHelpBorder = { link = 'FloatBorder' }
+					highlights.BlinkCmpDocBorder           = { link = 'FloatBorder' }
+					highlights.BlinkCmpMenuBorder          = { link = 'FloatBorder' }
+
+					-- MiniFiles
+					highlights.MiniFilesNormal    = { bg = 'NONE' }
+					highlights.MiniFilesBorder    = { link = 'FloatBorder' }
+					highlights.MiniFilesDirectory = { link = 'Directory' }
+					highlights.MiniFilesTitle     = { bg = 'NONE', link = 'Title' }
+					highlights.MiniFilesStatus    = { bg = 'NONE', link = 'StatusLine' }
+					highlights.MiniFilesTitleFocused = { fg = glow, bold = true }
+					highlights.MiniFilesCursorLine = { bg = glow, fg = colors.bg, bold = true }
+
+					-- MiniPick
+					highlights.MiniPickPrompt       = { link = 'Keyword' }
+					highlights.MiniPickPromptCursor = { link = 'Cursor' }
+					highlights.MiniPickNormal       = { bg = 'NONE' }
+					highlights.MiniPickBorder       = { link = 'FloatBorder' }
+
+					-- MiniStatusline
+					highlights.StatusLine           = { bg = 'NONE' }
+					highlights.StatusLineNC         = { bg = 'NONE' }
+					highlights.MiniStatuslineFilename = { bg = 'NONE' }
+
+					-- LSP rename highlight (Nvim 0.12)
+					highlights.LspReferenceTarget = { fg = glow, bold = true }
+				end,
+			})
+
+			vim.cmd.colorscheme("tokyonight")
+		end,
+	}
+}
