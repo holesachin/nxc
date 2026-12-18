@@ -103,10 +103,6 @@
       "rev": "a4ae0b8c865d28e45eb364168ec0548cc54ab82b",
       "src": "https://github.com/nvim-tree/nvim-web-devicons"
     },
-    "tmuxstatus.nvim": {
-      "rev": "b0e59a28f107caa75e1aabac963acc6d36c3fb7c",
-      "src": "https://github.com/holesachin/tmuxstatus.nvim"
-    },
     "tokyonight.nvim": {
       "rev": "590951094a8f0b422b17c45788500fd719de86aa",
       "src": "https://github.com/folke/tokyonight.nvim"
