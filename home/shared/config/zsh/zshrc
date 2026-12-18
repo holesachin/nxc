@@ -5,9 +5,6 @@
 export PATH="${PATH}:${HOME}/go/bin:${HOME}/.local/xbin"
 export FZF_DEFAULT_OPTS="--style=full --algo=v2 --no-scrollbar --no-border --info=hidden --gutter=' ' --preview-window='top,20%,wrap'"
 
-# Shared functions available in Bash and Zsh
-source "$HOME/.config/nxc/shell/functions.sh"
-
 # zinit
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
 [ ! -d $ZINIT_HOME ] && mkdir -p "$(dirname $ZINIT_HOME)"
