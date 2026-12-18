@@ -23,5 +23,5 @@ let
 	};
 in
 {
-	home.packages = [ nixSearchTv nixSearch pkgs.fzf ];
+	home.packages = with pkgs; [ nixSearchTv nixSearch fzf ];
 }
