@@ -30,7 +30,7 @@ hl.layout.register("vertical", {
 		local n = #ctx.targets
 		local ratios = ({
 			[2] = { 0.3, 0.7 },
-			[3] = { 0.2, 0.5, 0.2/res },
+			[3] = { 0.2, 0.5, 0.3 },
 		})[n] or {}
 
 		local area, remaining = ctx.area, 1

@@ -12,14 +12,22 @@
 		zen-browser.url = "github:youwen5/zen-browser-flake";
 		zen-browser.inputs.nixpkgs.follows = "nixpkgs";
 
+		# Fuzzy search for Nix packages
+		nix-search-tv.url = "github:3timeslazy/nix-search-tv";
+		nix-search-tv.inputs.nixpkgs.follows = "nixpkgs-unstable";
+
 		# Home Manager
 		home-manager = {
 			url = "github:nix-community/home-manager/release-26.11";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
+
+		# Nix User Repository
+		nur.url = "github:nix-community/NUR";
+		nur.inputs.nixpkgs.follows = "nixpkgs";
 	};
 
-	outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, zen-browser, ... } @ inputs:
+	outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, zen-browser, nur, ... } @ inputs:
 		let
 			system = "x86_64-linux";
 
@@ -45,7 +53,7 @@
 				modules = [ 
 					# Add the overlay to make unstable packages available
 					({ config, pkgs, ... }: { 
-						nixpkgs.overlays = [ overlay-unstable ];
+						nixpkgs.overlays = [ overlay-unstable nur.overlays.default ];
 					})
 					
 					./system/default.nix
@@ -69,7 +77,7 @@
 				extraSpecialArgs = { inherit inputs; };
 				modules = [
 					({ config, pkgs, ... }: { 
-						nixpkgs.overlays = [ overlay-unstable ];
+						nixpkgs.overlays = [ overlay-unstable nur.overlays.default ];
 					})
 					./home/default.nix
 				];
