@@ -3,7 +3,7 @@
 CONFIG_DIR="${HOME}/nxc"
 
 function openConfigFiles {
-	# Repo root -> home/config/<app>/<file> is 5 levels deep.
+	# Search the reorganized configuration tree from the repository root.
 	FILE=$({
 		find "$CONFIG_DIR" -maxdepth 4 \
 			\( -name .git -o -name .jj \) -prune -o \

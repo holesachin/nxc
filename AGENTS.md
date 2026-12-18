@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This repository is a single-host NixOS/Home Manager flake. System modules live in `system/`, user packages and Home Manager settings live in `home/`, and application dotfiles are grouped under `home/config/`. Executable shell utilities are in `bin/`. Investigations and operational notes belong in `docs/`; `flake.nix` and `flake.lock` define the available configuration and pinned inputs.
+This repository is being organized for multiple NixOS/Home Manager hosts. System configurations live in `hosts/`; shared user settings live in `home/shared/`, and host-specific user settings, app configs, and scripts live directly under `home/<hostname>/`. Investigations and operational notes belong in `docs/`; `flake.nix` and `flake.lock` define the configured hosts and pinned inputs.
 
 ## Build, Test, and Development Commands
 

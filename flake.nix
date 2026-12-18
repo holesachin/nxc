@@ -56,13 +56,13 @@
 						nixpkgs.overlays = [ overlay-unstable nur.overlays.default ];
 					})
 					
-					./system/default.nix
+					./hosts/nixos
 					
 					# Home Manager integration
 					home-manager.nixosModules.home-manager {
 						home-manager.useGlobalPkgs = true;
 						home-manager.useUserPackages = true;
-						home-manager.users.sachin = import ./home/default.nix;
+						home-manager.users.sachin = import ./hosts/nixos/home.nix;
 						home-manager.backupFileExtension = "bak";
 						home-manager.extraSpecialArgs = { 
 							inherit inputs;
@@ -79,7 +79,7 @@
 					({ config, pkgs, ... }: { 
 						nixpkgs.overlays = [ overlay-unstable nur.overlays.default ];
 					})
-					./home/default.nix
+				./hosts/nixos/home.nix
 				];
 			};
 

@@ -312,7 +312,7 @@ in
 	services.gnome.gnome-keyring.enable = true;
 
 	# NBFC Config
-	environment.etc."nbfc/victus-reactive.json".source = ../home/config/nbfc/victus-reactive.json;
+						environment.etc."nbfc/victus-reactive.json".source = ../../home/nixos/config/nbfc/victus-reactive.json;
 	environment.etc."nbfc/nbfc.json".text = builtins.toJSON {
 		SelectedConfigId = "/etc/nbfc/victus-reactive.json";
 	};
