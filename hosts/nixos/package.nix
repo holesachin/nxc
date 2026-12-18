@@ -2,8 +2,6 @@
 
 {
 	environment.systemPackages = with pkgs; [
-		# (unstable.llama-cpp.override { cudaSupport = true; })
-
 		brightnessctl
 		cmake
 		cudatoolkit
@@ -23,7 +21,7 @@
 		qt5.qtgraphicaleffects
 		qt5.qtquickcontrols
 		lsof
-		nbfc-linux 
+		nbfc-linux
 		ncdu
 		neovim
 		nvtopPackages.full
@@ -38,5 +36,6 @@
 		zip
 		pkg-config
 		sshfs
+		acpica-tools
 	];
 }

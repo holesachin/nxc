@@ -1,71 +1,364 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
-{
-	imports = [
-		./hardware.nix
-		./hp-charge-limit.nix
-		./desktop.nix
-		./multi-wan.nix
-		./packages.nix
-	];
+let
+	user = "sachin";
+in
+	{
+	## HARDWARE CONFIGURATION
 
-	## BOOT CONFIGURATION
-	boot = {
-		kernelParams = [
-			"amdgpu.gttsize=3072"
-		];
-		loader = {
-			efi.canTouchEfiVariables = true;
-			# ESP is mounted at /boot (see hardware-configuration.nix).
-			efi.efiSysMountPoint = "/boot";
-			timeout = 5;
-			grub.enable = false;
-			systemd-boot = {
+	# CPU & GPU Drivers
+	hardware = {
+		cpu.amd.updateMicrocode = true;
+		enableAllFirmware = true;
+
+		# Bluetooth
+		bluetooth = {
+			enable = false;
+			settings = {
+				General = {
+					Experimental = true;
+					ControllerMode = "bredr";
+				};
+			};
+		};
+
+		# Graphics
+		graphics = {
+			enable = true;
+			enable32Bit = true;
+		};
+
+		# NVIDIA Configuration
+		nvidia-container-toolkit.enable = true;
+		nvidia = {
+			open = false;
+			modesetting.enable = true;
+			package = config.boot.kernelPackages.nvidiaPackages.stable;
+
+			# Power Management
+			powerManagement = {
 				enable = true;
-				configurationLimit = 10;
+				finegrained = true;
+			};
+
+			# Kernel module parameters (written to /etc/modprobe.d).
+			moduleParams.nvidia.NVreg_TemporaryFilePath = "/var/tmp";
+
+			# Hybrid GPU (PRIME)
+			prime = {
+				offload.enable = true;
+				offload.enableOffloadCmd = true;
+				# lspci 0000:06:00.0 / 0000:01:00.0, expressed in NixOS's
+				# decimal PRIME format (PCI:<bus>@<domain>:<device>:<function>).
+				amdgpuBusId = "PCI:6@0:0:0";
+				nvidiaBusId = "PCI:1@0:0:0";
 			};
 		};
 	};
 
-	## NIX CONFIGURATION
-	nix.optimise = {
-		automatic = true;
-		dates = [ "weekly" ];
+	## NETWORKING
+	networking = {
+		hostName = "nixos";
+		nftables.enable = true;
+		networkmanager = {
+			enable = true;
+			wifi.powersave = true;
+		};
+		firewall.enable = true;
+		firewall.allowedTCPPorts = [ ];
 	};
-	nix.gc = {
-		automatic = true;
-		dates = "weekly";
-		options = "--delete-older-than 30d";
+
+	## LOCALIZATION
+	time.timeZone = "Asia/Kolkata";
+
+	i18n = {
+		defaultLocale = "en_US.UTF-8";
+		extraLocaleSettings = {
+			LC_ADDRESS = "en_US.UTF-8";
+			LC_IDENTIFICATION = "en_US.UTF-8";
+			LC_MEASUREMENT = "en_US.UTF-8";
+			LC_MONETARY = "en_US.UTF-8";
+			LC_NAME = "en_US.UTF-8";
+			LC_NUMERIC = "en_US.UTF-8";
+			LC_PAPER = "en_US.UTF-8";
+			LC_TELEPHONE = "en_US.UTF-8";
+			LC_TIME = "en_US.UTF-8";
+		};
 	};
-	nix.settings = {
-		experimental-features = [ "nix-command" "flakes" ];
 
-		# Allow wheel users to deploy locally-built (unsigned) paths here
-		trusted-users = [ "root" "@wheel" ];
+	## DISPLAY SERVER & DESKTOP ENVIRONMENT
 
-		# Automatic cleanup when disk space is low
-		max-free = 20 * 1024 * 1024 * 1024; # Keep 20 GiB free
-		min-free = 10 * 1024 * 1024 * 1024; # Trigger cleanup at 10 GiB free
+	# Hyprland (Primary)
+	programs.hyprland = {
+		enable = true;
+		xwayland.enable = true;
+	};
 
-		substituters = [
-			"https://cache.nixos.org"
-			"https://nix-community.cachix.org"
+	programs.nix-ld.enable = true;
+
+	# NVIDIA driver for Wayland (Xorg itself stays disabled)
+	services.xserver.videoDrivers = [ "amdgpu" "nvidia" ];
+
+	# XDG Portal
+	xdg.portal = {
+		enable = true;
+		config.common.default = "hyprland";
+		# config.common.default = "gtk";
+		extraPortals = with pkgs; [
+			xdg-desktop-portal-hyprland
 		];
-		trusted-public-keys = [
-			"cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-			"nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-		];
 	};
 
-	nixpkgs.config.allowUnfree = true;
+	# Display Manager
+	services.greetd = {
+		enable = true;
+		settings = {
+			default_session = {
+				command = "${pkgs.greetd}/bin/agreety --cmd ${pkgs.bashInteractive}/bin/bash";
+				user = "${user}";
+			};
+			initial_session = {
+				command = "${pkgs.hyprland}/bin/start-hyprland";
+				# command = "${pkgs.mangowc}/bin/mango -c /home/${user}/.config/mango/config.conf";
+				# command = "${pkgs.dwl}/bin/dwl-session";
+				user = "${user}";
+			};
+		};
+	};
 
-	environment.sessionVariables.LD_LIBRARY_PATH =
-		lib.makeLibraryPath [
-			pkgs.cudaPackages.cuda_cudart
-			pkgs.cudaPackages.libcublas.lib
-			pkgs.stdenv.cc.cc.lib
-		] + ":/run/opengl-driver/lib";
+	## ENVIRONMENT VARIABLES
+	environment.sessionVariables = {
+		# Wayland
+		NIXOS_OZONE_WL = "1";
+		# AMD renders the desktop; keep NVIDIA available for its display outputs.
+		# Use nvidia-offload for applications that should render on NVIDIA.
+		AQ_DRM_DEVICES = "/dev/dri/amd-igpu:/dev/dri/nvidia-dgpu";
+	};
 
-	## SYSTEM VERSION
-	system.stateVersion = "26.11";
+	environment.shellAliases = {
+		vim = "nvim";
+		vi = "nvim";
+		hmup = "home-manager switch --impure --flake ~/nxc#sachin";
+		arch = "distrobox enter arch -- ";
+	};
+
+	## AUDIO
+	security.rtkit.enable = true;
+
+	services.pipewire = {
+		enable = true;
+		wireplumber.enable = true;
+		alsa = {
+			enable = true;
+			support32Bit = true;
+		};
+		pulse.enable = true;
+
+		# Low latency configuration
+		extraConfig.pipewire."92-low-latency" = {
+			context.properties = {
+				default.clock.rate = 48000;
+				default.clock.quantum = 1024;
+				default.clock.min-quantum = 512;
+				default.clock.max-quantum = 2048;
+			};
+		};
+	};
+
+	## POWER MANAGEMENT
+	services.thermald.enable = false;
+	services.power-profiles-daemon.enable = false;
+	services.auto-cpufreq = {
+		enable = true;
+		settings = {
+			battery = {
+				governor = "powersave";
+				energy_performance_preference = "power";
+				platform_profile = "low-power";
+				turbo = "never";
+			};
+			charger = {
+				governor = "powersave";
+				energy_performance_preference = "balance_performance";
+				platform_profile = "balanced";
+				turbo = "auto";
+			};
+		};
+	};
+
+	# zRAM - Compressed swap in RAM
+	zramSwap = {
+		enable = true;
+		memoryPercent = 30; # Use up to 30% of RAM for zram
+	};
+
+	## PROCESS / RESOURCE GUARDRAILS
+	# A runaway script can fork thousands of processes and exhaust RAM, which
+	# previously caused multi-minute global OOM storms and a frozen desktop.
+	# Cap process counts so the offender fails fast instead of the whole machine.
+	systemd = {
+		settings.Manager.DefaultTasksMax = 4096;
+		slices."user".sliceConfig.TasksMax = 4096;
+
+		# Kill the offending cgroup under memory pressure instead of letting the
+		# kernel run a global OOM storm.
+		oomd = {
+			enable = true;
+			enableUserSlices = true;
+		};
+
+		# RLIMIT_NPROC for services started by the user manager.
+		# systemd.user.extraConfig was removed in 26.11; use structured settings.
+		# user.settings.Manager.DefaultLimitNPROC = 4096;
+	};
+
+	# Applies to the graphical session started by greetd (pam_limits).
+	security.pam.loginLimits = [
+		{ domain = "*"; type = "soft"; item = "nproc"; value = "2048"; }
+		{ domain = "*"; type = "hard"; item = "nproc"; value = "4096"; }
+	];
+
+	## FONTS
+	fonts.packages = with pkgs; [
+		comic-mono
+		jetbrains-mono
+		meslo-lg
+		nerd-fonts.comic-shanns-mono
+		nerd-fonts.jetbrains-mono
+		nerd-fonts.meslo-lg
+		nerd-fonts.monaspace
+		nerd-fonts.shure-tech-mono
+	];
+
+	## USER CONFIGURATION
+	users.users.sachin = {
+		isNormalUser = true;
+		extraGroups = [ "networkmanager" "wheel" "podman" "video" "audio" ];
+		shell = pkgs.zsh;
+	};
+
+	## PROGRAMS
+	programs = {
+		# Shell
+		zsh = {
+			enable = true;
+			enableCompletion = true;
+			autosuggestions.enable = true;
+			syntaxHighlighting.enable = true;
+		};
+
+		# Applications
+		mtr.enable = true;
+
+		obs-studio = {
+			enable = true;
+			enableVirtualCamera = true;
+			package = (pkgs.obs-studio.override {
+				cudaSupport = true;
+			});
+			plugins = with pkgs.obs-studio-plugins; [
+				wlrobs
+				obs-backgroundremoval
+				obs-pipewire-audio-capture
+				obs-vaapi
+				waveform
+				droidcam-obs
+			];
+		};
+
+		# Development Tools
+		direnv.enable = true;
+		dconf.enable = true;
+
+		# Security
+		gnupg.agent = {
+			enable = true;
+			enableSSHSupport = true;
+		};
+
+		# Application Support
+		appimage = {
+			enable = true;
+			binfmt = true;
+		};
+
+		# Virtualization
+		virt-manager.enable = true;
+	};
+
+	## VIRTUALIZATION
+	virtualisation.podman = {
+		enable = true;
+		dockerCompat = true;
+		dockerSocket.enable = true;
+		defaultNetwork.settings.dns_enabled = true;
+	};
+
+	virtualisation.libvirtd = {
+		enable = true;
+		qemu.vhostUserPackages = with pkgs; [ virtiofsd ];
+	};
+
+	users.groups.libvirtd.members = [ "${user}" ];
+
+	## SECURITY
+	security.polkit = {
+		enable = true;
+		# 26.11 made the setuid pkexec wrapper opt-in. Restore it so GUI
+		# tools that call pkexec (e.g. gparted) keep working.
+		enablePkexecWrapper = true;
+	};
+	services.gnome.gnome-keyring.enable = true;
+
+	# NBFC Config
+	environment.etc."nbfc/victus-reactive.json".source = ../../home/nixos/config/nbfc/victus-reactive.json;
+	environment.etc."nbfc/nbfc.json".text = builtins.toJSON {
+		SelectedConfigId = "/etc/nbfc/victus-reactive.json";
+	};
+
+	# Enable NBFC
+	systemd.services.nbfc_service = {
+		enable = true;
+		description = "Fan Controll HP Victus 15-fb0xxx";
+		restartTriggers = [
+			config.environment.etc."nbfc/nbfc.json".source
+			config.environment.etc."nbfc/victus-reactive.json".source
+		];
+		serviceConfig.Type = "simple";
+		path = [pkgs.kmod];
+		script = "${pkgs.nbfc-linux}/bin/nbfc_service --config-file /etc/nbfc/nbfc.json";
+		wantedBy = ["multi-user.target"];
+	};
+
+	## SERVICES
+	services = {
+		# Network Services
+		tailscale.enable = true;
+
+		# Latency-aware CPU scheduler (sched-ext). Keeps the desktop responsive
+		# when a heavy task is runnable; falls back to EEVDF if it exits.
+		scx-loader = {
+			enable = true;
+			config.default_sched = "scx_lavd";
+		};
+
+		# System Maintenance
+		fstrim.enable = true;
+		gvfs.enable = true;
+		upower.enable = true;
+
+		# Device Management
+		udev = {
+			enable = true;
+			# Brightness control on AC/Battery
+			extraRules = ''
+				SUBSYSTEM=="power_supply", KERNEL=="ACAD", ENV{POWER_SUPPLY_ONLINE}=="0", RUN+="${pkgs.sudo}/bin/sudo -u sachin /home/sachin/.local/xbin/powersave battery"
+				SUBSYSTEM=="power_supply", KERNEL=="ACAD", ENV{POWER_SUPPLY_ONLINE}=="1", RUN+="${pkgs.sudo}/bin/sudo -u sachin /home/sachin/.local/xbin/powersave ac"
+
+				# Stable GPU paths for Hyprland (exclude connectors and simpledrm).
+				SUBSYSTEM=="drm", KERNEL=="card[0-9]", KERNELS=="0000:06:00.0", DRIVERS=="amdgpu", SYMLINK+="dri/amd-igpu"
+				SUBSYSTEM=="drm", KERNEL=="card[0-9]", KERNELS=="0000:01:00.0", DRIVERS=="nvidia", SYMLINK+="dri/nvidia-dgpu"
+			'';
+		};
+	};
 }

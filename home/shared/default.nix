@@ -5,10 +5,13 @@ let
 	shared = "${repo}/home/shared";
 	create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
 	sharedConfigs = [ "helix" "jjui" "mpv" "nvim" "tmux" ];
-	sharedScripts = builtins.filter (name: name != ".keep") (builtins.attrNames (builtins.readDir ./bin));
+	sharedScripts = if builtins.pathExists ./bin then
+		builtins.attrNames (builtins.readDir ./bin)
+	else
+		[ ];
 in
 {
-	imports = [ ./packages.nix ./shell.nix ];
+	imports = [ ./packages.nix ];
 
 	home.username = "sachin";
 	home.homeDirectory = "/home/sachin";
@@ -33,5 +36,19 @@ in
 	home.sessionVariables = {
 		EDITOR = "nvim";
 		DBX_CONTAINER_MANAGER = "podman";
+	};
+
+	programs.bash = {
+		enable = true;
+	};
+
+	programs.git = {
+		enable = true;
+		settings.user.name = "holesachin";
+		settings.user.email = "holesachin007@gmail.com";
+		settings.extraConfig = {
+			init.defaultBranch = "main";
+			push.autoSetupRemote = true;
+		};
 	};
 }

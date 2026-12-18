@@ -8,7 +8,7 @@ let
 	hostScripts = builtins.attrNames (builtins.readDir ./bin);
 in
 {
-	imports = [ ./packages.nix ];
+	imports = [ ./packages.nix ../shared/default.nix ];
 
 	home.pointerCursor = {
 		enable = true;
