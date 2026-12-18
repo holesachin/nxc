@@ -24,6 +24,7 @@ return {
 			},
 			automatic_enable = true,
 		})
+		vim.lsp.enable('ols')
 		require('mason-tool-installer').setup({
 			ensure_installed = {
 				"stylua",              -- Formatters

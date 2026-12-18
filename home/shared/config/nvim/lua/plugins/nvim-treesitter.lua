@@ -38,6 +38,7 @@ return {
 				"markdown",
 				"markdown_inline",
 				"nix",
+				"odin",
 			},
 			incremental_selection = {
 				enable = true,

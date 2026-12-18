@@ -1,1 +1,6 @@
 
+[[language]]
+name = "odin"
+scope = "source.odin"
+file-types = ["odin"]
+language-servers = ["ols"]

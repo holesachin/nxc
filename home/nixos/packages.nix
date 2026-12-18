@@ -38,6 +38,8 @@
 		nil
 		noctalia
 		nixpkgs-fmt
+		odin
+		ols
 		nodejs
 		nwg-displays
 		nwg-look
