@@ -1,4 +1,4 @@
-nxup() {
+nxb() {
 	if [ -z "${1:-}" ]; then
 		echo "Usage: nxup <hostname>" >&2
 		return 2
