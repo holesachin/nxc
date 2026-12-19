@@ -218,6 +218,11 @@ in
 		{ domain = "*"; type = "hard"; item = "nproc"; value = "4096"; }
 	];
 
+	security.pam.services = {
+		login.enableGnomeKeyring = true;
+		greetd.enableGnomeKeyring = true;
+	};
+
 	## FONTS
 	fonts.packages = with pkgs; [
 		comic-mono
@@ -308,6 +313,7 @@ in
 		# tools that call pkexec (e.g. gparted) keep working.
 		enablePkexecWrapper = true;
 	};
+
 	services.gnome.gnome-keyring.enable = true;
 
 	# NBFC Config

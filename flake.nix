@@ -71,6 +71,31 @@
 				];
 			};
 
+			# NixOS system configuration (Desktop)
+			nixosConfigurations.hxome = nixpkgs.lib.nixosSystem {
+				inherit system;
+				specialArgs = { inherit inputs; };
+				modules = [ 
+					# Add the overlay to make unstable packages available
+					({ config, pkgs, ... }: { 
+						nixpkgs.overlays = [ overlay-unstable nur.overlays.default ];
+					})
+					
+					./hosts/hxome
+					
+					# Home Manager integration
+					home-manager.nixosModules.home-manager {
+						home-manager.useGlobalPkgs = true;
+						home-manager.useUserPackages = true;
+						home-manager.users.sachin = import ./home/hxome/default.nix;
+						home-manager.backupFileExtension = "bak";
+						home-manager.extraSpecialArgs = { 
+							inherit inputs;
+						};
+					}
+				];
+			};
+
 			# Standalone Home Manager configuration
 			homeConfigurations.sachin = home-manager.lib.homeManagerConfiguration {
 				pkgs = pkgs;

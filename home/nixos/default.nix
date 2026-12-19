@@ -4,11 +4,26 @@ let
 	repo = "${config.home.homeDirectory}/nxc";
 	host = "${repo}/home/nixos";
 	create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
-	hostConfigs = [ "alacritty" "ghostty" "hypr" "kitty" "lf" "mango" "nbfc" "newsboat" "qutebrowser" "rofi" "swayimg" "xdg" "xorg" ];
+	hostConfigs = [ 
+		"alacritty" 
+		"hypr" 
+		"kitty" 
+		"lf" 
+		"nbfc" 
+		"rofi" 
+		"swayimg" 
+		"xdg" 
+		"xorg" 
+	];
 	hostScripts = builtins.attrNames (builtins.readDir ./bin);
 in
 {
 	imports = [ ./packages.nix ../shared/default.nix ];
+
+	home.username = "sachin";
+	home.homeDirectory = "/home/sachin";
+	home.stateVersion = "26.11";
+	programs.home-manager.enable = true;
 
 	home.pointerCursor = {
 		enable = true;

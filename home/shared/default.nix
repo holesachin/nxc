@@ -4,7 +4,10 @@ let
 	repo = "${config.home.homeDirectory}/nxc";
 	shared = "${repo}/home/shared";
 	create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
-	sharedConfigs = [ "helix" "jjui" "mpv" "nvim" "tmux" ];
+	sharedConfigs = [ 
+		"nvim" 
+		"tmux" 
+	];
 	sharedScripts = if builtins.pathExists ./bin then
 		builtins.attrNames (builtins.readDir ./bin)
 	else
@@ -12,11 +15,6 @@ let
 in
 {
 	imports = [ ./packages.nix ];
-
-	home.username = "sachin";
-	home.homeDirectory = "/home/sachin";
-	home.stateVersion = "26.11";
-	programs.home-manager.enable = true;
 
 	xdg.configFile = builtins.listToAttrs (map (name: {
 		inherit name;
