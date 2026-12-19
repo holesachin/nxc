@@ -24,16 +24,23 @@ function openConfigFiles {
 }
 
 nxb() {
-	if [ -z "${1:-}" ]; then
-		echo "Usage: nxc build <hostname>" >&2
-		return 2
-	fi
-
-	sudo nixos-rebuild switch --impure --flake "${CONFIG_DIR}#${1}"
+	# if [ -z "${1:-}" ]; then
+	# 	echo "Usage: nxc build <hostname>" >&2
+	# 	return 2
+	# fi
+	sudo nixos-rebuild switch --impure --flake "${CONFIG_DIR}#$(hostname)"
 }
 
 nxu() {
 	bash -c "cd ${CONFIG_DIR} && sudo nix flake update"
+}
+
+hmb() {
+	# if [ -z "${1:-}" ]; then
+	# 	echo "Usage: nxc hm-build <hostname>" >&2
+	# 	return 2
+	# fi
+	home-manager switch --impure --flake ~/nxc#sachin@$(hostname)
 }
 
 # open file picker
@@ -43,12 +50,11 @@ while [[ ${#} > 0 ]] do
 	case "${1}" in
 		'-s'|'session') shift; tmux new -As nxc -c "${CONFIG_DIR}" ;;
 		'build')
-			if [[ ${#} -lt 2 ]]; then
-				nxb ""
-				exit $?
-			fi
-			nxb "${2}" || exit $?
-			shift 2 ;;
+			nxb || exit $?
+			shift ;;
+		'hm-build')
+			hmb || exit $?
+			shift ;;
 		'update')
 			nxu || exit $?
 			shift ;;

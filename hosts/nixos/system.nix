@@ -138,7 +138,6 @@ in
 	environment.shellAliases = {
 		vim = "nvim";
 		vi = "nvim";
-		hmup = "home-manager switch --impure --flake ~/nxc#sachin";
 		arch = "distrobox enter arch -- ";
 	};
 

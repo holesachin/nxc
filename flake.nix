@@ -71,7 +71,7 @@
 				];
 			};
 
-			# NixOS system configuration (Desktop)
+			# NixOS system configuration (Home Lab)
 			nixosConfigurations.hxome = nixpkgs.lib.nixosSystem {
 				inherit system;
 				specialArgs = { inherit inputs; };
@@ -97,7 +97,7 @@
 			};
 
 			# Standalone Home Manager configuration
-			homeConfigurations.sachin = home-manager.lib.homeManagerConfiguration {
+			homeConfigurations."sachin@nixos" = home-manager.lib.homeManagerConfiguration {
 				pkgs = pkgs;
 				extraSpecialArgs = { inherit inputs; };
 				modules = [
@@ -105,6 +105,17 @@
 						nixpkgs.overlays = [ overlay-unstable nur.overlays.default ];
 					})
 				./home/nixos/default.nix
+				];
+			};
+
+			homeConfigurations."sachin@hxome" = home-manager.lib.homeManagerConfiguration {
+				pkgs = pkgs;
+				extraSpecialArgs = { inherit inputs; };
+				modules = [
+					({ config, pkgs, ... }: {
+						nixpkgs.overlays = [ overlay-unstable nur.overlays.default ];
+					})
+					./home/hxome/default.nix
 				];
 			};
 
