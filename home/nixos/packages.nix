@@ -55,11 +55,11 @@ in
 		lua
 		lua-language-server
 		lua53Packages.luarocks
+		llama-cpp-cuda
 		caja
 		mpv
 		neovide
 		nil
-		noctalia
 		nixpkgs-fmt
 		odin
 		ols
@@ -87,6 +87,7 @@ in
 		unstable.antigravity-cli
 		unstable.brave-origin
 		unstable.handy
+		unstable.noctalia
 		uv
 		webkitgtk_6_0 
 		gtk4

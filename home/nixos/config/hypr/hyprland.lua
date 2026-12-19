@@ -1,5 +1,6 @@
 
 local MODZ = "SUPER"
+local NIPC = "noctalia msg "
 
 -- Shell-side vars (lua substitutes at bind time; sh sees literal path).
 local VOLUME     = "~/.local/scripts/volume"
@@ -23,7 +24,7 @@ hl.workspace_rule({ workspace = "3", monitor = MON2, default = true })
 hl.workspace_rule({ workspace = "4", monitor = MON2 })
 hl.workspace_rule({ workspace = "5", monitor = MON2 })
 hl.workspace_rule({ workspace = "special:special", on_created_empty = "" })
-hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "21", border_size = 0 })
+hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "121", border_size = 0 })
 
 hl.layout.register("vertical", {
 	recalculate = function(ctx)
@@ -174,17 +175,16 @@ end
 bind_press_hold("Pause", "handy --toggle-transcription --toggle-post-process")
 hl.bind("SHIFT + Pause", hl.dsp.exec_cmd("handy --cancel")) -- Emergency cancel
 
--- Voxtype push-to-talk (hold SUPER+ALT+V)
-hl.bind(MODZ .. " + ALT + V", hl.dsp.exec_cmd("voxtype record start"))
-hl.bind(MODZ .. " + ALT + V", hl.dsp.exec_cmd("voxtype record stop"), { release = true })
-
 -- Color picker
 hl.bind(MODZ .. " + ALT + P", hl.dsp.exec_cmd("pkill hyprpicker || hyprpicker | wl-copy"), { release = true })
+
+-- Noctalia
+hl.bind(MODZ .. " + V",         hl.dsp.exec_cmd(NIPC .. "panel-toggle clipboard"), { release = true })
+hl.bind(MODZ .. " + X",         hl.dsp.exec_cmd(NIPC .. "panel-toggle session"), { release = true })
 
 -- Launcher (rofi)
 hl.bind(MODZ .. " + D",         hl.dsp.exec_cmd("pkill rofi || rofi -show drun"), { release = true })
 hl.bind(MODZ .. " + R",         hl.dsp.exec_cmd("pkill rofi || rofi -show run"),  { release = true })
-hl.bind(MODZ .. " + V",         hl.dsp.exec_cmd("pkill rofi || cliphist list | rofi -dmenu -theme ~/.config/rofi/config.rasi -display-columns 2 | cliphist decode | wl-copy"), { release = true })
 hl.bind(MODZ .. " + B",             hl.dsp.exec_cmd("pkill rofi || rofi-bluetooth"), { release = true })
 hl.bind(MODZ .. " + SHIFT + ALT + B", hl.dsp.exec_cmd("pkill waybar || waybar &"),   { release = true }) -- waybar moved (B taken)
 
@@ -210,9 +210,12 @@ hl.bind(MODZ .. " + SHIFT + Print", hl.dsp.exec_cmd("noctalia msg screenshot-win
 hl.bind(MODZ .. " + ALT + Print",   hl.dsp.exec_cmd("noctalia msg screenshot-annotate"))
 
 -- Media: audio
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(VOLUME .. " inc"),  { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(VOLUME .. " dec"),  { locked = true, repeating = true })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(VOLUME .. " mute"), { locked = true })
+-- hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(VOLUME .. " inc"),  { locked = true, repeating = true })
+-- hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(VOLUME .. " dec"),  { locked = true, repeating = true })
+-- hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(VOLUME .. " mute"), { locked = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(VOLUME .. "volume-up 1"),  { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(VOLUME .. "volume-down 1"),  { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(VOLUME .. "volume-mute"), { locked = true })
 
 -- Media: music
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("mpc next"),   { locked = true })
