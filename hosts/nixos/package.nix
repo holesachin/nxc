@@ -23,7 +23,7 @@
 		lsof
 		nbfc-linux
 		ncdu
-		neovim
+		unstable.neovim
 		nvtopPackages.full
 		pciutils
 		powertop

@@ -20,7 +20,7 @@ readonly CONFIG_DIR="$XDG_CONFIG_HOME/$SCRIPT_NAME"
 readonly CONFIG_FILE="$CONFIG_DIR/config.sh"
 
 # Defaults (override these in $CONFIG_FILE)
-UNIMUX_FOLDERS=(~/dev ~/etc)
+UNIMUX_FOLDERS=(~/dev ~/etc ~/znox)
 UNIMUX_DEPTH=1
 UNIMUX_IGNORE_RE='^\.(git|svn|hg|bzr|idea|DS_Store)$'
 UNIMUX_ICON_DIR=""

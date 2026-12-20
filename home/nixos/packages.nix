@@ -55,7 +55,6 @@ in
 		lua
 		lua-language-server
 		lua53Packages.luarocks
-		llama-cpp-cuda
 		caja
 		mpv
 		neovide
@@ -77,6 +76,7 @@ in
 		seahorse
 		scrcpy
 		sqlc
+		goose
 		swayimg
 		static-web-server
 		tmux
