@@ -32,7 +32,7 @@ nxb() {
 }
 
 nxu() {
-	bash -c "cd ${CONFIG_DIR} && sudo nix flake update"
+	bash -c "cd ${CONFIG_DIR} && sudo nix flake update" && nxb
 }
 
 hmb() {
