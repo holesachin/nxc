@@ -21,18 +21,16 @@ vim.diagnostic.config({
 	},
 })
 
--- Set blink.cmp capabilities globally for all LSPs (Neovim 0.11+)
--- This must happen BEFORE LSPs start for auto-import to work
-local ok, blink_cmp = pcall(require, 'blink.cmp')
-if ok and vim.fn.has('nvim-0.11') == 1 and vim.lsp.config then
-	vim.lsp.config('*', {
-		capabilities = blink_cmp.get_lsp_capabilities(),
-	})
-end
-
 local function on_attach(client, bufnr)
 	-- Semantic tokens fight treesitter. Pick one.
 	client.server_capabilities.semanticTokensProvider = nil
+
+	-- Optional: use native vim.lsp.completion (adds auto-imports/snippets & server
+	-- trigger chars). If enabled, remove "o" from vim.opt.complete in config/options.lua
+	-- to avoid duplicate LSP entries.
+	-- if client:supports_method('textDocument/completion') then
+	-- 	vim.lsp.completion.enable(true, client.id, bufnr, { autotrigger = true })
+	-- end
 
 	vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { buffer = bufnr, desc = '[G]oto [D]efinition' })
 	vim.keymap.set('n', 'gr', vim.lsp.buf.references, { buffer = bufnr, desc = '[G]oto [R]eferences' })
@@ -71,6 +69,7 @@ end
 vim.api.nvim_create_autocmd('LspAttach', {
 	callback = function(args)
 		local client = vim.lsp.get_client_by_id(args.data.client_id)
+		if not client then return end
 		on_attach(client, args.buf)
 	end,
 })
@@ -80,7 +79,7 @@ vim.api.nvim_create_autocmd('User', {
 	pattern = 'MiniFilesActionRename',
 	callback = function(ev)
 		for _, client in pairs(vim.lsp.get_clients()) do
-			if client.supports_method('workspace/willRenameFiles') then
+			if client:supports_method('workspace/willRenameFiles') then
 				local resp = client.request_sync('workspace/willRenameFiles', {
 					files = {{
 						oldUri = vim.uri_from_fname(ev.data.from),

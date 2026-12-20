@@ -8,7 +8,7 @@ return {
 	},
 	config = function()
 		require("nvim-treesitter.configs").setup({
-			sync_install = false,
+			sync_install = true,
 			ignore_install = { "javascript" },
 			modules = {},
 			highlight = {

@@ -7,6 +7,7 @@ vim.filetype.add({ extension = { odin = 'odin' } })
 require('config.options')
 require('config.keymaps')
 require('config.autocmds')
+require('config.lsp')
 
 -- install ZPack with vim.pack directly
 vim.pack.add({ 'https://github.com/zuqini/zpack.nvim' })

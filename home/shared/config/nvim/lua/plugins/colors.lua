@@ -18,11 +18,6 @@ return {
 					highlights.NormalFloat = { bg = 'NONE' }
 					highlights.FloatBorder = { fg = glow, bg = 'NONE' }
 
-					-- blink.cmp
-					highlights.BlinkCmpSignatureHelpBorder = { link = 'FloatBorder' }
-					highlights.BlinkCmpDocBorder           = { link = 'FloatBorder' }
-					highlights.BlinkCmpMenuBorder          = { link = 'FloatBorder' }
-
 					-- MiniFiles
 					highlights.MiniFilesNormal    = { bg = 'NONE' }
 					highlights.MiniFilesBorder    = { link = 'FloatBorder' }

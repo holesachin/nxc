@@ -74,6 +74,14 @@ vim.opt.wildmenu = true
 vim.opt.wildmode = "longest:full,full"
 vim.opt.wildignore:append({ "*.o", "*.obj", "*.pyc", "*.class", "*.jar" })
 
+-- Native autocompletion (Nvim 0.12)
+vim.opt.autocomplete = true
+vim.opt.autocompletedelay = 200
+vim.opt.complete = "o,.,w,b"
+vim.opt.completeopt = "menuone,noselect,fuzzy,popup"
+vim.opt.pumborder = "single"
+vim.opt.pumheight = 10
+
 -- Diff improvements
 vim.opt.diffopt:append("linematch:60")
 
