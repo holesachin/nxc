@@ -90,5 +90,3 @@ map f3                    kitten hints --program '*'
 # LITERAL CTRL+A
 map ctrl+a>ctrl+a         send_text all \x01
 
-# THEME
-include current-theme.conf

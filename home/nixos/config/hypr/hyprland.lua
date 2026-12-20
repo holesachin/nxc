@@ -332,5 +332,6 @@ hl.window_rule({ name = "xwvb-noblur",    match = xwvb, no_blur = true })
 hl.window_rule({ name = "xwvb-nofocus",   match = xwvb, no_focus = true })
 
 
+
 -- For Noctalia Color templates
 require("noctalia").apply_theme()
