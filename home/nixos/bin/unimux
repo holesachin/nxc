@@ -28,18 +28,6 @@ UNIMUX_ICON_SESSION=""
 UNIMUX_AUTO_ATTACH=true
 UNIMUX_USE_RESPAWN=auto   # auto | true | false
 
-# Extensible file-icon map (add your own in config.sh)
-UNIMUX_FILE_ICONS=(
-	'package.json:'
-	'Cargo.toml:'
-	'go.mod:'
-	'pyproject.toml:'
-	'Makefile:'
-	'CMakeLists.txt:'
-	'build.gradle:'
-	'composer.json:'
-)
-
 # Source user overrides
 [[ -f "$CONFIG_FILE" ]] && source "$CONFIG_FILE"
 
@@ -69,34 +57,6 @@ expand_path() {
 }
 
 # ---------------------------------------------------------------------------
-#  Icon Resolution
-# ---------------------------------------------------------------------------
-resolve_icon() {
-	local dir="$1"
-
-	if [[ -d "$dir/.git" ]]; then
-		if [[ -n $(git -C "$dir" status --porcelain 2>/dev/null) ]]; then
-			printf ''
-		else
-			printf ''
-		fi
-		return
-	fi
-
-	local pair file icon
-	for pair in "${UNIMUX_FILE_ICONS[@]}"; do
-		file="${pair%%:*}"
-		icon="${pair##*:}"
-		if [[ -f "$dir/$file" ]]; then
-			printf '%s' "$icon"
-			return
-		fi
-	done
-
-	printf '%s' "$UNIMUX_ICON_DIR"
-}
-
-# ---------------------------------------------------------------------------
 #  Providers
 # ---------------------------------------------------------------------------
 # Each provider prints TSV rows:
@@ -113,7 +73,7 @@ done || true
 }
 
 provider_dirs() {
-	local base d display icon base_name
+	local base d display base_name
 	for base in "${UNIMUX_FOLDERS[@]}"; do
 		base="$(expand_path "$base")"
 		[[ -d "$base" ]] || continue
@@ -121,8 +81,6 @@ provider_dirs() {
 		while IFS= read -r -d '' d; do
 			base_name="${d##*/}"
 			[[ "$base_name" =~ $UNIMUX_IGNORE_RE ]] && continue
-
-			icon="$(resolve_icon "$d")"
 
 			# Display as ~/relative if inside $HOME
 			display="$d"
@@ -132,7 +90,7 @@ provider_dirs() {
 				display="~"
 			fi
 
-			printf '%s\t%s\t%s\t%s\n' "$icon" "$display" "directory" "$d"
+			printf '%s\t%s\t%s\t%s\n' "$UNIMUX_ICON_DIR" "$display" "directory" "$d"
 		done < <(find "$base" -mindepth 1 -maxdepth "$UNIMUX_DEPTH" \
 			-type d ! -name '.*' -print0 2>/dev/null)
 		done
@@ -307,10 +265,6 @@ cmd_config() {
 # UNIMUX_FOLDERS=(~/projects ~/work ~/etc)
 # UNIMUX_DEPTH=2
 # UNIMUX_USE_RESPAWN=auto   # auto | true | false
-
-# Add custom project icons:
-# UNIMUX_FILE_ICONS+=('Dockerfile:')
-# UNIMUX_FILE_ICONS+=('go.sum:')
 EOF
 		printf 'Created default config: %s\n' "$CONFIG_FILE"
 	fi
