@@ -12,6 +12,13 @@ UNIMUX_ICON_SESSION=" "
 UNIMUX_USE_RESPAWN=auto
 [[ ! -f "$config" ]] || source "$config"
 
+# Query handlers take the command argument and the picker state directory.
+# They print the fzf actions to run after handling the command.
+declare -Ar UNIMUX_QUERY_COMMANDS=(
+	[mk]=make_project
+	[rm]=remove_project
+)
+
 window_items() {
 	local session="$1" id index name active pane_command dir display details
 	while IFS=$'\t' read -r id index name active pane_command dir; do
@@ -173,13 +180,8 @@ preview() {
 	esac
 }
 
-project_session() {
-	local dir base name path error suffix=2
-	if ! dir=$(realpath -e -- "$1" 2>/dev/null) || [[ ! -d "$dir" ]]; then
-		printf 'unimux: directory not found: %s\n' "$1" >&2
-		return 1
-	fi
-
+find_project_session() {
+	local dir="$1" name path
 	# Match the session's starting directory, which stays stable as panes change directories.
 	while IFS=$'\t' read -r name path; do
 		if [[ "$path" -ef "$dir" ]]; then
@@ -187,6 +189,19 @@ project_session() {
 			return
 		fi
 	done < <(tmux list-sessions -F $'#{session_name}\t#{session_path}' 2>/dev/null)
+	return 1
+}
+
+project_session() {
+	local dir base name path error suffix=2
+	if ! dir=$(realpath -e -- "$1" 2>/dev/null) || [[ ! -d "$dir" ]]; then
+		printf 'unimux: directory not found: %s\n' "$1" >&2
+		return 1
+	fi
+	if name=$(find_project_session "$dir"); then
+		printf '%s\n' "$name"
+		return
+	fi
 
 	base="${dir##*/}"
 	base="${base//[.:]/_}"
@@ -211,6 +226,112 @@ project_session() {
 	printf '%s\n' "$name"
 }
 
+focus_project() {
+	local dir="$1" state="$2" session type target row=0
+	session=$(find_project_session "$dir") || session=
+	# Find the position in the same list fzf will load.
+	if ! items --color "$state" > "$state/command-items"; then
+		printf '%s\n' 'change-footer(Could not refresh the project list)'
+		return
+	fi
+	while IFS=$'\t' read -r _ _ type target; do
+		((++row))
+		if [[ "$type" == directory && "$target" -ef "$dir" ]] || [[ "$type" == session && "$target" == "$session" ]]; then
+			printf 'reload-sync(cat -- %q)+clear-query+wait+pos(%s)+change-footer()\n' "$state/command-items" "$row"
+			return
+		fi
+	done < "$state/command-items"
+	printf 'reload-sync(cat -- %q)+clear-query+change-footer(Project folder is outside the picker filters)\n' "$state/command-items"
+}
+
+project_path() {
+	local path="$1" usage="$2" root_name name root= candidate
+	root_name="${path%%/*}"
+	name="${path#*/}"
+	if [[ "$path" != */* || -z "$root_name" || "$name" != *[![:blank:]]* || "$name" == */* || "$name" == *[[:cntrl:]]* ]]; then
+		printf '%s\n' "$usage" >&2
+		return 1
+	fi
+	if [[ "$name" == .* || "$name" =~ $UNIMUX_IGNORE_RE ]]; then
+		printf '%s\n' 'Choose a name visible to the project picker' >&2
+		return 1
+	fi
+
+	for candidate in "${UNIMUX_FOLDERS[@]}"; do
+		candidate="${candidate/#\~/"$HOME"}"
+		[[ "$(basename -- "$candidate")" == "$root_name" ]] || continue
+		if [[ -n "$root" && "$root" != "$candidate" && ! "$root" -ef "$candidate" ]]; then
+			printf '%s\n' 'More than one configured root has that name' >&2
+			return 1
+		fi
+		root="$candidate"
+	done
+	if [[ -z "$root" ]]; then
+		printf '%s\n' 'Choose a root from UNIMUX_FOLDERS' >&2
+		return 1
+	fi
+	printf '%s/%s\n' "$root" "$name"
+}
+
+make_project() {
+	local state="$2" dir
+	if ! dir=$(project_path "$1" 'Use :mk root/name to create one project folder' 2>&1); then
+		printf 'change-footer(%s)\n' "$dir"
+		return
+	fi
+	if ! mkdir -p -- "$dir" 2>/dev/null; then
+		printf '%s\n' 'change-footer(Could not create the project directory)'
+		return
+	fi
+	focus_project "$dir" "$state"
+}
+
+remove_project() {
+	local state="$2" dir
+	if ! dir=$(project_path "$1" 'Use :rm root/name to move one project folder to Trash' 2>&1); then
+		printf 'change-footer(%s)\n' "$dir"
+		return
+	fi
+	if [[ ! -d "$dir" || -L "$dir" ]]; then
+		printf '%s\n' 'change-footer(Project folder not found)'
+		return
+	fi
+	if ! command -v trash-put >/dev/null; then
+		printf '%s\n' 'change-footer(Install trash-cli to move projects to Trash)'
+		return
+	fi
+	if ! trash-put -- "$dir" >/dev/null 2>&1; then
+		printf '%s\n' 'change-footer(Could not move project to Trash)'
+		return
+	fi
+	printf 'reload-sync(%q items --color %q)+clear-query+change-footer(Project moved to Trash)\n' "${BASH_SOURCE[0]}" "$state"
+}
+
+query_command() {
+	local state="$1" query="$2" name argument handler
+	case "$query" in
+		:*)
+			query="${query#:}"
+			name="${query%%[[:blank:]]*}"
+			argument="${query#"$name"}"
+			;;
+		mk:*)
+			name=mk
+			argument="${query#mk:}"
+			;;
+		*) printf '%s\n' accept; return ;;
+	esac
+	if [[ "$name" =~ ^[a-z][a-z0-9-]*$ ]]; then
+		handler="${UNIMUX_QUERY_COMMANDS[$name]:-}"
+		if [[ -n "$handler" ]]; then
+			argument="${argument#"${argument%%[![:blank:]]*}"}"
+			"$handler" "$argument" "$state"
+			return
+		fi
+	fi
+	printf '%s\n' accept
+}
+
 picker_selection() (
 	local script state state_arg
 	state=$(mktemp -d) || return 1
@@ -225,11 +346,13 @@ picker_selection() (
 	items --color "$state" | fzf \
 		--style=full --algo=v2 --no-border \
 		--ansi --no-scrollbar --info=inline-right \
-		--tmux '70%,50%' --pointer='' --marker='' --prompt '  ' \
+		--tmux '70%,50%' --pointer='' --marker='' --prompt '  ' \
 		--preview-window='down,45%,wrap,hidden' --color='dark,bg+:236' \
 		--layout=default --track --delimiter='\t' --with-nth='{1} {2}' --id-nth=3,4 \
+		--ghost='Search or :mk root/name · :rm root/name' \
 		--header='Enter Open | Ctrl+W Windows | Alt+S Size | Ctrl+X Kill | Ctrl+R Reload | Ctrl+/ Preview' \
 		--preview="$script preview {3} {4}" \
+		--bind "enter:transform|$script query-command $state_arg {q}|" \
 		--bind "ctrl-w:transform|$script toggle-windows {3} {4} $state_arg|" \
 		--bind "alt-s:change-footer(Measuring disk usage…)+bg-transform|$script measure-size {3} {4} $state_arg|" \
 		--bind "ctrl-x:execute-silent($script kill {3} {4})+reload($script items --color $state_arg)" \
@@ -285,6 +408,7 @@ case "${1:-}" in
 		pick
 		;;
 	items) items "${2:-}" "${3:-}" ;;
+	query-command) query_command "${2:-}" "${3:-}" ;;
 	toggle-windows) toggle_windows "${2:-}" "${3:-}" "${4:-}" ;;
 	measure-size) measure_size "${2:-}" "${3:-}" "${4:-}" ;;
 	preview) preview "${2:-}" "${3:-}" ;;
@@ -297,6 +421,8 @@ case "${1:-}" in
 	help|-h|--help)
 		printf 'Usage: unimux [items | preview TYPE TARGET | kill session NAME | config | help]\n'
 		printf 'Run without arguments to open the picker.\nConfig: %s\n' "$config"
+		printf 'Type :mk root/name in the picker to create a project.\n'
+		printf 'Type :rm root/name to move a project to Trash.\n'
 		;;
 	*) printf 'unimux: unknown command: %s (see unimux help)\n' "$1" >&2; exit 1 ;;
 esac
