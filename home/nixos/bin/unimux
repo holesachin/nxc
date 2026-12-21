@@ -26,13 +26,24 @@ window_items() {
 	)
 }
 
+cached_size() {
+	local dir="$1" size measured_dir
+	while IFS=$'\t' read -r size measured_dir; do
+		if [[ "$dir" -ef "$measured_dir" ]]; then
+			printf '%s' "$size"
+			return
+		fi
+	done < "$2"
+}
+
 # Rows contain the icon, display label, type, and target.
 # Measure column widths before decorating the label with ANSI colors.
 items() {
-	local name root dir display windows attached pane_command details session_dir expanded=
+	local name root dir display windows attached pane_command details session_dir size expanded= cache=
 	local -a open_dirs=()
 	if [[ -n "${2:-}" ]]; then
-		IFS= read -r expanded < "$2" || true
+		IFS= read -r expanded < "$2/expanded" || true
+		cache="$2/sizes"
 	fi
 	{
 		# Use the last attachment time for ordering and the active pane for display.
@@ -45,6 +56,10 @@ items() {
 			[[ "$windows" == 1 ]] || details+=s
 			[[ "$attached" == 0 ]] || details+=' · attached'
 			[[ "$pane_command" == - ]] || details+=" · $pane_command"
+			if [[ -s "$cache" && "$session_dir" != - ]]; then
+				size=$(cached_size "$session_dir" "$cache")
+				details+="${size:+ · $size}"
+			fi
 			# The default fzf layout draws rows bottom-up, so emit the windows first.
 			if [[ "$name" == "$expanded" ]]; then
 				window_items "$name"
@@ -66,7 +81,11 @@ items() {
 					[[ "$dir" -ef "$session_dir" ]] && continue 2
 				done
 				display="${dir#"$HOME"/}"
-				printf '%s %s\t%s\t\t%s\tdirectory\t%s\n' "$UNIMUX_ICON_DIR" "${dir##*/}" "$display" "$UNIMUX_ICON_DIR" "$dir"
+				size=
+				if [[ -s "$cache" ]]; then
+					size=$(cached_size "$dir" "$cache")
+				fi
+				printf '%s %s\t%s\t%s\t%s\tdirectory\t%s\n' "$UNIMUX_ICON_DIR" "${dir##*/}" "$display" "$size" "$UNIMUX_ICON_DIR" "$dir"
 			done < <(find "$root" -mindepth 1 -maxdepth "$UNIMUX_DEPTH" -type d ! -name '.*' -print0 2>/dev/null)
 		done
 	} | awk -F '\t' '!seen[$5 FS $6]++' |
@@ -100,15 +119,42 @@ items() {
 toggle_windows() {
 	[[ "$1" == session ]] || return 0
 	local state="$3" expanded
-	IFS= read -r expanded < "$state" || true
+	IFS= read -r expanded < "$state/expanded" || true
 	if [[ "$expanded" == "$2" ]]; then
-		: > "$state"
+		: > "$state/expanded"
 		printf 'reload-sync(%q items --color %q)\n' "${BASH_SOURCE[0]}" "$state"
 	else
-		printf '%s\n' "$2" > "$state"
+		printf '%s\n' "$2" > "$state/expanded"
 		# Clear the search so all windows of the selected session are visible.
 		printf 'clear-query+reload-sync(%q items --color %q)\n' "${BASH_SOURCE[0]}" "$state"
 	fi
+}
+
+measure_size() {
+	local state="$3" dir result cache_fd
+	case "$1" in
+		directory) dir="$2" ;;
+		session) dir=$(tmux display-message -p -t "=$2:" '#{session_path}' 2>/dev/null) || dir= ;;
+		*)
+			printf '%s\n' 'change-footer(Select a project or session to measure)'
+			return
+			;;
+	esac
+	if [[ -z "$dir" ]] || ! dir=$(realpath -e -- "$dir" 2>/dev/null) || [[ ! -d "$dir" ]]; then
+		printf '%s\n' 'change-footer(Project directory unavailable)'
+		return
+	fi
+
+	if [[ -z $(cached_size "$dir" "$state/sizes") ]]; then
+		# Open the cache before scanning so a late result cannot recreate it after exit.
+		exec {cache_fd}>> "$state/sizes" || return 1
+		if ! result=$(du -sh -- "$dir" 2>/dev/null); then
+			printf '%s\n' 'change-footer(Disk usage unavailable)'
+			return
+		fi
+		printf '%s\t%s\n' "${result%%$'\t'*}" "$dir" >&"$cache_fd"
+	fi
+	printf 'change-footer()+reload-sync(%q items --color %q)\n' "${BASH_SOURCE[0]}" "$state"
 }
 
 preview() {
@@ -165,27 +211,35 @@ project_session() {
 	printf '%s\n' "$name"
 }
 
-pick() (
-	local script selected type target state state_arg
-	state=$(mktemp)
-	trap 'rm -f -- "$state"' EXIT
+picker_selection() (
+	local script state state_arg
+	state=$(mktemp -d) || return 1
+	trap 'rm -rf -- "$state"' EXIT
+	trap 'exit 129' HUP
+	trap 'exit 143' TERM
+	: > "$state/expanded" || return 1
+	: > "$state/sizes" || return 1
 	printf -v script '%q' "${BASH_SOURCE[0]}"
 	printf -v state_arg '%q' "$state"
 	# Display the icon and label while keeping the item type and target hidden.
-	selected=$(items --color "$state" | fzf \
+	items --color "$state" | fzf \
 		--style=full --algo=v2 --no-border \
 		--ansi --no-scrollbar --info=inline-right \
 		--tmux '70%,50%' --pointer='' --marker='' --prompt '  ' \
 		--preview-window='down,45%,wrap,hidden' --color='dark,bg+:236' \
 		--layout=default --track --delimiter='\t' --with-nth='{1} {2}' --id-nth=3,4 \
-		--header='Enter Open | Ctrl+W Windows | Ctrl+X Kill | Ctrl+R Reload | Ctrl+/ Preview' \
+		--header='Enter Open | Ctrl+W Windows | Alt+S Size | Ctrl+X Kill | Ctrl+R Reload | Ctrl+/ Preview' \
 		--preview="$script preview {3} {4}" \
 		--bind "ctrl-w:transform|$script toggle-windows {3} {4} $state_arg|" \
+		--bind "alt-s:change-footer(Measuring disk usage…)+bg-transform|$script measure-size {3} {4} $state_arg|" \
 		--bind "ctrl-x:execute-silent($script kill {3} {4})+reload($script items --color $state_arg)" \
 		--bind "ctrl-r:reload($script items --color $state_arg)" \
-		--bind 'ctrl-/:toggle-preview') || return 0
-	rm -f -- "$state"
-	trap - EXIT
+		--bind 'ctrl-/:toggle-preview'
+)
+
+pick() {
+	local selected type target
+	selected=$(picker_selection) || return 0
 	[[ -n "$selected" ]] || return 0
 	IFS=$'\t' read -r _ _ type target <<< "$selected"
 
@@ -202,7 +256,7 @@ pick() (
 	else
 		tmux attach-session -t "=$target"
 	fi
-)
+}
 
 edit_config() {
 	if [[ ! -f "$config" ]]; then
@@ -232,6 +286,7 @@ case "${1:-}" in
 		;;
 	items) items "${2:-}" "${3:-}" ;;
 	toggle-windows) toggle_windows "${2:-}" "${3:-}" "${4:-}" ;;
+	measure-size) measure_size "${2:-}" "${3:-}" "${4:-}" ;;
 	preview) preview "${2:-}" "${3:-}" ;;
 	kill)
 		if [[ "${2:-}" == session ]]; then
