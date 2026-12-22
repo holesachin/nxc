@@ -88,6 +88,7 @@ in
 		unstable.brave-origin
 		unstable.handy
 		unstable.noctalia
+		unstable.ghostty
 		uv
 		webkitgtk_6_0 
 		gtk4

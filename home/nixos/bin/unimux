@@ -129,11 +129,11 @@ toggle_windows() {
 	IFS= read -r expanded < "$state/expanded" || true
 	if [[ "$expanded" == "$2" ]]; then
 		: > "$state/expanded"
-		printf 'reload-sync(%q items --color %q)\n' "${BASH_SOURCE[0]}" "$state"
+		printf 'track-current+reload-sync(%q items --color %q)\n' "${BASH_SOURCE[0]}" "$state"
 	else
 		printf '%s\n' "$2" > "$state/expanded"
 		# Clear the search so all windows of the selected session are visible.
-		printf 'clear-query+reload-sync(%q items --color %q)\n' "${BASH_SOURCE[0]}" "$state"
+		printf 'track-current+clear-query+reload-sync(%q items --color %q)\n' "${BASH_SOURCE[0]}" "$state"
 	fi
 }
 
@@ -161,7 +161,7 @@ measure_size() {
 		fi
 		printf '%s\t%s\n' "${result%%$'\t'*}" "$dir" >&"$cache_fd"
 	fi
-	printf 'change-footer()+reload-sync(%q items --color %q)\n' "${BASH_SOURCE[0]}" "$state"
+	printf 'change-footer()+track-current+reload-sync(%q items --color %q)\n' "${BASH_SOURCE[0]}" "$state"
 }
 
 preview() {
@@ -348,15 +348,16 @@ picker_selection() (
 		--ansi --no-scrollbar --info=inline-right \
 		--tmux '70%,50%' --pointer='' --marker='' --prompt '  ' \
 		--preview-window='down,45%,wrap,hidden' --color='dark,bg+:236' \
-		--layout=default --track --delimiter='\t' --with-nth='{1} {2}' --id-nth=3,4 \
+		--layout=default --delimiter='\t' --with-nth='{1} {2}' --id-nth=3,4 \
 		--ghost='Search or :mk root/name · :rm root/name' \
 		--header='Enter Open | Ctrl+W Windows | Alt+S Size | Ctrl+X Kill | Ctrl+R Reload | Ctrl+/ Preview' \
 		--preview="$script preview {3} {4}" \
+		--bind 'change:first' \
 		--bind "enter:transform|$script query-command $state_arg {q}|" \
 		--bind "ctrl-w:transform|$script toggle-windows {3} {4} $state_arg|" \
 		--bind "alt-s:change-footer(Measuring disk usage…)+bg-transform|$script measure-size {3} {4} $state_arg|" \
 		--bind "ctrl-x:execute-silent($script kill {3} {4})+reload($script items --color $state_arg)" \
-		--bind "ctrl-r:reload($script items --color $state_arg)" \
+		--bind "ctrl-r:track-current+reload($script items --color $state_arg)" \
 		--bind 'ctrl-/:toggle-preview'
 )
 
