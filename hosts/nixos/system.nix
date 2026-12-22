@@ -65,7 +65,7 @@ in
 			wifi.powersave = true;
 		};
 		firewall.enable = true;
-		firewall.allowedTCPPorts = [ ];
+		firewall.allowedTCPPorts = [ 3000 ];
 	};
 
 	## LOCALIZATION

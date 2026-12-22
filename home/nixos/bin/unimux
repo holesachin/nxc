@@ -4,7 +4,7 @@ set -euo pipefail
 
 # Override these defaults in the user config file.
 config="${XDG_CONFIG_HOME:-$HOME/.config}/tmuxer/config.sh"
-UNIMUX_FOLDERS=(~/dev ~/etc ~/znox)
+UNIMUX_FOLDERS=(~/dev ~/etc ~/znox ~/exp)
 UNIMUX_DEPTH=1
 UNIMUX_IGNORE_RE='^\.(git|svn|hg|bzr|idea|DS_Store)$'
 UNIMUX_ICON_DIR=" "

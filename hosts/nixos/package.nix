@@ -27,7 +27,7 @@
 		nvtopPackages.full
 		pciutils
 		powertop
-		tree-sitter
+		# tree-sitter
 		unzip
 		upower
 		usbutils
