@@ -28,7 +28,7 @@ let
 	multiWan = pkgs.writeShellApplication {
 		name = "multi-wan";
 		runtimeInputs = with pkgs; [ coreutils glibc.getent iproute2 iputils jq networkmanager nftables ];
-		text = builtins.readFile ./multi-wan.sh;
+		text = builtins.readFile ./scripts/multi-wan.sh;
 	};
 in
 
