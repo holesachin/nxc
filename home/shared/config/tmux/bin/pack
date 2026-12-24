@@ -1,0 +1,321 @@
+#!/usr/bin/env bash
+set -euo pipefail
+shopt -s nullglob
+
+root="${XDG_DATA_HOME:-$HOME/.local/share}/tmux/pack"
+lockfile="${XDG_CONFIG_HOME:-$HOME/.config}/tmux/pack.lock"
+script=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/$(basename -- "${BASH_SOURCE[0]}")
+command="${1:-load}"
+if (($#)); then shift; fi
+
+die() { printf 'pack: %s\n' "$*" >&2; exit 1; }
+
+# Normalize shorthand and Git URLs to a safe local path.
+plugin_key() {
+	local key=$1 host path
+	case "$key" in
+		https://github.com/*) key=${key#https://github.com/} ;;
+		git@github.com:*) key=${key#git@github.com:} ;;
+		git://github.com/*) key=${key#git://github.com/} ;;
+		ssh://git@github.com/*) key=${key#ssh://git@github.com/} ;;
+		https://*|http://*|git://*|ssh://*)
+			key=${key#*://}
+			key=${key#*@}
+			host=${key%%/*}
+			path=${key#*/}
+			key="_hosts/$host/$path"
+			;;
+		*@*:*)
+			host=${key#*@}
+			host=${host%%:*}
+			path=${key#*:}
+			key="_hosts/$host/$path"
+			;;
+	esac
+	key=${key%.git}
+	[[ $key =~ ^[a-zA-Z0-9_.-]+(/[a-zA-Z0-9_.-]+)+$ && /$key/ != */../* && /$key/ != */./* ]] ||
+		die "unsupported plugin: $1"
+	printf '%s\n' "$key"
+}
+
+clone_url() {
+	case "$1" in
+		*:*) printf '%s\n' "$1" ;;
+		*) printf 'https://github.com/%s.git\n' "${1%.git}" ;;
+	esac
+}
+
+# TPM reads repeated @plugin declarations from config files.
+config_plugins() {
+	local config="${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"
+	[[ -f $config ]] || config="$HOME/.tmux.conf"
+	local file sourced
+	local files=(/etc/tmux.conf "$config")
+	# Read one level of source-file entries, as TPM does.
+	for file in /etc/tmux.conf "$config"; do
+		[[ -f $file ]] || continue
+		while IFS= read -r sourced; do
+			sourced=${sourced/#\~/$HOME}
+			sourced=${sourced/#\$HOME/$HOME}
+			files+=("$sourced")
+		done < <(awk '
+		/^[ 	]*source(-file)?[ 	]+/ {
+			i=2
+			if ($i ~ /^-q+$/) i++
+				value=$i
+				gsub(/["\047]/, "", value)
+				if (value != "") print value
+		}
+	' "$file")
+done
+for file in "${files[@]}"; do
+	[[ -f $file ]] || continue
+	awk '
+	/^[ 	]*set(-option)?[ 	]+-g[ 	]+@plugin[ 	]+/ {
+		value=$4
+		gsub(/["\047]/, "", value)
+		if (value != "") print value
+	}
+' "$file"
+done
+}
+
+read_plugins() {
+	local value plugin key
+	plugins=()
+	value=$(config_plugins)
+	# Legacy TPM option, when a tmux server is available.
+	value+=" $(tmux show-options -gqv @tpm_plugins 2>/dev/null || true)"
+	for plugin in $value; do
+		key=$(plugin_key "$plugin")
+		# TPM itself is the manager being replaced.
+		[[ $key == tmux-plugins/tpm ]] && continue
+		local existing duplicate=false
+		for existing in "${plugins[@]}"; do
+			[[ $(plugin_key "$existing") == "$key" ]] && duplicate=true
+		done
+		$duplicate || plugins+=("$plugin")
+	done
+}
+
+# Lock entries contain a normalized plugin key and a full commit ID.
+locked_commit() {
+	local key=$1 commit
+	[[ -f $lockfile ]] || return 0
+	commit=$(awk -v key="$key" '
+	$1 == key { if (NF != 2 || seen++) exit 1; print $2 }
+	' "$lockfile") || die "invalid lock entry: $key"
+	[[ -z $commit || $commit =~ ^([[:xdigit:]]{40}|[[:xdigit:]]{64})$ ]] ||
+		die "invalid locked commit: $key"
+	printf '%s' "$commit"
+}
+
+# Replace the lockfile atomically after a successful Git operation.
+write_lock() {
+	local key=$1 commit=$2 temp
+	mkdir -p "$(dirname "$lockfile")"
+	temp=$(mktemp "${lockfile}.XXXXXX")
+	if [[ -f $lockfile ]]; then
+		if ! awk -v key="$key" '$1 != key' "$lockfile" > "$temp"; then
+			rm -f -- "$temp"
+			die 'cannot read lockfile'
+		fi
+	fi
+	if [[ -n $commit ]]; then
+		printf '%s %s\n' "$key" "$commit" >> "$temp"
+	fi
+	mv -f -- "$temp" "$lockfile"
+}
+
+require_clean() {
+	local dir=$1 changes
+	changes=$(git -C "$dir" status --porcelain --untracked-files=all -- . ':(exclude).pack-managed')
+	[[ -z $changes ]] || die "local changes in $dir; commit or stash them first"
+}
+
+checkout_locked() {
+	local dir=$1 commit=$2
+	require_clean "$dir"
+	if ! git -C "$dir" cat-file -e "$commit^{commit}" 2>/dev/null; then
+		git -C "$dir" fetch origin "$commit"
+	fi
+	git -C "$dir" checkout --detach "$commit"
+}
+
+install_plugin() {
+	local plugin dir url commit head
+	plugin=$(plugin_key "$1")
+	dir="$root/$plugin"
+	commit=$(locked_commit "$plugin")
+	if [[ -e $dir ]]; then
+		[[ -f $dir/.pack-managed && -d $dir/.git ]] || die "not managed: $plugin"
+		head=$(git -C "$dir" rev-parse HEAD)
+		if [[ -n $commit && $head != "$commit" ]]; then
+			checkout_locked "$dir" "$commit"
+		elif [[ -z $commit ]]; then
+			write_lock "$plugin" "$head"
+		fi
+		printf 'Installed: %s\n' "$plugin"
+		return
+	fi
+	url=$(clone_url "$1")
+	mkdir -p "$root/${plugin%/*}"
+	install_new "$plugin" "$url" "$commit"
+
+}
+
+# Stage clones so a failed checkout leaves no half-installed plugin.
+install_new() (
+	local plugin=$1 url=$2 commit=$3 dir="$root/$1" temp head
+	temp=$(mktemp -d "$root/${plugin%/*}/.pack-install.XXXXXX")
+	trap 'rm -rf -- "$temp"' EXIT
+	git clone -- "$url" "$temp/repo"
+	if [[ -n $commit ]]; then
+		checkout_locked "$temp/repo" "$commit"
+	fi
+	head=$(git -C "$temp/repo" rev-parse HEAD)
+	touch "$temp/repo/.pack-managed"
+	mv -- "$temp/repo" "$dir"
+	[[ -n $commit ]] || write_lock "$plugin" "$head"
+	printf 'Installed: %s\n' "$plugin"
+)
+
+update_plugin() {
+	local plugin dir ref commit
+	plugin=$(plugin_key "$1")
+	dir="$root/$plugin"
+	[[ -f $dir/.pack-managed && -d $dir/.git ]] || die "not managed: $plugin"
+	require_clean "$dir"
+	git -C "$dir" fetch --prune origin
+	ref=$(git -C "$dir" symbolic-ref -q refs/remotes/origin/HEAD) ||
+		die "missing origin default branch: $plugin"
+	commit=$(git -C "$dir" rev-parse --verify "$ref^{commit}")
+	git -C "$dir" checkout --detach "$commit"
+	write_lock "$plugin" "$commit"
+	printf 'Updated: %s\n' "$plugin"
+}
+
+bind_keys() {
+	local executable
+	printf -v executable '%q' "$script"
+	tmux bind-key I display-popup -E -w 75% -h 60% "$executable popup install"
+	tmux bind-key U display-popup -E -w 75% -h 60% "$executable popup update"
+}
+
+cleanup_unused() {
+	local marker dir key plugin keep
+	local -a configured=()
+	read_plugins
+	for plugin in "${plugins[@]}"; do
+		configured+=("$(plugin_key "$plugin")")
+	done
+	[[ -d $root ]] || return 0
+	while IFS= read -r -d '' marker; do
+		dir=${marker%/.pack-managed}
+		[[ -d $dir/.git ]] || continue
+		key=${dir#"$root/"}
+		keep=false
+		for plugin in "${configured[@]}"; do
+			[[ $key != "$plugin" ]] || keep=true
+		done
+		$keep && continue
+		# Preserve repositories with local changes.
+		if [[ -n $(git -C "$dir" status --porcelain --untracked-files=all -- . ':(exclude).pack-managed') ]]; then
+			printf 'Skipping modified plugin: %s\n' "$key" >&2
+			continue
+		fi
+		"$script" remove "$key" || printf 'Could not remove: %s\n' "$key" >&2
+	done < <(find "$root" -name .git -prune -o -type f -name .pack-managed -print0)
+}
+
+load_plugins() {
+	local plugin dir entry key commit head
+	read_plugins
+	for plugin in "${plugins[@]}"; do
+		key=$(plugin_key "$plugin")
+		dir="$root/$key"
+		commit=$(locked_commit "$key")
+		if [[ ! -d $dir ]]; then
+			install_plugin "$plugin"
+		elif [[ -n $commit ]]; then
+			head=$(git -C "$dir" rev-parse HEAD)
+			[[ $head == "$commit" ]] || install_plugin "$plugin"
+		fi
+		for entry in "$dir"/*.tmux; do
+			if [[ -x $entry ]]; then
+				"$entry"
+			else
+				bash "$entry"
+			fi
+		done
+	done
+}
+
+# Run immediately inside the popup and leave output visible briefly.
+popup_action() {
+	local action=$1 status=0
+	[[ $action == install || $action == update ]] || die 'invalid popup action'
+	"$script" "$action" || status=$?
+	if ((status == 0)); then
+		"$script" load || status=$?
+	fi
+	printf '\n'
+	if ((status)); then
+		printf 'Finished with errors.\n'
+	else
+		printf 'Done.\n'
+	fi
+	sleep 3
+	return "$status"
+}
+
+case "$command" in
+	load)
+		(($# == 0)) || die 'load takes no arguments'
+		bind_keys
+		load_plugins
+		;;
+	install|update)
+		action=$command
+		if (($#)); then
+			plugins=("$@")
+		else
+			read_plugins
+		fi
+		for plugin in "${plugins[@]}"; do
+			"${action}_plugin" "$plugin"
+		done
+		# Explicit single-plugin commands do not remove unrelated plugins.
+		if (($# == 0)); then cleanup_unused; fi
+		;;
+	popup)
+		(($# == 1)) || die 'usage: pack popup install|update'
+		popup_action "$1"
+		;;
+	remove)
+		(($# == 1)) || die 'usage: pack remove owner/repository'
+		plugin=$(plugin_key "$1")
+		dir="$root/$plugin"
+		[[ -f $dir/.pack-managed && -d $dir/.git ]] || die "not managed: $plugin"
+		require_clean "$dir"
+		rm -rf -- "$dir"
+		write_lock "$plugin" ""
+		printf 'Removed: %s\n' "$plugin"
+		;;
+	list)
+		(($# == 0)) || die 'list takes no arguments'
+		read_plugins
+		for plugin in "${plugins[@]}"; do
+			key=$(plugin_key "$plugin")
+			if [[ -d $root/$key ]]; then
+				printf 'installed  %s\n' "$plugin"
+			else
+				printf 'missing    %s\n' "$plugin"
+			fi
+		done
+		;;
+	*)
+		printf 'Usage: pack {load|install [owner/repo ...]|update [owner/repo ...]|remove owner/repo|list}\n' >&2
+		exit 1
+		;;
+esac

@@ -1,0 +1,290 @@
+#!/usr/bin/env bash
+set -euo pipefail
+shopt -s nullglob dotglob
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/tmux/resurrect"
+script=$(realpath -- "${BASH_SOURCE[0]}")
+printf -v command '%q' "$script"
+
+# tmux expand formats in some args, #(...) run shell. Double # keep text plain.
+lit() {
+	printf '%s' "${1//\#/##}"
+}
+
+# Escape path separators without changing ordinary session names.
+snapshot_path() {
+	local name=${1//%/%25}
+	printf '%s/%s.snapshot' "$state" "${name//\//%2F}"
+}
+
+session_id() {
+	if [[ -n ${1:-} ]]; then
+		tmux display-message -p -t "$1:" '#{session_id}'
+	else
+		tmux display-message -p '#{session_id}'
+	fi
+}
+
+session_name() {
+	tmux display-message -p -t "$1:" '#{session_name}'
+}
+
+# Flag live on session, so it die with server. New session with old name no overwrite.
+is_auto() {
+	[[ $(tmux show-options -qv -t "$1" @resurrect-auto) == on ]]
+}
+
+# Pane IDs in spatial order, for old layout string (tmux 3.7 and older).
+layout_panes() {
+	local layout=${1#*,}
+	while [[ $layout =~ [0-9]+x[0-9]+,[0-9]+,[0-9]+,([0-9]+)([]},]|$) ]]; do
+		printf '%%%s\n' "${BASH_REMATCH[1]}"
+		layout=${layout#*"${BASH_REMATCH[0]}"}
+	done
+}
+
+# NUL-separated fields keep spaces, tabs and inner newlines in names/paths.
+save_snapshot() (
+	# private files only. subshell, so umask no leak to tmux server.
+	umask 077
+	local sid=$1 track=${2:-no}
+	local name file temp windows index window layout zoom auto active pane cwd count
+	local -a panes
+	name=$(session_name "$sid")
+	[[ -n $name ]] || exit 1
+	file=$(snapshot_path "$name")
+	mkdir -p "$state"
+	temp=$(mktemp "$state/.snapshot.XXXXXX")
+	trap 'rm -f -- "${temp:-}"' EXIT
+
+	active=$(tmux display-message -p -t "$sid:" '#{window_index}')
+	windows=$(tmux list-windows -t "$sid" -F '#{window_index}')
+	[[ -n $windows ]] || exit 1
+	{
+		printf '%s\0' resurrect-2 "$name" "$active"
+		while IFS= read -r index; do
+			window="$sid:$index"
+			layout=$(tmux display-message -p -t "$window" '#{window_layout}')
+			zoom=$(tmux display-message -p -t "$window" '#{window_zoomed_flag}')
+			auto=$(tmux display-message -p -t "$window" '#{automatic-rename}')
+			active=$(tmux display-message -p -t "$window" '#{pane_id}')
+			name=$(tmux display-message -p -t "$window" '#{window_name}')
+			count=$(tmux display-message -p -t "$window" '#{window_panes}')
+			if [[ $layout == '{'* ]]; then
+				# tmux 3.8+: JSON layout, placed by pane list order
+				mapfile -t panes < <(tmux list-panes -t "$window" -F '#{pane_id}')
+			else
+				mapfile -t panes < <(layout_panes "$layout")
+			fi
+			if [[ ${#panes[@]} != "$count" || $count == 0 ]]; then
+				printf 'resurrect: unsupported or changed layout in %s\n' "$window" >&2
+				exit 1
+			fi
+			printf '%s\0' W "$index" "$name" "$layout" "$zoom" "$auto" "$active" "$count"
+			for pane in "${panes[@]}"; do
+				cwd=$(tmux display-message -p -t "$pane" '#{pane_current_path}')
+				# dead pane have no path
+				printf '%s\0' "$pane" "${cwd:-$HOME}"
+			done
+		done <<<"$windows"
+		printf '%s\0' E
+	} >"$temp"
+
+	# manual save keep old copy, in case of oops
+	if [[ $track == yes && -f $file ]]; then
+		cp -- "$file" "$file.bak"
+	fi
+	mv -f -- "$temp" "$file"
+	[[ $track != yes ]] || tmux set-option -t "$sid" @resurrect-auto on
+	# file remember choice, so restore can turn autosave on again
+	! is_auto "$sid" || touch "$file.auto"
+)
+
+schedule_tick() {
+	tmux run-shell -b -d 900 "$(lit "$command") tick"
+}
+
+ensure_timer() {
+	local timer
+	timer=$(tmux show-options -gqv @resurrect-timer)
+	[[ $timer != "$script" ]] || return 0
+	# "on" come from old version, its timer still run
+	[[ $timer == on ]] || schedule_tick
+	tmux set-option -g @resurrect-timer "$script"
+}
+
+tick() {
+	local sid
+	# A timer is owned by this tmux server, independent of the status bar.
+	while IFS= read -r sid; do
+		[[ -n $sid ]] || continue
+		is_auto "$sid" || continue
+		"$script" snapshot "$sid" ||
+			tmux display-message -t "$sid:" 'resurrect: autosave failed' || true
+	done < <(tmux list-sessions -F '#{session_id}')
+	schedule_tick
+}
+
+init() {
+	local run
+	run=$(lit "$command")
+	tmux bind-key C-s run-shell -b "$run save #{q:session_id}"
+	# run-shell expand client name. popup alone no do that.
+	tmux bind-key C-r run-shell -b "$run popup #{q:client_name}"
+	ensure_timer
+}
+
+popup() {
+	local client
+	printf -v client '%q' "$1"
+	# -EE: stay open on error, so you can read it
+	tmux display-popup -c "$1" -EE -w 70% -h 60% -T 'Restore session' \
+		"$command restore $client"
+}
+
+saved_names() {
+	local file version name
+	for file in "$state"/*.snapshot; do
+		{
+			IFS= read -r -d '' version &&
+				IFS= read -r -d '' name &&
+				[[ $version == resurrect-[12] ]] &&
+				printf '%s\0' "$name"
+		} <"$file" || continue
+	done
+}
+
+# Read a saved session without executing anything from its snapshot.
+restore_snapshot() (
+	set -e
+	local file=$1 name=$2 version saved_name focus mark index title layout zoom auto
+	local old_active count i old_pane cwd pane win sid='' first current active
+	trap 'if [[ -n ${sid:-} ]]; then tmux kill-session -t "$sid" 2>/dev/null || true; fi' EXIT
+
+	IFS= read -r -d '' version
+	IFS= read -r -d '' saved_name
+	IFS= read -r -d '' focus
+	[[ $version == resurrect-[12] && $saved_name == "$name" ]] || exit 1
+	while IFS= read -r -d '' mark; do
+		[[ $mark != E ]] || break
+		[[ $mark == W ]] || exit 1
+		IFS= read -r -d '' index
+		IFS= read -r -d '' title
+		IFS= read -r -d '' layout
+		IFS= read -r -d '' zoom
+		# old snapshot no have rename flag
+		auto=0
+		[[ $version == resurrect-1 ]] || IFS= read -r -d '' auto
+		IFS= read -r -d '' old_active
+		IFS= read -r -d '' count
+		[[ $index =~ ^[0-9]+$ && $count =~ ^[1-9][0-9]*$ ]] || exit 1
+		active=''
+		first=''
+		for ((i = 0; i < count; i++)); do
+			IFS= read -r -d '' old_pane
+			IFS= read -r -d '' cwd
+			if [[ ! -d $cwd ]]; then
+				printf 'resurrect: missing directory %s, using HOME\n' "$cwd" >&2
+				cwd=$HOME
+			fi
+			cwd=$(lit "$cwd")
+			if ((i == 0)); then
+				if [[ -z $sid ]]; then
+					pane=$(tmux new-session -d -P -F '#{pane_id}' -s "$(lit "$name")" -n "$(lit "$title")" -c "$cwd")
+					sid=$(tmux display-message -p -t "$pane" '#{session_id}')
+					# keep saved window numbers while we build
+					tmux set-option -t "$sid" renumber-windows off
+					current=$(tmux display-message -p -t "$pane" '#{window_index}')
+					if [[ $current != "$index" ]]; then
+						tmux move-window -s "$sid:$current" -t "$sid:$index"
+					fi
+				else
+					pane=$(tmux new-window -d -P -F '#{pane_id}' -t "$sid:$index" -n "$(lit "$title")" -c "$cwd")
+				fi
+				win="$sid:$index"
+				first=$pane
+				if ((count > 1)); then
+					# Leave sufficient room to create panes before applying the saved layout.
+					tmux resize-window -t "$win" -x "$((80 + count * 4))" -y 40
+				fi
+			else
+				pane=$(tmux split-window -d -h -P -F '#{pane_id}' -t "$pane" -c "$cwd")
+				tmux select-layout -t "$win" even-horizontal >/dev/null
+			fi
+			[[ $old_pane != "$old_active" ]] || active=$pane
+		done
+		# tmux 3.8 stretch layout to window, so set saved size first
+		if ((count > 1)) && [[ $layout =~ \"w\":([0-9]+),\"h\":([0-9]+) || $layout =~ ^[^,{]+,([0-9]+)x([0-9]+), ]]; then
+			tmux resize-window -t "$win" -x "${BASH_REMATCH[1]}" -y "${BASH_REMATCH[2]}"
+		fi
+		tmux select-layout -t "$win" "$layout" >/dev/null
+		if ((count > 1)); then
+			tmux set-option -w -u -t "$win" window-size
+		fi
+		tmux select-pane -t "${active:-$first}"
+		if [[ $zoom == 1 && $count != 1 ]]; then
+			tmux resize-pane -Z -t "${active:-$first}"
+		fi
+		if [[ $auto == 1 ]]; then
+			tmux set-option -w -u -t "$win" automatic-rename
+		fi
+	done
+	[[ $mark == E && -n $sid ]] || exit 1
+	tmux select-window -t "$sid:$focus"
+	tmux set-option -u -t "$sid" renumber-windows
+	[[ ! -f $file.auto ]] || tmux set-option -t "$sid" @resurrect-auto on
+	trap - EXIT
+	printf '%s\n' "$sid"
+) <"$1"
+
+restore() {
+	local client=${1:-} name target id
+	command -v fzf >/dev/null || {
+		printf 'resurrect: fzf is required\n' >&2
+		return 1
+	}
+	IFS= read -r -d '' name < <(saved_names | fzf --tmux --read0 --print0 --no-multi --prompt='Restore > ') || return 0
+	# tmux 3.8 allow ':' and '.' in names, so find live session by id
+	target=''
+	while IFS= read -r id; do
+		[[ $(session_name "$id") != "$name" ]] || target=$id
+	done < <(tmux list-sessions -F '#{session_id}' 2>/dev/null)
+	if [[ -z $target ]]; then
+		target=$(restore_snapshot "$(snapshot_path "$name")" "$name")
+		# server maybe new, start timer
+		ensure_timer
+	fi
+	if [[ -n $client ]]; then
+		tmux switch-client -c "$client" -t "$target"
+	elif [[ -n ${TMUX:-} ]]; then
+		tmux switch-client -t "$target"
+	elif [[ -t 0 ]]; then
+		tmux attach-session -t "$target"
+	else
+		printf 'Restored: %s\n' "$name"
+	fi
+}
+
+case "${1:-init}" in
+init) init ;;
+save | start)
+	sid=$(session_id "${2:-}")
+	save_snapshot "$sid" yes
+	ensure_timer
+	tmux display-message -t "$sid:" 'Session saved'
+	;;
+stop)
+	sid=$(session_id "${2:-}")
+	tmux set-option -u -t "$sid" @resurrect-auto
+	rm -f -- "$(snapshot_path "$(session_name "$sid")").auto"
+	tmux display-message -t "$sid:" 'Autosave disabled'
+	;;
+restore) restore "${2:-}" ;;
+popup) popup "$2" ;;
+tick) tick ;;
+snapshot) save_snapshot "$2" ;;
+*)
+	printf 'Usage: resurrect [init|save|restore|start|stop]\n' >&2
+	exit 1
+	;;
+esac
