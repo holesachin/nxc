@@ -126,11 +126,6 @@ tick() {
 }
 
 init() {
-	local run
-	run=$(lit "$command")
-	tmux bind-key C-s run-shell -b "$run save #{q:session_id}"
-	# run-shell expand client name. popup alone no do that.
-	tmux bind-key C-r run-shell -b "$run popup #{q:client_name}"
 	ensure_timer
 }
 
@@ -150,7 +145,7 @@ saved_names() {
 				IFS= read -r -d '' name &&
 				[[ $version == resurrect-[12] ]] &&
 				printf '%s\0' "$name"
-		} <"$file" || continue
+			} <"$file" || continue
 	done
 }
 
@@ -226,7 +221,9 @@ restore_snapshot() (
 			tmux resize-pane -Z -t "${active:-$first}"
 		fi
 		if [[ $auto == 1 ]]; then
-			tmux set-option -w -u -t "$win" automatic-rename
+			tmux set-option -w -t "$win" automatic-rename on
+		else
+			tmux set-option -w -t "$win" automatic-rename off
 		fi
 	done
 	[[ $mark == E && -n $sid ]] || exit 1
@@ -235,15 +232,15 @@ restore_snapshot() (
 	[[ ! -f $file.auto ]] || tmux set-option -t "$sid" @resurrect-auto on
 	trap - EXIT
 	printf '%s\n' "$sid"
-) <"$1"
+	) <"$1"
 
-restore() {
-	local client=${1:-} name target id
-	command -v fzf >/dev/null || {
-		printf 'resurrect: fzf is required\n' >&2
-		return 1
-	}
-	IFS= read -r -d '' name < <(saved_names | fzf --tmux --read0 --print0 --no-multi --prompt='Restore > ') || return 0
+	restore() {
+		local client=${1:-} name target id
+		command -v fzf >/dev/null || {
+			printf 'resurrect: fzf is required\n' >&2
+					return 1
+		}
+	IFS= read -r -d '' name < <(saved_names | fzf --tmux --read0 --print0 --no-multi --prompt=' > ') || return 0
 	# tmux 3.8 allow ':' and '.' in names, so find live session by id
 	target=''
 	while IFS= read -r id; do
@@ -263,28 +260,28 @@ restore() {
 	else
 		printf 'Restored: %s\n' "$name"
 	fi
-}
+	}
 
 case "${1:-init}" in
-init) init ;;
-save | start)
-	sid=$(session_id "${2:-}")
-	save_snapshot "$sid" yes
-	ensure_timer
-	tmux display-message -t "$sid:" 'Session saved'
-	;;
-stop)
-	sid=$(session_id "${2:-}")
-	tmux set-option -u -t "$sid" @resurrect-auto
-	rm -f -- "$(snapshot_path "$(session_name "$sid")").auto"
-	tmux display-message -t "$sid:" 'Autosave disabled'
-	;;
-restore) restore "${2:-}" ;;
-popup) popup "$2" ;;
-tick) tick ;;
-snapshot) save_snapshot "$2" ;;
-*)
-	printf 'Usage: resurrect [init|save|restore|start|stop]\n' >&2
-	exit 1
-	;;
+	init) init ;;
+	save | start)
+		sid=$(session_id "${2:-}")
+		save_snapshot "$sid" yes
+		ensure_timer
+		tmux display-message -t "$sid:" 'Session saved'
+		;;
+	stop)
+		sid=$(session_id "${2:-}")
+		tmux set-option -u -t "$sid" @resurrect-auto
+		rm -f -- "$(snapshot_path "$(session_name "$sid")").auto"
+		tmux display-message -t "$sid:" 'Autosave disabled'
+		;;
+	restore) restore "${2:-}" ;;
+	popup) popup "$2" ;;
+	tick) tick ;;
+	snapshot) save_snapshot "$2" ;;
+	*)
+		printf 'Usage: resurrect [init|save|restore|start|stop]\n' >&2
+		exit 1
+		;;
 esac

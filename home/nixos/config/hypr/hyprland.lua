@@ -23,7 +23,7 @@ hl.workspace_rule({ workspace = "2", monitor = MON2 })
 hl.workspace_rule({ workspace = "3", monitor = MON2, default = true })
 hl.workspace_rule({ workspace = "4", monitor = MON2 })
 hl.workspace_rule({ workspace = "5", monitor = MON2 })
-hl.workspace_rule({ workspace = "special:special", on_created_empty = "" })
+hl.workspace_rule({ workspace = "special:lyr", on_created_empty = "" })
 hl.workspace_rule({ workspace = "special:scratchpad", gaps_out = "21", border_size = 0 })
 
 hl.layout.register("vertical", {
@@ -158,7 +158,7 @@ hl.bind(MODZ .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 -- Applications
 hl.bind(MODZ .. " + RETURN", hl.dsp.exec_cmd(
   -- HLAUNCH .. [[ '^(ATx|Alacritty)$' '' 'alacritty --class Alacritty --title ATx -e tmux new -As nixos']]
-  HLAUNCH .. [[ '^(KTx|Kitty)$' '' 'kitty --class Kitty --title KTx -e tmux new -As nixos']]
+  HLAUNCH .. [[ '^(ATx|Alacritty)$' '' 'alacritty --class Alacritty --title ATx -e tmux new -As nixos']]
 ))
 hl.bind(MODZ .. " + SHIFT + W", hl.dsp.exec_cmd(HLAUNCH .. " zen"))
 hl.bind(MODZ .. " + W",         hl.dsp.exec_cmd(HLAUNCH .. " brave-origin"))
