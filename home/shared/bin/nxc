@@ -24,10 +24,6 @@ function openConfigFiles {
 }
 
 nxb() {
-	# if [ -z "${1:-}" ]; then
-	# 	echo "Usage: nxc build <hostname>" >&2
-	# 	return 2
-	# fi
 	sudo nixos-rebuild switch --impure --flake "${CONFIG_DIR}#$(hostname)"
 }
 
@@ -36,10 +32,6 @@ nxu() {
 }
 
 hmb() {
-	# if [ -z "${1:-}" ]; then
-	# 	echo "Usage: nxc hm-build <hostname>" >&2
-	# 	return 2
-	# fi
 	home-manager switch --impure --flake ~/nxc#sachin@$(hostname)
 }
 
