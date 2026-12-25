@@ -26,13 +26,14 @@ textbox {
 }
 
 listview {
-	fixed-height: 0;
-	border:       0;
-	border-color: @separatorcolor;
-	spacing:      5px;
-	scrollbar:    false;
-	padding:      2px;
-	lines:        11;
+	fixed-height:  false;
+	dynamic:       true;
+	require-input: true;
+	border:        0;
+	border-color:  @separatorcolor;
+	spacing:       5px;
+	scrollbar:     false;
+	padding:       2px;
 }
 
 element {

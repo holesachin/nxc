@@ -13,7 +13,7 @@ in
 
 		# Bluetooth
 		bluetooth = {
-			enable = false;
+			enable = true;
 			settings = {
 				General = {
 					Experimental = true;
